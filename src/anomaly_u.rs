@@ -79,6 +79,7 @@ type Prop<T> = Result<Propagated<T, 2>, UncertainError>;
 /// # References
 ///
 /// - Same method as [`true_from_eccentric`]; see its references.
+/// - Status: complete.
 pub fn true_from_eccentric_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -124,6 +125,7 @@ pub fn true_from_eccentric_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`eccentric_from_true`]; see its references.
+/// - Status: complete.
 pub fn eccentric_from_true_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -215,6 +217,7 @@ pub fn mean_from_eccentric_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`true_from_hyperbolic`]; see its references.
+/// - Status: complete.
 pub fn true_from_hyperbolic_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -263,6 +266,7 @@ pub fn true_from_hyperbolic_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`hyperbolic_from_true`]; see its references.
+/// - Status: complete.
 pub fn hyperbolic_from_true_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

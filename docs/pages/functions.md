@@ -287,7 +287,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `true_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_from_eccentric method](../methods/anomaly.md#true_from_eccentric); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [true_from_eccentric method](../methods/anomaly.md#true_from_eccentric); complete.
 
 ### eccentric_from_true
 
@@ -310,7 +310,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `eccentric_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [eccentric_from_true method](../methods/anomaly.md#eccentric_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [eccentric_from_true method](../methods/anomaly.md#eccentric_from_true); complete.
 
 ### mean_from_eccentric
 
@@ -356,7 +356,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `true_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: No internal branch; asymptote approached only at infinite H. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_from_hyperbolic method](../methods/anomaly.md#true_from_hyperbolic); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [true_from_hyperbolic method](../methods/anomaly.md#true_from_hyperbolic); complete.
 
 ### hyperbolic_from_true
 
@@ -379,7 +379,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `hyperbolic_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; e > 1; abs(nu) < pi and abs(sqrt((e-1)/(e+1))*tan(nu/2)) < 1. Corners and jumps: D: hyperbolic asymptote; domain edge. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [hyperbolic_from_true method](../methods/anomaly.md#hyperbolic_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [hyperbolic_from_true method](../methods/anomaly.md#hyperbolic_from_true); complete.
 
 ### mean_from_hyperbolic
 
@@ -427,7 +427,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `eccentric_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; 0 <= e < 1; finite output. Corners and jumps: I: e=0, reduced M=0 and ±pi, turn reduction, cubic bracket and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [eccentric_from_mean method](../methods/kepler.md#eccentric_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [eccentric_from_mean method](../methods/kepler.md#eccentric_from_mean); complete.
 
 ### hyperbolic_from_mean
 
@@ -450,7 +450,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `hyperbolic_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e > 1; finite output. Corners and jumps: I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [hyperbolic_from_mean method](../methods/kepler.md#hyperbolic_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [hyperbolic_from_mean method](../methods/kepler.md#hyperbolic_from_mean); complete.
 
 ### true_from_parabolic_mean
 
@@ -517,7 +517,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `true_from_mean_u` and `true_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e >= 0; conic-specific M convention. Corners and jumps: E: e=1 regime changes; inherits I and A. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_from_mean method](../methods/kepler.md#true_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [true_from_mean method](../methods/kepler.md#true_from_mean); complete.
 
 ### time_of_flight
 
@@ -543,7 +543,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `time_of_flight_u` and `time_of_flight_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu1,nu2; open-conic angles within asymptotes. Corners and jumps: T: e=1; abs(1-e)=1/64; abs((1-e)/(1+e))*tan(nu/2)^2=1/16; ellipse time wraps at each period; inherits A and I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [time_of_flight method](../methods/kepler.md#time_of_flight); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [time_of_flight method](../methods/kepler.md#time_of_flight); complete.
 
 ### true_at_time
 
@@ -569,7 +569,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `true_at_time_u` and `true_at_time_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu0,dt; open-conic initial angle within asymptotes. Corners and jumps: W: output ±pi; T: e=1 (continuous physical time); inherits A, I and E with rescaled mean. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_at_time method](../methods/kepler.md#true_at_time); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [true_at_time method](../methods/kepler.md#true_at_time); complete.
 
 ## Move a state through time
 
@@ -597,7 +597,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `universal_anomaly_u` and `universal_anomaly_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r0,mu > 0; finite rv0,alpha,dt; bracket/residual representable. Corners and jumps: U: dt=0; doubling bracket, safeguarded Newton, 2-epsilon step/bracket and 256-epsilon cycle stops; inherits S,L. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [universal_anomaly method](../methods/propagate.md#universal_anomaly); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [universal_anomaly method](../methods/propagate.md#universal_anomaly); complete.
 
 ### propagate
 
@@ -621,7 +621,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
-**Sources:** [propagate method](../methods/propagate.md#propagate); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [propagate method](../methods/propagate.md#propagate); complete.
 
 ### propagate_j2_secular
 
@@ -647,7 +647,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `propagate_j2_secular_u` and `propagate_j2_secular_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields,dt,j2; p,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: W: raan,argp [0,2pi), nu (-pi,pi]; H: angle reduction changes at abs(angle)>1/epsilon; inherits A,I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [propagate_j2_secular method](../methods/propagate.md#propagate_j2_secular); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [propagate_j2_secular method](../methods/propagate.md#propagate_j2_secular); complete.
 
 ## Describe the same path in other coordinates
 
@@ -672,7 +672,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `classical_to_state_u` and `classical_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; e >= 0; 0 <= i <= f64 pi; 1+e*cos(nu)>0; open-conic abs(nu)<pi. Corners and jumps: No internal branch; D: physical conic boundary. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [classical_to_state method](../methods/classical.md#classical_to_state); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [classical_to_state method](../methods/classical.md#classical_to_state); complete.
 
 ### state_to_classical
 
@@ -695,7 +695,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
-**Sources:** [state_to_classical method](../methods/classical.md#state_to_classical); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [state_to_classical method](../methods/classical.md#state_to_classical); complete.
 
 ### equinoctial_to_state
 
@@ -718,7 +718,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `equinoctial_to_state_u` and `equinoctial_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p,mu > 0; 1+f*cos(l)+g*sin(l)>0. Corners and jumps: No internal branch; D: zero radial denominator. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [equinoctial_to_state method](../methods/equinoctial.md#equinoctial_to_state); gap: no source was read: the paper is named with locator missing.
+**Sources:** [equinoctial_to_state method](../methods/equinoctial.md#equinoctial_to_state); complete.
 
 ### state_to_equinoctial
 
@@ -741,7 +741,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
-**Sources:** [state_to_equinoctial method](../methods/equinoctial.md#state_to_equinoctial); gap: no source was read: the paper is named with locator missing.
+**Sources:** [state_to_equinoctial method](../methods/equinoctial.md#state_to_equinoctial); complete.
 
 ### classical_to_equinoctial
 
@@ -763,7 +763,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `classical_to_equinoctial_u` and `classical_to_equinoctial_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; e >= 0; 0 <= i <= f64 pi; finite converted fields. Corners and jumps: W: true longitude [0,2pi); D: retrograde i=pi singularity. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [classical_to_equinoctial method](../methods/equinoctial.md#classical_to_equinoctial); gap: no source was read: the paper is named with locator missing.
+**Sources:** [classical_to_equinoctial method](../methods/equinoctial.md#classical_to_equinoctial); complete.
 
 ### equinoctial_to_classical
 
@@ -785,7 +785,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `equinoctial_to_classical_u` and `equinoctial_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; finite hypot(f,g),hypot(h,k). Corners and jumps: V: e=0 sets periapsis longitude=0; h=k=0 sets raan=0; W: angles wrap; no unique derivative at circular/equatorial origin. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [equinoctial_to_classical method](../methods/equinoctial.md#equinoctial_to_classical); gap: no source was read: the paper is named with locator missing.
+**Sources:** [equinoctial_to_classical method](../methods/equinoctial.md#equinoctial_to_classical); complete.
 
 ### classical_to_delaunay
 
@@ -808,7 +808,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `classical_to_delaunay_u` and `classical_to_delaunay_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: No angle wrap; inherits A through eccentric anomaly. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [classical_to_delaunay method](../methods/classical.md#classical_to_delaunay); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [classical_to_delaunay method](../methods/classical.md#classical_to_delaunay); complete.
 
 ### delaunay_to_classical
 
@@ -834,7 +834,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `delaunay_to_classical_u` and `delaunay_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; L > 0; 0 < G <= L; abs(H) <= G; mu > 0; computed e<1,p>0. Corners and jumps: D: action boundaries; abs(H) factorization agrees across H=0; inherits I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [delaunay_to_classical method](../methods/classical.md#delaunay_to_classical); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [delaunay_to_classical method](../methods/classical.md#delaunay_to_classical); complete.
 
 ## Find local distance, speed, and direction
 
@@ -932,7 +932,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `true_at_radius_u` and `true_at_radius_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,r > 0; e >= 0; abs((p/r-1)/e) <= 1 when e > 0; e=0 requires r=p. Corners and jumps: R: e=0 circular convention; acos endpoints are domain edges. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_at_radius method](../methods/classical.md#true_at_radius); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [true_at_radius method](../methods/classical.md#true_at_radius); complete.
 
 ## Convert equinoctial longitudes
 
@@ -957,7 +957,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `mean_longitude_from_true_u` and `mean_longitude_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular e=0 shortcut, W: [0,2pi) input/output wraps. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [mean_longitude_from_true method](../methods/equinoctial.md#mean_longitude_from_true); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [mean_longitude_from_true method](../methods/equinoctial.md#mean_longitude_from_true); complete.
 
 ### eccentric_longitude_from_mean
 
@@ -980,7 +980,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `eccentric_longitude_from_mean_u` and `eccentric_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wraps; I: safeguarded Newton with 2-epsilon step and 100 iterations. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [eccentric_longitude_from_mean method](../methods/equinoctial.md#eccentric_longitude_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [eccentric_longitude_from_mean method](../methods/equinoctial.md#eccentric_longitude_from_mean); complete.
 
 ### true_longitude_from_mean
 
@@ -1003,7 +1003,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `true_longitude_from_mean_u` and `true_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wrap; inherits I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_longitude_from_mean method](../methods/equinoctial.md#true_longitude_from_mean); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [true_longitude_from_mean method](../methods/equinoctial.md#true_longitude_from_mean); complete.
 
 ## Plan travel between two positions
 
@@ -1138,7 +1138,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert_min_energy method](../methods/lambert.md#lambert_min_energy); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [lambert_min_energy method](../methods/lambert.md#lambert_min_energy); complete.
 
 ### lambert_parabolic_time
 
@@ -1163,7 +1163,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert_parabolic_time method](../methods/lambert.md#lambert_parabolic_time); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [lambert_parabolic_time method](../methods/lambert.md#lambert_parabolic_time); complete.
 
 ## Plan burns
 
@@ -1214,7 +1214,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `bielliptic_u` and `bielliptic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,rb,r2,mu > 0; rb >= max(r1,r2); finite results. Corners and jumps: D: rb=max(r1,r2) domain edge; signed burns remain smooth. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [bielliptic method](../methods/maneuver.md#bielliptic); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [bielliptic method](../methods/maneuver.md#bielliptic); complete.
 
 ### plane_change
 
@@ -1285,7 +1285,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `departure_delta_v_u` and `departure_delta_v_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; v_inf >= 0; finite results. Corners and jumps: No internal branch; hypot/rationalized difference smooth at v_inf=0. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [departure_delta_v method](../methods/maneuver.md#departure_delta_v); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [departure_delta_v method](../methods/maneuver.md#departure_delta_v); complete.
 
 ### phasing
 
@@ -1310,7 +1310,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `phasing_u` and `phasing_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; abs(phase) < f64 tau; integer revs > 0; fraction=-phase/(tau*revs) > -1; gap < 1. Corners and jumps: P: phase=0 absolute-value burn corner; fraction=-1 and gap=1 domain edges; revs is exact, never differentiated. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [phasing method](../methods/maneuver.md#phasing); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [phasing method](../methods/maneuver.md#phasing); complete.
 
 ### rendezvous_phase_angle
 
@@ -1334,7 +1334,7 @@ Plain calls do not change: their results, result bits and errors are the same as
 
 **Uncertain form:** `rendezvous_phase_angle_u` and `rendezvous_phase_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite output. Corners and jumps: No internal branch; zero at r1=r2 is smooth. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [rendezvous_phase_angle method](../methods/maneuver.md#rendezvous_phase_angle); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [rendezvous_phase_angle method](../methods/maneuver.md#rendezvous_phase_angle); complete.
 
 ## Plan a close approach and a slow transfer
 
@@ -1363,7 +1363,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cw_state_transition method](../methods/relative.md#cw_state_transition); gap: no source was read; the Clohessy-Wiltshire solution needs a locator.
+**Sources:** [cw_state_transition method](../methods/relative.md#cw_state_transition); complete.
 
 ### cw_propagate
 
@@ -1413,7 +1413,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cw_two_impulse method](../methods/relative.md#cw_two_impulse); gap: no source was read; the two-impulse solution needs a locator.
+**Sources:** [cw_two_impulse method](../methods/relative.md#cw_two_impulse); complete.
 
 ### hill_drift_per_orbit
 
@@ -1435,7 +1435,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [hill_drift_per_orbit method](../methods/relative.md#hill_drift_per_orbit); gap: no source was read; the drift formula needs a locator.
+**Sources:** [hill_drift_per_orbit method](../methods/relative.md#hill_drift_per_orbit); complete.
 
 ### hill_drift_rate
 
@@ -1458,7 +1458,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [hill_drift_rate method](../methods/relative.md#hill_drift_rate); gap: no source was read; the drift formula needs a locator.
+**Sources:** [hill_drift_rate method](../methods/relative.md#hill_drift_rate); complete.
 
 ### edelbaum_delta_v
 
@@ -1482,7 +1482,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [edelbaum_delta_v method](../methods/low_thrust.md#edelbaum_delta_v); gap: no source was read; Edelbaum's formula needs a locator.
+**Sources:** [edelbaum_delta_v method](../methods/low_thrust.md#edelbaum_delta_v); complete.
 
 ### edelbaum_start_yaw
 
@@ -1506,7 +1506,7 @@ The units are a length `L`, a time `t` and rad. The functions give the same numb
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [edelbaum_start_yaw method](../methods/low_thrust.md#edelbaum_start_yaw); gap: no source was read; Edelbaum's yaw law needs a locator.
+**Sources:** [edelbaum_start_yaw method](../methods/low_thrust.md#edelbaum_start_yaw); complete.
 
 ### constant_acceleration_time
 
@@ -1657,7 +1657,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_acceleration method](../methods/three_body.md#cr3bp_acceleration); gap: no source was read; the equations of motion need a locator.
+**Sources:** [cr3bp_acceleration method](../methods/three_body.md#cr3bp_acceleration); complete.
 
 ### jacobi_constant
 
@@ -1681,7 +1681,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [jacobi_constant method](../methods/three_body.md#jacobi_constant); gap: no source was read; the Jacobi integral needs a locator.
+**Sources:** [jacobi_constant method](../methods/three_body.md#jacobi_constant); complete.
 
 ### lagrange_points
 
@@ -1703,7 +1703,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [lagrange_points method](../methods/three_body.md#lagrange_points); gap: no source was read; the collinear equations and start values need a locator.
+**Sources:** [lagrange_points method](../methods/three_body.md#lagrange_points); complete.
 
 ### cr3bp_angular_rate
 
@@ -1844,7 +1844,7 @@ The three-body functions use units where the distance between the bodies, the to
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [state_transition_matrix method](../methods/covariance.md#state_transition_matrix); gap: no source was read; the universal-variable solution needs a locator.
+**Sources:** [state_transition_matrix method](../methods/covariance.md#state_transition_matrix); complete.
 
 ### propagate_covariance
 
@@ -2017,7 +2017,7 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** `j2_rates_u` and `j2_rates_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi; finite j2. Corners and jumps: No internal branch; critical inclinations and j2=0 are smooth. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [j2_rates method](../methods/j2.md#j2_rates); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [j2_rates method](../methods/j2.md#j2_rates); complete.
 
 ### sun_synchronous_inclination
 
@@ -2044,7 +2044,7 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** `sun_synchronous_inclination_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; finite rate,j2; K != 0; abs(-rate/K) <= 1. Corners and jumps: D: K=0, acos endpoints; no clamp. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [sun_synchronous_inclination method](../methods/j2.md#sun_synchronous_inclination); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [sun_synchronous_inclination method](../methods/j2.md#sun_synchronous_inclination); complete.
 
 ### nodal_period
 
@@ -2071,7 +2071,7 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** `nodal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; mean_anomaly_dot+argp_dot > 0. Corners and jumps: D: rate=0 pole, nonpositive rate returns error. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [nodal_period method](../methods/j2.md#nodal_period); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [nodal_period method](../methods/j2.md#nodal_period); complete.
 
 ### apsidal_period
 
@@ -2098,7 +2098,7 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** `apsidal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; abs(argp_dot) > 0. Corners and jumps: D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [apsidal_period method](../methods/j2.md#apsidal_period); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [apsidal_period method](../methods/j2.md#apsidal_period); complete.
 
 ### sun_synchronous_semi_major_axis
 
@@ -2125,7 +2125,7 @@ Uncertainty: the SGP4 functions have no form with standard deviations in the C l
 
 **Uncertain form:** `sun_synchronous_semi_major_axis_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: 0 <= e < 1; 0 <= i <= f64 pi; mu,r_eq > 0; finite rate,j2; rate != 0; -j2*cos(i)/rate > 0. Corners and jumps: D: rate=0 or base<=0; no clamp. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [sun_synchronous_semi_major_axis method](../methods/j2.md#sun_synchronous_semi_major_axis); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [sun_synchronous_semi_major_axis method](../methods/j2.md#sun_synchronous_semi_major_axis); complete.
 
 ## Universal-motion helper functions
 

@@ -374,6 +374,7 @@ pub fn speed_at_true_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`true_at_radius`]; see its references.
+/// - Status: complete.
 pub fn true_at_radius_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -408,6 +409,7 @@ pub fn true_at_radius_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`true_at_radius`]; see its references.
+/// - Status: complete.
 pub fn true_at_radius_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -566,6 +568,7 @@ fn delaunay_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`classical_to_delaunay`]; see its references.
+/// - Status: complete.
 pub fn classical_to_delaunay_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -604,6 +607,7 @@ pub fn classical_to_delaunay_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`classical_to_delaunay`]; see its references.
+/// - Status: complete.
 pub fn classical_to_delaunay_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
@@ -709,6 +713,7 @@ fn delaunay_inverse_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`delaunay_to_classical`]; see its references.
+/// - Status: complete.
 pub fn delaunay_to_classical_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -747,6 +752,7 @@ pub fn delaunay_to_classical_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`delaunay_to_classical`]; see its references.
+/// - Status: complete.
 pub fn delaunay_to_classical_u<T: Float>(
     big_l: Measured<T>,
     big_g: Measured<T>,

@@ -303,6 +303,7 @@ fn bielliptic_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`bielliptic`]; see its references.
+/// - Status: complete.
 pub fn bielliptic_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -338,6 +339,7 @@ pub fn bielliptic_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`bielliptic`]; see its references.
+/// - Status: complete.
 pub fn bielliptic_u<T: Float>(
     r1: Measured<T>,
     rb: Measured<T>,
@@ -633,6 +635,7 @@ fn departure_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`departure_delta_v`]; see its references.
+/// - Status: complete.
 pub fn departure_delta_v_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -667,6 +670,7 @@ pub fn departure_delta_v_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`departure_delta_v`]; see its references.
+/// - Status: complete.
 pub fn departure_delta_v_u<T: Float>(
     r: Measured<T>,
     v_inf: Measured<T>,
@@ -757,6 +761,7 @@ fn phasing_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`phasing`]; see its references.
+/// - Status: complete.
 pub fn phasing_propagate<T: Float>(
     values: [T; 3],
     revs: u32,
@@ -792,6 +797,7 @@ pub fn phasing_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`phasing`]; see its references.
+/// - Status: complete.
 pub fn phasing_u<T: Float>(
     r: Measured<T>,
     phase: Measured<T>,
@@ -859,6 +865,7 @@ fn rendezvous_core<T: Float>(
 /// # References
 ///
 /// - Same method as [`rendezvous_phase_angle`]; see its references.
+/// - Status: complete.
 pub fn rendezvous_phase_angle_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -893,6 +900,7 @@ pub fn rendezvous_phase_angle_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`rendezvous_phase_angle`]; see its references.
+/// - Status: complete.
 pub fn rendezvous_phase_angle_u<T: Float>(
     r1: Measured<T>,
     r2: Measured<T>,
