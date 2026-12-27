@@ -8,6 +8,12 @@ from ._native import LIB
 class OrbitError(Exception):
     """Base failure with C status, field, reason, and optional numeric details."""
 
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
     expected: int | None
     found: int | None
     index: int | None

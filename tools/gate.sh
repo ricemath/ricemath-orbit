@@ -577,6 +577,10 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyright --verifytypes reports 100 percent type completeness"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (verifytypes step)"
+PYTHONPATH=python pyright --verifytypes pyrmathorbit --ignoreexternal
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/python/fixture_results.tsv
