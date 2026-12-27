@@ -9,13 +9,25 @@ use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_orbit_capi.so";
 
-/// The built shared library: the test binary lives in target/<profile>/deps/.
+/// The built shared library. `cargo test` builds only the rlib, so the test builds the cdylib
+/// into the same profile folder: the folder whose parent is the target folder.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
     let profile = exe
-        .parent()
-        .and_then(Path::parent)
-        .expect("target profile folder");
+        .ancestors()
+        .find(|a| a.parent().and_then(Path::file_name).is_some_and(|n| n == "target"))
+        .expect("target profile folder")
+        .to_path_buf();
+    let mut build = Command::new(env!("CARGO"));
+    build.args(["build", "--offline", "--locked", "-p", "ricemath-orbit-capi", "--lib"]);
+    if profile.file_name().is_some_and(|n| n == "release") {
+        build.arg("--release");
+    }
+    let status = build
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .status()
+        .expect("cargo must run");
+    assert!(status.success(), "building the shared library failed");
     profile.join(SHORT_NAME)
 }
 
