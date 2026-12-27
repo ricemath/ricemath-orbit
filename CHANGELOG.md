@@ -1,4 +1,5 @@
 # Release notes
+- NOTICE carries the licence texts of the crates that compiled packages contain (`tools/third_party_notices.py`, checked by `tools/gate.sh`); libm is MIT only. The wheel carries NOTICE with its licence files.
 
 - Add pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line of each page links to them.
 - The crate package holds only tests that run with no other file and no other program (no python3, node or git); `tools/gate.sh` and `release-ci.yml` test the unpacked package, and the tests of the repository itself (documents, bindings, lint) run in `tools/gate.sh` only. No test is deleted; no `src/` change.
