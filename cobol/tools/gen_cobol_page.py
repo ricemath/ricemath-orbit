@@ -131,15 +131,6 @@ one paragraph for each function, named with the function name and `-U`, for exam
 `TRUE-FROM-ECCENTRIC-U`.
 `cobol/example/UEXAMPLE.cob` shows the use. The plain calls do not change.
 
-## Tests
-
-The gate builds and runs three programs against the C library:
-`cobol/tests/REPLAY.cob` (every case of the reference files in `tests/data/` and of the main \
-reference file),
-`cobol/tests/TLETEST.cob` (element-set text and its check digit) and `cobol/tests/UREF.cob` \
-(numbers with a standard deviation).
-Each program ends with a line that says PASSED.
-
 ## Functions
 
 @@FUNCTIONS@@
@@ -149,6 +140,17 @@ Each program ends with a line that says PASSED.
   (`parse_tle`, `tle_checksum`, `sgp4_init`) and the user page.
 
 Source: https://github.com/ricemath/ricemath-orbit/tree/main/cobol
+
+## Technical notes
+
+### Tests
+
+The gate builds and runs three programs against the C library:
+`cobol/tests/REPLAY.cob` (every case of the reference files in `tests/data/` and of the main \
+reference file),
+`cobol/tests/TLETEST.cob` (element-set text and its check digit) and `cobol/tests/UREF.cob` \
+(numbers with a standard deviation).
+Each program ends with a line that says PASSED.
 
 """
 

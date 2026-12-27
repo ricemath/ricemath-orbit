@@ -16,7 +16,7 @@ The C library has no formulas of its own. It calls the Rust crate `ricemath-orbi
 
 The C library is not in a package registry. Build it from a checkout of the repository. Run each command from the repository root. You need a Rust toolchain (version 1.85 or later) and a C compiler.
 
-- **Supported language versions:** C99 and C++. The gate compiles with `-std=c99 -Wall -Wextra -Werror -pedantic`.
+- **Supported language versions:** C99 and C++. It compiles with `-std=c99 -Wall -Wextra -Werror -pedantic`.
 - **Supported platforms:** Linux is built and tested. A microcontroller build exists for the `thumbv7em-none-eabihf` target.
 - **Version:** the library reports the version of the Rust core with `rm_orbit_version()`.
 
@@ -136,7 +136,7 @@ The program prints:
 status 513, kind invalid_input, argument 1, field e
 ```
 
-The larger program [capi/examples/example.c](https://github.com/ricemath/ricemath-orbit/blob/main/capi/examples/example.c) uses km and s with `mu = 398600.4418`, then a normalized Lambert transfer with `mu = 1`. It also shows an error detail. Build it with the commands above, using `capi/examples/example.c` in place of `prog.c`. The gate compiles it against the static and the shared library and compares each output with this block.
+The larger program [capi/examples/example.c](https://github.com/ricemath/ricemath-orbit/blob/main/capi/examples/example.c) uses km and s with `mu = 398600.4418`, then a normalized Lambert transfer with `mu = 1`. It also shows an error detail. Build it with the commands above, using `capi/examples/example.c` in place of `prog.c`. It compiles against the static and the shared library, and each output matches this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text

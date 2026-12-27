@@ -1,10 +1,11 @@
 # Excel XLL
 
-## Status
+## Install
 
-64-bit Excel for Windows only. The native add-in is not signed and not published.
+This is an add-in for 64-bit Excel for Windows only. It is not signed and not published.
 It uses double precision (`f64`) through the C static library. It does not support
 32-bit Excel, Excel for Mac or Excel on the web.
+To build it, read the "Build" section. To load it, read the "Install and unblock" section.
 
 ## Which route
 
@@ -174,19 +175,8 @@ For argument-level diagnosis use the [C API error details](c-api.md#caller-owned
 ## Build
 
 Run from the repository root with Rust's `x86_64-pc-windows-gnu` target,
-`x86_64-w64-mingw32-gcc` (mingw-w64), and Wine installed. The owner installs
-host tools separately. The gate builds with two jobs and uses offline, locked Cargo:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-Its four XLL steps build the C static library for Windows, cross-build the XLL
-and harness, run clang-tidy and cppcheck, then run the harness under Wine.
-The output is `target/xll/ricemath_orbit.xll`; the harness is
-`target/xll/harness.exe`. Missing optional tools or target cause explicit
-`SKIPPED` messages; a skipped XLL step is not validation of the Windows binding.
-A complete successful gate ends with `GATE GREEN`.
+`x86_64-w64-mingw32-gcc` (mingw-w64), and Wine installed. Install the
+host tools separately.
 
 The static library command and native linker-library discovery are:
 
@@ -195,20 +185,20 @@ cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p 
 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-orbit-capi --lib --crate-type staticlib -- --print native-static-libs
 ```
 
-The gate links `excel-xll/src/xll.c` as a shared library against
+`excel-xll/src/xll.c` is linked as a shared library against
 `target/x86_64-pc-windows-gnu/release/libricemath_orbit_capi.a` and the reported
-native libraries. It builds the harness against the same static library.
+native libraries. The output is `target/xll/ricemath_orbit.xll`.
 There is no signing step or certificate placeholder in the build.
 
 ## Install and unblock
 
-Owner steps (manual, outside the gate):
+Do these steps by hand on your computer:
 
 1. Copy `target/xll/ricemath_orbit.xll` to a trusted folder on the Windows host.
    If mingw links its runtime dynamically, place the matching runtime DLLs
    (such as `libgcc_s_seh-1.dll` and `libwinpthread-1.dll`) beside the XLL.
    Keep the file there after loading it. Check that Excel is the 64-bit edition.
-2. The add-in is never signed (D55). For a downloaded file, right-click the XLL,
+2. The add-in is never code-signed. For a downloaded file, right-click the XLL,
    choose **Properties**, tick **Unblock**, then choose **Apply** and **OK**
    before adding it to Excel. If Unblock is absent, the file may already be
    unblocked. Unblock only the copy whose origin you trust.
@@ -219,9 +209,6 @@ Owner steps (manual, outside the gate):
    file's origin before accepting a warning. If organizational policy blocks
    unsigned add-ins, ask the administrator; this project supplies no certificate.
 5. Enter `=ORBIT.STUMPFF_C2(0)` to check loading; the result is `0.5`.
-
-The Wine harness checks ABI calls and registration; it does not install Excel
-or prove Excel's security-policy, trust-folder or interactive loading behavior.
 
 ## The declarations
 
@@ -236,7 +223,40 @@ is 32 bytes and its `xltype` field starts at byte 24. The value union occupies
 24 bytes with 8-byte alignment. Registration and callback tests exercise that
 layout under Wine. This boundary is deliberately limited to 64-bit Windows.
 
-## Lint and tests
+## Example
+
+The harness invokes three exported UDFs from anomaly, Stumpff and maneuver modules
+and one invalid-input case. In Excel prefix each call with `=`. Length and time
+use consistent normalized units. Numbers print with `%.12g` (12 significant digits,
+without trailing zero padding). The block contains only the four example lines;
+the harness also prints fixture replay and registration summaries.
+
+<!-- expected output of the XLL harness example -->
+```text
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5) = 0.428598352253
+ORBIT.STUMPFF_C2(1) = 0.459697694132
+ORBIT.COMBINED_PLANE_CHANGE(1,2,0.5) = 1.2205202794
+ORBIT.TRUE_FROM_ECCENTRIC(0.25,-1) = #NUM!
+```
+
+## Technical notes
+
+### Build and gate
+
+The gate builds with two jobs and uses offline, locked Cargo:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+Its four XLL steps build the C static library for Windows, cross-build the XLL
+and harness, run clang-tidy and cppcheck, then run the harness under Wine.
+The harness is `target/xll/harness.exe`. Missing optional tools or target cause explicit
+`SKIPPED` messages; a skipped XLL step is not validation of the Windows binding.
+A complete successful gate ends with `GATE GREEN`.
+The gate links the harness against the same static library.
+
+### Lint and tests
 
 The gate compiles both XLL and harness with GCC flags:
 
@@ -272,18 +292,5 @@ row, required install/declaration statements, and the example below. A changed
 example line fails with its document line number and the expected and actual text;
 missing/extra output lines and duplicate/missing markers fail as well.
 
-## Example
-
-The harness invokes three exported UDFs from anomaly, Stumpff and maneuver modules
-and one invalid-input case. In Excel prefix each call with `=`. Length and time
-use consistent normalized units. Numbers print with `%.12g` (12 significant digits,
-without trailing zero padding). The block contains only the four example lines;
-the harness also prints fixture replay and registration summaries.
-
-<!-- expected output of the XLL harness example -->
-```text
-ORBIT.TRUE_FROM_ECCENTRIC(0.25,0.5) = 0.428598352253
-ORBIT.STUMPFF_C2(1) = 0.459697694132
-ORBIT.COMBINED_PLANE_CHANGE(1,2,0.5) = 1.2205202794
-ORBIT.TRUE_FROM_ECCENTRIC(0.25,-1) = #NUM!
-```
+The Wine harness checks ABI calls and registration; it does not install Excel
+or prove Excel's security-policy, trust-folder or interactive loading behavior.

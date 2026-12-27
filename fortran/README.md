@@ -383,7 +383,7 @@ The three-body calls work in units where the two large bodies are 1 apart and tu
 
 ### Example: Lagrange points and a covariance
 
-Run it from the `fortran/` folder: `fpm run --example three_body_example --link-flag "-L$PWD/../target/fortran/lib"`. The gate runs it and checks each output line against this page.
+Run it from the `fortran/` folder: `fpm run --example three_body_example --link-flag "-L$PWD/../target/fortran/lib"`.
 
 ```fortran
 program three_body_example
@@ -468,6 +468,11 @@ These functions are not in the C library, so this language cannot call them yet.
 
 Source: https://github.com/ricemath/ricemath-orbit/tree/main/fortran
 
+## Technical notes
+
+### Tests
+
+The gate runs the example `three_body_example` and checks each output line against this page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
