@@ -1,5 +1,0 @@
-- Plan: vulture reports unused params 'kind' and 'position' in python/pyrmathorbit/_errors.py (lines 12, 16).
-- Fix the bloat without changing behaviour: read the class, keep public names, and use the parameters or drop only truly unused ones.
-- Run the focused check only (not the full gate).
-- Tried: moving kind/position annotations into __init__. vulture still flags kind, position and the other public attributes (expected, found, ...). The change only moves the report, so I reverted it.
-- Result: the finding is on public attributes that tests and users read. Removing or renaming them is forbidden; reading them in code changes behaviour. Asking the owner for a choice.
