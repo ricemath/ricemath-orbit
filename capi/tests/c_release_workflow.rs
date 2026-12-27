@@ -130,3 +130,26 @@ fn docs_table_lists_normal_archive_first() -> std::io::Result<()> {
     assert!(doc.contains("aarch64-pc-windows-msvc"));
     Ok(())
 }
+
+#[test]
+fn workflow_checks_the_library_name_and_runs_it_relocated() -> std::io::Result<()> {
+    // Given the C release workflow, when its steps are read, then it checks the install name or
+    // SONAME of the staged shared library, and runs the staged library from a copied folder with
+    // the build folder moved away.
+    let text = read(".github/workflows/c-release.yml")?;
+    for needle in [
+        "Check the name of the staged shared library",
+        "otool -D \"$PACKAGE/lib/$SHARED\"",
+        "readelf -d \"$PACKAGE/lib/$SHARED\"",
+        "@rpath/lib${LIB_CAPI_FILE}.dylib",
+        "lib${LIB_CAPI_FILE}.so",
+        "Run the staged library from a folder with no build folder",
+        "cp -R \"$PACKAGE\" \"$relocated\"",
+        "mv \"target/$TARGET/release\" \"target/moved-release-$TARGET\"",
+        "-Wl,-rpath,\"$relocated/lib\"",
+        "target/capi-smoke-relocated",
+    ] {
+        assert!(text.contains(needle), "missing {needle}");
+    }
+    Ok(())
+}

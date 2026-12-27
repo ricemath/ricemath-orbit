@@ -62,6 +62,8 @@ Prebuilt C archives are on GitHub Releases: https://github.com/ricemath/ricemath
 
 Each archive is named `ricemath-orbit-capi-<version>-<target>.tar.gz`. On Windows, the archive is `ricemath-orbit-capi-<version>-<target>.zip`. An archive for a fixed processor level has the level at the end of the name: `ricemath-orbit-capi-<version>-<target>-<level>`.
 
+The shared library finds its own name, not the build folder: on Linux it has the SONAME `libricemath_orbit_capi.so`, and on macOS its install name is `@rpath/libricemath_orbit_capi.dylib`. Link with `-lricemath_orbit_capi` and add the `lib` folder of the archive to the search path (for example with `-Wl,-rpath,<folder>/lib`), or install the library in a standard folder.
+
 | Archive | Processor | Use |
 | --- | --- | --- |
 | `ricemath-orbit-capi-<version>-x86_64-unknown-linux-gnu` | any x86-64 | Normal, recommended |

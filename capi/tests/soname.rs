@@ -1,4 +1,4 @@
-//! Given a Linux build of the C library, when its dynamic section is read, then its SONAME is
+//! Given a Linux build of the C library, when its dynamic section is read, then its `SONAME` is
 //! libricemath_orbit_capi.so, and a program linked with the full path of the file records only
 //! that short name, not the build folder.
 
@@ -12,11 +12,11 @@ const SHORT_NAME: &str = "libricemath_orbit_capi.so";
 /// The built shared library. `cargo test` builds only the rlib, so the test builds the cdylib
 /// into the same profile folder: the folder whose parent is the target folder.
 fn shared_library() -> PathBuf {
-    let exe = std::env::current_exe().expect("test binary path");
+    let exe = std::env::current_exe().unwrap_or_else(|e| panic!("test binary path: {e}"));
     let profile = exe
         .ancestors()
         .find(|a| a.parent().and_then(Path::file_name).is_some_and(|n| n == "target"))
-        .expect("target profile folder")
+        .unwrap_or_else(|| panic!("target profile folder"))
         .to_path_buf();
     let mut build = Command::new(env!("CARGO"));
     build.args(["build", "--offline", "--locked", "-p", "ricemath-orbit-capi", "--lib"]);
@@ -26,7 +26,7 @@ fn shared_library() -> PathBuf {
     let status = build
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .status()
-        .expect("cargo must run");
+        .unwrap_or_else(|e| panic!("cargo must run: {e}"));
     assert!(status.success(), "building the shared library failed");
     profile.join(SHORT_NAME)
 }
@@ -37,7 +37,7 @@ fn dynamic_section(path: &Path) -> String {
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf must run");
+        .unwrap_or_else(|e| panic!("readelf must run: {e}"));
     assert!(out.status.success(), "readelf -d failed on {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -68,7 +68,7 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = shared_library();
     assert!(lib.exists(), "missing {}", lib.display());
     let dir = std::env::temp_dir().join(format!("capi-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp folder");
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("temp folder: {e}"));
     let exe = dir.join("smoke");
     let smoke = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/smoke.c");
     let status = Command::new("cc")
@@ -79,7 +79,7 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
         .status()
-        .expect("cc must run");
+        .unwrap_or_else(|e| panic!("cc must run: {e}"));
     assert!(status.success(), "linking with the full path failed");
     let names = needed(&dynamic_section(&exe));
     let _ = std::fs::remove_dir_all(&dir);
