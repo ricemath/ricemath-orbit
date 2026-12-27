@@ -144,7 +144,7 @@ macro_rules! table {
         match $name {
             $( $fname => {
                 let names: [&str; $n] = $names;
-                go::<T, $n, _>($args, 0, &$plain, &names, $s, |$v, $sd, $c| $call)
+                go::<T, $n>($args, 0, &$plain, &names, $s, |$v, $sd, $c| $call)
             } )*
             _ => bad("the function has no measured form"),
         }
