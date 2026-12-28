@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pack the C# package for this platform into target/nuget, then run the replay against that folder only.
+# Pack the C# package for this platform into target/csharp/pkg, then run the replay against that folder only.
 # The C library must be built first (target/release). No other package source and no library variable.
 # NATIVE_STAGE (optional): a folder with runtimes/<rid>/native/ files for several platforms (used by nuget.yml).
 set -euo pipefail
@@ -21,11 +21,11 @@ if [[ -z "${NATIVE_STAGE:-}" ]]; then
   mkdir -p "$stage/runtimes/$rid/native"
   cp "target/release/$file" "$stage/runtimes/$rid/native/$file"
 fi
-rm -rf target/nuget target/csharp/replay-packages
-mkdir -p target/nuget
+rm -rf target/csharp/pkg target/csharp/replay-packages
+mkdir -p target/csharp/pkg
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 dotnet pack csharp/src/RiceMath.Orbit.csproj --nologo -v quiet -c Release -p:NativeStage="$stage"
-package=target/nuget/RiceMath.Orbit.$version.nupkg
+package=target/csharp/pkg/RiceMath.Orbit.$version.nupkg
 test -s "$package"
 unzip -p "$package" RiceMath.Orbit.nuspec > target/csharp/package.nuspec
 for field in "<version>$version</version>" '<license type="expression">MIT OR Apache-2.0</license>' '<readme>README.md</readme>' '<repository type="git" url="https://github.com/ricemath/ricemath-orbit"'; do
@@ -39,5 +39,5 @@ grep -qF 'lib/net10.0/RiceMath.Orbit.xml' target/csharp/package.list
 # Replay: the test program, built against the package from the local folder only.
 unset RICEMATH_ORBIT_LIB
 export NUGET_PACKAGES="$PWD/target/csharp/replay-packages"
-dotnet build csharp/replay/Replay.csproj --nologo -v quiet -p:PackageVersion="$version" --source "$PWD/target/nuget"
+dotnet build csharp/replay/Replay.csproj --nologo -v quiet -p:PackageVersion="$version" --source "$PWD/target/csharp/pkg"
 dotnet target/csharp/bin/Replay/Debug/net10.0/RiceMath.Orbit.Replay.dll
