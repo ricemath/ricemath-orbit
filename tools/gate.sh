@@ -531,10 +531,10 @@ step "C#: dotnet build without a package source, dotnet format --verify-no-chang
 require_tool dotnet
 bash csharp/test.sh
 
-step "C#: dotnet pack into target/nuget and replay against the package"
+step "C#: dotnet pack into target/csharp/pkg and replay against the package"
 bash csharp/pack.sh
 
-step "nuget.yml: publish only from a v* tag, full commit ids, no reusable workflow of another repository"
+step "nuget.yml: builds and tests only: no publish step, no key, uploads nuget-package from ubuntu-24.04"
 python3 -I - <<'PYCODE'
 import pathlib
 import re
@@ -545,10 +545,11 @@ assert uses, "no uses line"
 for ref in uses:
     assert re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref), ref
     assert not ref.startswith("ricemath/"), ref
-assert "tags:\n      - 'v*'" in text and "workflow_dispatch:" in text
-assert text.count("startsWith(github.ref, 'refs/tags/v')") >= 1
-assert "environment: nuget" in text
-assert "NUGET_API_KEY is not set" in text and "already on NuGet" in text
+assert "tags: ['v*']" in text and "branches: ['nuget/**']" in text and "workflow_dispatch:" in text
+assert "NUGET_API_KEY" not in text and "nuget push" not in text and "environment:" not in text
+assert "publish:" not in text
+assert "name: nuget-package" in text and "target/csharp/pkg/*.nupkg" in text
+assert "bash csharp/pack.sh" in text
 PYCODE
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"

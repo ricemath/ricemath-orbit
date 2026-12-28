@@ -21,7 +21,7 @@ export RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so"
 
 Run `dotnet add reference` in the folder of your own project. Give the path of `csharp/src/RiceMath.Orbit.csproj` from that folder. The environment variable `RICEMATH_ORBIT_LIB` names the C library file. On macOS the file is `libricemath_orbit_capi.dylib`, and on Windows it is `ricemath_orbit_capi.dll`.
 
-When the package is on NuGet, this command installs it:
+The NuGet workflow (`.github/workflows/nuget.yml`) builds and tests the package `RiceMath.Orbit`; it is not on nuget.org yet. When it is published, this command installs it:
 
 ```
 dotnet add package RiceMath.Orbit
