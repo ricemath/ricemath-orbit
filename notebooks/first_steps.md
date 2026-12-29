@@ -136,9 +136,8 @@ total = abs(burns.dv1) + abs(burns.dv2)
 print(f"total dv = {total:.4f} km/s")
 ```
 
-If the package matplotlib is installed, the next cell draws a picture. It prints nothing.
-
 ```python
+# A picture, only when matplotlib is installed. This cell prints nothing.
 try:
     import matplotlib
 

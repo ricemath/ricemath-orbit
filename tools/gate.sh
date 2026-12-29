@@ -590,6 +590,12 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-orbit-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" RICEMATH_ORBIT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: first-steps notebook is current and its stored outputs agree with the package"
+RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" PYTHONDONTWRITEBYTECODE=1 python3 -I tools/gen_notebook.py --self-test
+RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" PYTHONDONTWRITEBYTECODE=1 python3 -I tools/gen_notebook.py --check
+RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" PYTHONDONTWRITEBYTECODE=1 python3 -I tools/check_notebook.py --self-test
+RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so" PYTHONDONTWRITEBYTECODE=1 python3 -I tools/check_notebook.py
+
 step "Python: maturin wheel (pyo3 module + ctypes layer), install and replay through pyo3"
 find target/wheels -maxdepth 1 -name 'pyrmathorbit-*.whl' -delete 2>/dev/null || true
 command -v maturin >/dev/null || fail "required tool maturin is not installed (wheel step)"

@@ -12,6 +12,8 @@ Some calculations also estimate the slow effect of a planet's bulge.
 
 `pyrmathorbit` is a Python package. You do not need to know Rust to use it.
 
+[Try it in a notebook](https://colab.research.google.com/github/ricemath/ricemath-orbit/blob/main/notebooks/first_steps.ipynb)
+
 ## Install
 
 ```sh

@@ -64,7 +64,8 @@ def run_cell(source: str, namespace: dict[str, object]) -> tuple[str, str | None
         # A module code object run as a function body: no exec or eval call is needed.
         types.FunctionType(compile(tree, "<cell>", "exec"), namespace)()
         if last is not None:
-            value = types.FunctionType(compile(ast.fix_missing_locations(last), "<cell>", "eval"), namespace)()
+            expression = compile(ast.fix_missing_locations(last), "<cell>", "eval")
+            value = types.FunctionType(expression, namespace)()
     return buffer.getvalue(), None if value is None else repr(value)
 
 
@@ -86,7 +87,9 @@ def build() -> str:
     for index, (kind, text) in enumerate(parts, start=1):
         cell_id = "cell-" + hashlib.sha256(f"{index}:{text}".encode()).hexdigest()[:8]
         if kind == "markdown":
-            cells.append({"cell_type": "markdown", "id": cell_id, "metadata": {}, "source": lines_of(text)})
+            cells.append(
+                {"cell_type": "markdown", "id": cell_id, "metadata": {}, "source": lines_of(text)}
+            )
             continue
         count += 1
         printed, value = next(results)
@@ -140,7 +143,7 @@ def main(argv: list[str]) -> int:
     text = build()
     if argv == ["--check"]:
         if not TARGET.exists() or TARGET.read_text(encoding="utf-8") != text:
-            sys.stderr.write("notebooks/first_steps.ipynb is not what tools/gen_notebook.py makes\n")
+            sys.stderr.write("notebooks/first_steps.ipynb differs from the output of this tool\n")
             return 1
         return 0
     if argv:
