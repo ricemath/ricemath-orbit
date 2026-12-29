@@ -382,10 +382,8 @@ test("release workflow runs provisioning, prerequisite tests and the gate in ord
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
-  assert.match(workflow, /actions\/checkout@[a-f0-9]{40} # v[\w.]+\n\s+with:\n\s+fetch-depth: 0/);
-  assert.match(workflow, /git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
-  assert.doesNotMatch(workflow, /rustup toolchain install|setup-node|setup-go/);
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m); assert.match(workflow, /actions\/checkout@[a-f0-9]{40} # v[\w.]+\n\s+with:\n\s+fetch-depth: 0/);
+  assert.match(workflow, /git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/); assert.doesNotMatch(workflow, /rustup toolchain install|setup-node|setup-go/);
   const commands = ["bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs", "nice -n 10 tools/gate.sh"];
   let previous = -1;
@@ -398,17 +396,12 @@ test("release workflow runs provisioning, prerequisite tests and the gate in ord
 });
 
 test("setup fetches every tracked Cargo.lock", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "orbit-setup-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = mkdtempSync(join(tmpdir(), "orbit-setup-")); t.after(() => rmSync(dir, { recursive: true, force: true }));
   const bin = join(dir, "bin"); mkdirSync(bin);
-  const output = join(dir, "cargo-calls");
-  writeFileSync(join(bin, "cargo"), `#!/bin/bash\nprintf '%s\\n' "$*" >> '${output}'\n`, { mode: 0o755 });
-  const result = spawnSync("/bin/bash", [join(root, ".github/workflows/gate-setup.sh")], {
-    cwd: root, encoding: "utf8", timeout: 30000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
-  });
+  const output = join(dir, "cargo-calls"); writeFileSync(join(bin, "cargo"), `#!/bin/bash\nprintf '%s\\n' "$*" >> '${output}'\n`, { mode: 0o755 });
+  const result = spawnSync("/bin/bash", [join(root, ".github/workflows/gate-setup.sh")], { cwd: root, encoding: "utf8", timeout: 30000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
   assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
-  const locks = spawnSync("git", ["ls-files", "*Cargo.lock"], { cwd: root, encoding: "utf8" });
-  assert.equal(locks.status, 0, locks.stderr);
+  const locks = spawnSync("git", ["ls-files", "*Cargo.lock"], { cwd: root, encoding: "utf8" }); assert.equal(locks.status, 0, locks.stderr);
   assert.deepEqual(readFileSync(output, "utf8").trim().split("\n"),
     locks.stdout.trim().split("\n").map((lock) => `fetch --locked --manifest-path ${dirname(lock)}/Cargo.toml`));
 });
