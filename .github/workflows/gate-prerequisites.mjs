@@ -394,9 +394,7 @@ test("release workflow runs provisioning, prerequisite tests and the gate in ord
     assert.ok(at > previous, `${command} must run in order`);
     previous = at;
   }
-  const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
-  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
-  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  assert.match(gate, /if rustup run "\$msrv_toolchain" rustc --version >\/dev\/null 2>&1; then/);
 });
 
 test("setup fetches every tracked Cargo.lock", (t) => {
@@ -414,11 +412,6 @@ test("setup fetches every tracked Cargo.lock", (t) => {
   assert.equal(result.status, 0, result.stderr);
   const locks = spawnSync("git", ["ls-files", "*Cargo.lock"], { cwd: root, encoding: "utf8" });
   assert.equal(locks.status, 0, locks.stderr);
-  const expected = locks.stdout.trim().split("\n").map((lock) =>
-    `fetch --locked --manifest-path ${dirname(lock)}/Cargo.toml`);
-  assert.deepEqual(readFileSync(output, "utf8").trim().split("\n"), expected);
-});
-
-test("minimum Rust check probes the requested toolchain", () => {
-  assert.match(gate, /if rustup run "\$msrv_toolchain" rustc --version >\/dev\/null 2>&1; then/);
+  assert.deepEqual(readFileSync(output, "utf8").trim().split("\n"),
+    locks.stdout.trim().split("\n").map((lock) => `fetch --locked --manifest-path ${dirname(lock)}/Cargo.toml`));
 });
