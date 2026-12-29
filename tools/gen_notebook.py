@@ -149,7 +149,7 @@ def main(argv: list[str]) -> int:
             return 1
         return 0
     if argv:
-        sys.stderr.write(__doc__)
+        sys.stderr.write(__doc__ or "")
         return 2
     TARGET.write_text(text, encoding="utf-8")
     return 0

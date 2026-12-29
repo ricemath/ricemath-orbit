@@ -120,7 +120,7 @@ def main(argv: list[str]) -> int:
         self_test()
         return 0
     if argv:
-        sys.stderr.write(__doc__)
+        sys.stderr.write(__doc__ or "")
         return 2
     found = problems(json.loads(NOTEBOOK.read_text(encoding="utf-8")))
     for message in found:
