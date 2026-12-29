@@ -98,9 +98,10 @@ def problems(notebook: dict) -> list[str]:
 def self_test() -> None:
     """Change a stored number in a copy; the check must fail and name the cell."""
     notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
-    assert same("1.0 and x", "1.00000000001 and x") is False
+    assert not same("1.0 and x", "1.00000000001 and x")
     assert same("1.0 and x", "1.00000000000000001 and x")
-    assert same("1.0", "1.0 y") is False
+    assert not same("1.0", "1.0 y")
+    target = ""
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code" and cell["outputs"] and "dv1 = 2.3368" in "".join(
             cell["outputs"][0].get("text", [])
@@ -109,6 +110,7 @@ def self_test() -> None:
             lines[0] = lines[0].replace("2.3368", "2.3369")
             target = cell["id"]
     messages = problems(notebook)
+    assert target
     assert any(target in message for message in messages), messages
 
 
@@ -118,7 +120,7 @@ def main(argv: list[str]) -> int:
         self_test()
         return 0
     if argv:
-        sys.stderr.write(__doc__ or "")
+        sys.stderr.write(__doc__)
         return 2
     found = problems(json.loads(NOTEBOOK.read_text(encoding="utf-8")))
     for message in found:

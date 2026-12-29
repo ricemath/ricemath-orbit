@@ -57,7 +57,9 @@ def run_cell(source: str, namespace: dict[str, object]) -> tuple[str, str | None
     tree = ast.parse(code)
     last = None
     if tree.body and isinstance(tree.body[-1], ast.Expr):
-        last = ast.Expression(tree.body.pop().value)
+        final = tree.body.pop()
+        assert isinstance(final, ast.Expr)
+        last = ast.Expression(final.value)
     buffer = io.StringIO()
     value = None
     with contextlib.redirect_stdout(buffer):
@@ -147,7 +149,7 @@ def main(argv: list[str]) -> int:
             return 1
         return 0
     if argv:
-        sys.stderr.write(__doc__ or "")
+        sys.stderr.write(__doc__)
         return 2
     TARGET.write_text(text, encoding="utf-8")
     return 0
