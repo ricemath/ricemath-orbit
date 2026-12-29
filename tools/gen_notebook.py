@@ -7,7 +7,8 @@ text cell; each code block is one code cell. The generator runs the code cells o
 in one namespace, and stores the printed text and the value of the last expression. A line that
 starts with `%` is stored but not run. The same input gives the same bytes.
 
-Run it with PYTHONPATH and RICEMATH_ORBIT_LIB set as for the Python tests of the gate.
+The package folder python/ is put on the import path; set RICEMATH_ORBIT_LIB to the C library
+that the gate builds, as for the Python tests of the gate.
 With --check the file is not written: the exit code is 1 when it differs from the new text.
 """
 
@@ -69,6 +70,9 @@ def run_cell(source: str, namespace: dict[str, object]) -> tuple[str, str | None
 
 def run_all(sources: list[str]) -> list[tuple[str, str | None]]:
     """Run the code cells in one namespace; return one result per cell."""
+    package_folder = str(ROOT / "python")
+    if package_folder not in sys.path:
+        sys.path.insert(0, package_folder)
     namespace: dict[str, object] = {"__name__": "__main__"}
     return [run_cell(source, namespace) for source in sources]
 
@@ -124,7 +128,7 @@ def self_test() -> None:
     """Check the parser and the cell runner on a small text."""
     parts = parse("Hello.\n\n```python\n%pip install x\nprint(1)\n2 + 3\n```\n\nEnd.\n")
     assert [kind for kind, _ in parts] == ["markdown", "code", "markdown"], parts
-    assert run_all([parts[1][1], "print(a)"][:1]) == [("1\n", "5")]
+    assert run_all([parts[1][1]]) == [("1\n", "5")]
     assert build() == build()
 
 
