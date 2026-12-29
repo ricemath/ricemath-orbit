@@ -400,13 +400,11 @@ test("release workflow runs provisioning, prerequisite tests and the gate in ord
 test("setup fetches every tracked Cargo.lock", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "orbit-setup-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const bin = join(dir, "bin");
-  mkdirSync(bin);
+  const bin = join(dir, "bin"); mkdirSync(bin);
   const output = join(dir, "cargo-calls");
   writeFileSync(join(bin, "cargo"), `#!/bin/bash\nprintf '%s\\n' "$*" >> '${output}'\n`, { mode: 0o755 });
   const result = spawnSync("/bin/bash", [join(root, ".github/workflows/gate-setup.sh")], {
-    cwd: root, encoding: "utf8", timeout: 30000,
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    cwd: root, encoding: "utf8", timeout: 30000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
   });
   assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
   const locks = spawnSync("git", ["ls-files", "*Cargo.lock"], { cwd: root, encoding: "utf8" });
