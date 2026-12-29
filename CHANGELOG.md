@@ -1,4 +1,5 @@
 # Release notes
+- The GitHub check runs in the shared tool image.
 - The NuGet workflow builds and tests the package `RiceMath.Orbit` and uploads it as the artifact `nuget-package`; it publishes nothing. The package is not on nuget.org yet (ricemath/ricemath-publish uploads it). `csharp/pack.sh` writes `target/csharp/pkg/`.
 - The C library names itself: a program that links with the shared library of the C archives finds it where it is installed, not in the build folder of the build machine (Linux SONAME `libricemath_orbit_capi.so`, macOS install name `@rpath/libricemath_orbit_capi.dylib`); the release workflow checks both and runs the library from a copied folder.
 - NOTICE carries the licence texts of the crates that compiled packages contain (`tools/third_party_notices.py`, checked by `tools/gate.sh`); libm is MIT only. The wheel carries NOTICE with its licence files.
