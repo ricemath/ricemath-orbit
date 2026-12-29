@@ -405,7 +405,7 @@ export RICEMATH_REPO_TESTS=1
 rust_version=$(sed -n 's/^rust-version = "\([^"]*\)"$/\1/p' Cargo.toml)
 [ -n "$rust_version" ] || fail "Cargo.toml rust-version is missing"
 msrv_toolchain="${rust_version}.0"
-if rustup toolchain list | awk '{print $1}' | grep -Fxq "$msrv_toolchain"; then
+if rustup run "$msrv_toolchain" rustc --version >/dev/null 2>&1; then
   step "minimum Rust version: cargo check with Rust $rust_version"
   RUSTUP_TOOLCHAIN="$msrv_toolchain" CARGO_TARGET_DIR=target/msrv \
     cargo check --offline --locked --release --workspace --lib $J
