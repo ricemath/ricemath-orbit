@@ -408,8 +408,7 @@ test("setup fetches every tracked Cargo.lock", (t) => {
     cwd: root, encoding: "utf8", timeout: 30000,
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
   });
-  assert.equal(result.error, undefined);
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
   const locks = spawnSync("git", ["ls-files", "*Cargo.lock"], { cwd: root, encoding: "utf8" });
   assert.equal(locks.status, 0, locks.stderr);
   assert.deepEqual(readFileSync(output, "utf8").trim().split("\n"),
