@@ -1,0 +1,2 @@
+Plan: pin libm =0.2.16, add tests edge_inputs/properties/api_names. Start by reading AGENTS.md, Cargo.toml, public API.
+t1: read API; 154 functions in functions.d registry; next: pin libm, write api_names, edge_inputs (macro per function)
