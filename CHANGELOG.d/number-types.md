@@ -1,0 +1,1 @@
+- Input types: `ExactNumber` (integers of 32 and 64 bits, `Fraction`, and `(i64, i64)` ratios) and `Fraction` are exported; an integer that `f64` cannot hold gives an error, not a rounded number.
