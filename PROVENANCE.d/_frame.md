@@ -10,6 +10,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Vallado, D. A., Fundamentals of Astrodynamics and Applications | as published | book (cite, no text copied) | text | named by the plan as a source; not read for the seed (`read: none`), not on the machine of the seed session |
 | Izzo, D., Revisiting Lambert's problem (2015) | as published | paper (cite, no text copied) | text | named by the plan; not read; release 0.1 uses the universal-variable method instead |
 | Walker, Ireland and Owens, A set of modified equinoctial orbit elements (1985) | as published | paper (cite, no text copied) | text | the usual source of the modified equinoctial set; not read |
+<!-- parts -->
 
 The oracle packages live in a separate Python environment (owner approval 2026-11-30). The seed session
 CALLED mpmath, numpy and scipy for values only; it did not READ their source to write the Rust code. The

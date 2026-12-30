@@ -3,7 +3,7 @@
   python3 -I tools/bibliography.py --check   fail when the register is wrong or a file is stale
   python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
                                              "# References" parts, the "Sources" lines of the
-                                             function page and the README line
+                                             function page
   --root DIR                                 use another tree (the tests use a small sample)
 
 Inputs: docs/bibliography/works.toml, docs/bibliography/functions.toml,
@@ -24,9 +24,6 @@ READ_RANK = {"none": 0, "via": 1, "direct": 2}
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
-MARK_START = "<!-- bibliography:start -->"
-MARK_END = "<!-- bibliography:end -->"
-BASE = "https://github.com/ricemath/ricemath-orbit/blob/main/"
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+?\s+for\s+)?(\w+)")
 IMPL_ANY = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+?\s+for\s+)?(\w+)", re.MULTILINE)
 PUBFN = re.compile(r"^(\s*)pub fn (\w+)")
@@ -35,6 +32,7 @@ READ_WORDS = {
     "via": "known only through another work that was read",
     "none": "nobody read it; the register keeps it as a named source only",
 }
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 HOW = "run python3 -I tools/bibliography.py --write"
 
 
@@ -302,6 +300,8 @@ def check_written(reg: Register) -> list[str]:
     """Return an error for each written file that differs from what --write gives."""
     errors = []
     for path, text in render(reg).items():
+        if path in MADE:
+            continue
         target = reg.root / path
         if not target.exists() or target.read_text(encoding="utf-8") != text:
             errors.append(f"{path}: differs from what --write gives; {HOW}")
@@ -525,45 +525,29 @@ def rewrite_page(reg: Register) -> dict[str, str]:
     return {"docs/pages/functions.md": "\n".join(result)}
 
 
-def readme_line(reg: Register) -> str:
-    """Return the README block with the true counts."""
-    done = sum(1 for name in reg.src if reg.complete_or_covered(name))
-    return (
-        f"{MARK_START}\n"
-        f"Sources: {done} of {len(reg.src)} public functions show a complete source or "
-        f"derivation and a method page. The other functions are listed, each with its reason, "
-        f"in the [list of missing sources]({BASE}docs/missing-citations.txt). "
-        f"The [bibliography]({BASE}docs/pages/bibliography.md) names every work.\n"
-        f"{MARK_END}"
-    )
-
-
-def rewrite_readme(reg: Register) -> dict[str, str]:
-    """Return the README with the Sources block."""
-    path = reg.root / "README.md"
-    if not path.exists():
-        return {}
-    text = path.read_text(encoding="utf-8")
-    block = readme_line(reg)
-    footer = "\n---\n**[justanyone"
-    if MARK_START in text and MARK_END in text:
-        head, _, rest = text.partition(MARK_START)
-        text = head + block + rest.partition(MARK_END)[2]
-    elif footer in text:
-        head, sep, tail = text.rpartition(footer)
-        text = head.rstrip("\n") + "\n\n" + block + "\n" + sep + tail
-    else:
-        text = text.rstrip("\n") + "\n\n" + block + "\n"
-    return {"README.md": text}
-
-
 def render(reg: Register) -> dict[str, str]:
     """Return the text of every written file, by path."""
     out = {"docs/bibliography/works.bib": bib(reg), "docs/pages/bibliography.md": page(reg)}
     out.update(rewrite_rust(reg))
     out.update(rewrite_page(reg))
-    out.update(rewrite_readme(reg))
     return out
+
+
+def write_files(root: pathlib.Path, files: dict[str, str]) -> None:
+    """Write each file of the dict under root."""
+    for rel, text in files.items():
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+
+
+def write_made(root: pathlib.Path) -> None:
+    """Write the two files that are not in git: --check does not compare them."""
+    try:
+        files = render(Register(root))
+    except (OSError, KeyError, ValueError):
+        return
+    write_files(root, {rel: files[rel] for rel in MADE if rel in files})
 
 
 def main() -> int:
@@ -575,12 +559,10 @@ def main() -> int:
     args = parser.parse_args()
     root = pathlib.Path(args.root)
     if args.write:
-        for rel, text in render(Register(root)).items():
-            target = root / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8")
+        write_files(root, render(Register(root)))
         return 0
     if args.check:
+        write_made(root)
         errors = check(root)
         sys.stdout.write("".join(f"bibliography: {error}\n" for error in errors))
         if errors:

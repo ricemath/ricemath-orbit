@@ -142,9 +142,11 @@ def case_direct_ref_without_locator(root: pathlib.Path) -> None:
 
 
 def case_stale_written_file(root: pathlib.Path) -> None:
-    """Given a written file that differs from --write, when checked, then it fails."""
+    """Given a stale made file, when checked, then it is written and not compared."""
     put(root, "docs/pages/bibliography.md", "old\n")
-    must_fail(root, "docs/pages/bibliography.md", "--write")
+    code, text = run(root, "--check")
+    assert code == 0, text
+    assert (root / "docs/pages/bibliography.md").read_text(encoding="utf-8") != "old\n"
 
 
 def case_stale_rustdoc(root: pathlib.Path) -> None:
