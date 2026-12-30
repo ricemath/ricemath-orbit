@@ -1,0 +1,34 @@
+# function	reason (functions that are not in docs/validation-report.json)
+add	vector helper with no reference rows; its laws are in tests/properties.rs
+constant_acceleration_time	low-thrust or ground-track function with no row in the report generator; checked in tests/edge_inputs.rs
+cr3bp_acceleration	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+cr3bp_angular_rate	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+cr3bp_from_si	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+cr3bp_mass_ratio	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+cr3bp_time_from_si	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+cr3bp_time_to_si	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+cr3bp_to_si	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+cross	vector helper with no reference rows; its laws are in tests/properties.rs
+cw_propagate	relative-motion function with no row in the report generator; checked in tests/relative.rs
+cw_state_transition	relative-motion function with no row in the report generator; checked in tests/relative.rs
+cw_two_impulse	relative-motion function with no row in the report generator; checked in tests/relative.rs
+dot	vector helper with no reference rows; its laws are in tests/properties.rs
+edelbaum_delta_v	low-thrust or ground-track function with no row in the report generator; checked in tests/edge_inputs.rs
+edelbaum_start_yaw	low-thrust or ground-track function with no row in the report generator; checked in tests/edge_inputs.rs
+error_kind	gives a text or an error code, not a number
+error_kind_name	gives a text or an error code, not a number
+ground_track_shift	low-thrust or ground-track function with no row in the report generator; checked in tests/edge_inputs.rs
+hill_drift_per_orbit	relative-motion function with no row in the report generator; checked in tests/relative.rs
+hill_drift_rate	relative-motion function with no row in the report generator; checked in tests/relative.rs
+jacobi_constant	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+lagrange_points	three-body function with no row in the report generator; checked in tests/three_body_covariance.rs
+norm	vector helper with no reference rows; its laws are in tests/properties.rs
+note_text	gives a text or an error code, not a number
+oberth_excess_speed	low-thrust or ground-track function with no row in the report generator; checked in tests/edge_inputs.rs
+propagate_covariance	gives a matrix; checked in tests/covariance_finite_difference.rs
+propagate_covariance_with_noise	gives a matrix; checked in tests/covariance_finite_difference.rs
+repeat_ground_track_semi_major_axis	low-thrust or ground-track function with no row in the report generator; checked in tests/edge_inputs.rs
+scale	vector helper with no reference rows; its laws are in tests/properties.rs
+state_transition_matrix	gives a matrix; checked in tests/covariance_finite_difference.rs
+sub	vector helper with no reference rows; its laws are in tests/properties.rs
+version	gives a text or an error code, not a number
