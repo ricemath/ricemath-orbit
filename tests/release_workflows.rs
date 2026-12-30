@@ -41,7 +41,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
 }
 
 fn files() -> Vec<(String, String)> {
-    let Some(dir) = workflows() else { return Vec::new() };
+    let Some(dir) = workflows() else {
+        return Vec::new();
+    };
     let mut v = Vec::new();
     for e in fs::read_dir(dir).expect("read workflows") {
         let p = e.expect("entry").path();
@@ -61,7 +63,9 @@ fn lib_names(text: &str) -> Vec<String> {
         let boundary = i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_');
         if boundary && &b[i..i + 4] == b"LIB_" {
             let mut j = i;
-            while j < b.len() && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_') {
+            while j < b.len()
+                && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_')
+            {
                 j += 1;
             }
             v.push(text[i..j].to_string());
@@ -76,7 +80,9 @@ fn lib_names(text: &str) -> Vec<String> {
 fn undefined_lib_names(text: &str) -> Vec<String> {
     let mut bad = Vec::new();
     for n in lib_names(text) {
-        let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{n}:")));
+        let defined = text
+            .lines()
+            .any(|l| l.trim_start().starts_with(&format!("{n}:")));
         if !defined && !bad.contains(&n) {
             bad.push(n);
         }
@@ -98,7 +104,9 @@ fn install_problems(name: &str, job: &str, text: &str) -> Vec<String> {
         }
     }
     if let Some(c) = first("-m pytest") {
-        let inst = job.lines().any(|l| l.contains("pip install") && l.contains("pytest"));
+        let inst = job
+            .lines()
+            .any(|l| l.contains("pip install") && l.contains("pytest"));
         let before = job.find("pip install").is_some_and(|i| i < c);
         if !inst || !before {
             p.push(format!("{name}: pytest used and not installed"));
@@ -107,7 +115,10 @@ fn install_problems(name: &str, job: &str, text: &str) -> Vec<String> {
     let uses_java = job.lines().any(|l| {
         let l = l.trim_start();
         !l.starts_with('#')
-            && (l.contains("mvn ") || l.contains("javac") || l.contains("java ") || l.contains("runner-java"))
+            && (l.contains("mvn ")
+                || l.contains("javac")
+                || l.contains("java ")
+                || l.contains("runner-java"))
     });
     if uses_java && !has("actions/setup-java@") {
         p.push(format!("{name}: Java used without a setup-java step"));
@@ -146,7 +157,8 @@ fn given_a_workflow_with_an_undefined_lib_name_then_the_check_names_it() {
     assert_eq!(undefined_lib_names(text), vec!["LIB_B".to_string()]);
     let bad = "jobs:\n  a:\n    steps:\n      - run: cpanm --notest X\n";
     let (n, b) = jobs(bad).remove(0);
-    assert!(!install_problems(&n, &b, bad).is_empty());
+    let found = install_problems(&n, &b, bad);
+    assert_eq!(found.len(), 2, "{found:?}");
 }
 
 /// The `run: |` text of the step named `Verify tag version ...` in cpan.yml.
@@ -156,7 +168,9 @@ fn tag_step(text: &str) -> String {
         .iter()
         .position(|l| l.contains("name: Verify tag version"))
         .expect("tag step");
-    let run = (at..lines.len()).find(|&i| lines[i].trim() == "run: |").expect("run block");
+    let run = (at..lines.len())
+        .find(|&i| lines[i].trim() == "run: |")
+        .expect("run block");
     let mut out = String::new();
     for l in &lines[run + 1..] {
         if !l.is_empty() && !l.starts_with("          ") {
@@ -176,7 +190,11 @@ fn run_tag_step(script: &str, tag: &str) -> bool {
     fs::write(base.join("dist/Math-RiceMath-Orbit-v0.2.0.tar.gz"), "").unwrap();
     // A stand-in python3, so that the MetaCPAN question makes no network call.
     fs::write(base.join("bin/python3"), "#!/bin/sh\nexit 0\n").unwrap();
-    let path = format!("{}:{}", base.join("bin").display(), std::env::var("PATH").unwrap_or_default());
+    let path = format!(
+        "{}:{}",
+        base.join("bin").display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
     let perms = {
         use std::os::unix::fs::PermissionsExt;
         fs::Permissions::from_mode(0o755)
