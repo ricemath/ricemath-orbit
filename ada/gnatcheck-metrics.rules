@@ -1,0 +1,2 @@
+-- Reason for ada/gnatcheck-metrics.ignore: ricemath_orbit-uncertain.adb has one long dispatch (complexity 22, line 201); a split is a large change.
++RMetrics_Cyclomatic_Complexity:20
