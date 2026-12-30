@@ -17,10 +17,8 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 AIAA_NAME = "aiaa-2006-6753-rev3.pdf"
-AIAA_ADDRESS = "https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf"
 AIAA_SHA256 = "3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
 STR3_NAME = "spacetrack-report-3.pdf"
-STR3_ADDRESS = "https://celestrak.org/NORAD/documentation/spacetrk.pdf"
 STR3_SHA256 = "0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd"
 # The register (PROVENANCE.md) keeps the same address and sha256 of each source.
 DIGESTS = {AIAA_NAME: AIAA_SHA256, STR3_NAME: STR3_SHA256}
