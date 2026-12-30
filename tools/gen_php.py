@@ -330,6 +330,7 @@ def section_text(name: str, body: str) -> str:
     def rename(m: re.Match[str]) -> str:
         return f"- `{camel(m.group(1))}`:"
     body = re.sub(r"(?m)^- `(\w+)`:", rename, body)
+    body = body.replace("](../", "](../docs/")  # the page is one folder up from docs/pages
     return f"### {camel(name)}\n\n{body}\n"
 
 
