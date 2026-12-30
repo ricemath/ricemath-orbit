@@ -288,9 +288,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses a half-angle correction that stays accurate near a parabola.
 
-**Uncertain form:** `true_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `true_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_from_eccentric method](../methods/anomaly.md#true_from_eccentric); complete.
+**Sources:** [true_from_eccentric method](../docs/methods/anomaly.md#true_from_eccentric); complete.
 
 ### eccentricFromTrue
 
@@ -311,9 +311,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses the inverse half-angle correction.
 
-**Uncertain form:** `eccentric_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `eccentric_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite angle; 0 <= e < 1; turns retained. Corners and jumps: No internal branch; smooth including e=0. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [eccentric_from_true method](../methods/anomaly.md#eccentric_from_true); complete.
+**Sources:** [eccentric_from_true method](../docs/methods/anomaly.md#eccentric_from_true); complete.
 
 ### meanFromEccentric
 
@@ -334,9 +334,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Evaluates [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a series near zero.
 
-**Uncertain form:** `mean_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite E; 0 <= e < 1. Corners and jumps: A: E=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `mean_from_eccentric_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite E; 0 <= e < 1. Corners and jumps: A: E=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [mean_from_eccentric method](../methods/anomaly.md#mean_from_eccentric); complete.
+**Sources:** [mean_from_eccentric method](../docs/methods/anomaly.md#mean_from_eccentric); complete.
 
 ### trueFromHyperbolic
 
@@ -357,9 +357,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses hyperbolic half-angle functions.
 
-**Uncertain form:** `true_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: No internal branch; asymptote approached only at infinite H. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `true_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: No internal branch; asymptote approached only at infinite H. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_from_hyperbolic method](../methods/anomaly.md#true_from_hyperbolic); complete.
+**Sources:** [true_from_hyperbolic method](../docs/methods/anomaly.md#true_from_hyperbolic); complete.
 
 ### hyperbolicFromTrue
 
@@ -380,9 +380,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses the inverse hyperbolic half-angle relation.
 
-**Uncertain form:** `hyperbolic_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; e > 1; abs(nu) < pi and abs(sqrt((e-1)/(e+1))*tan(nu/2)) < 1. Corners and jumps: D: hyperbolic asymptote; domain edge. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `hyperbolic_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; e > 1; abs(nu) < pi and abs(sqrt((e-1)/(e+1))*tan(nu/2)) < 1. Corners and jumps: D: hyperbolic asymptote; domain edge. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [hyperbolic_from_true method](../methods/anomaly.md#hyperbolic_from_true); complete.
+**Sources:** [hyperbolic_from_true method](../docs/methods/anomaly.md#hyperbolic_from_true); complete.
 
 ### meanFromHyperbolic
 
@@ -403,9 +403,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Evaluates the hyperbolic Kepler relation with a series near zero.
 
-**Uncertain form:** `mean_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: A: H=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `mean_from_hyperbolic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite H; e > 1. Corners and jumps: A: H=±1, ten-term residual series. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [mean_from_hyperbolic method](../methods/anomaly.md#mean_from_hyperbolic); complete.
+**Sources:** [mean_from_hyperbolic method](../docs/methods/anomaly.md#mean_from_hyperbolic); complete.
 
 ### eccentricFromMean
 
@@ -426,9 +426,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
-**Uncertain form:** `eccentric_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; 0 <= e < 1; finite output. Corners and jumps: I: e=0, reduced M=0 and ±pi, turn reduction, cubic bracket and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `eccentric_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; 0 <= e < 1; finite output. Corners and jumps: I: e=0, reduced M=0 and ±pi, turn reduction, cubic bracket and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [eccentric_from_mean method](../methods/kepler.md#eccentric_from_mean); complete.
+**Sources:** [eccentric_from_mean method](../docs/methods/kepler.md#eccentric_from_mean); complete.
 
 ### hyperbolicFromMean
 
@@ -449,9 +449,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Solves the hyperbolic [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
-**Uncertain form:** `hyperbolic_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e > 1; finite output. Corners and jumps: I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `hyperbolic_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e > 1; finite output. Corners and jumps: I: M=0, minimum of linear/cubic/asinh brackets and safeguarded Newton; inherits A. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [hyperbolic_from_mean method](../methods/kepler.md#hyperbolic_from_mean); complete.
+**Sources:** [hyperbolic_from_mean method](../docs/methods/kepler.md#hyperbolic_from_mean); complete.
 
 ### trueFromParabolicMean
 
@@ -471,9 +471,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Solves [Barker](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation)'s cubic relation with inverse hyperbolic functions.
 
-**Uncertain form:** `true_from_parabolic_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; finite intermediate 3*M/2 and output. Corners and jumps: No internal branch; smooth at M=0. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `true_from_parabolic_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; finite intermediate 3*M/2 and output. Corners and jumps: No internal branch; smooth at M=0. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_from_parabolic_mean method](../methods/kepler.md#true_from_parabolic_mean); complete.
+**Sources:** [true_from_parabolic_mean method](../docs/methods/kepler.md#true_from_parabolic_mean); complete.
 
 ### parabolicMeanFromTrue
 
@@ -493,9 +493,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Evaluates [Barker's equation](https://en.wikipedia.org/wiki/Parabolic_trajectory#Barker%27s_equation) from the tangent of half the angle.
 
-**Uncertain form:** `parabolic_mean_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; abs(nu) < real pi; finite output; f64 PI inside, f32 PI outside. Corners and jumps: D: ±pi domain edges; absolute value/sign restoration is smooth at zero. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `parabolic_mean_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite nu; abs(nu) < real pi; finite output; f64 PI inside, f32 PI outside. Corners and jumps: D: ±pi domain edges; absolute value/sign restoration is smooth at zero. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [parabolic_mean_from_true method](../methods/kepler.md#parabolic_mean_from_true); complete.
+**Sources:** [parabolic_mean_from_true method](../docs/methods/kepler.md#parabolic_mean_from_true); complete.
 
 ### trueFromMean
 
@@ -516,9 +516,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Selects the elliptic, parabolic, or hyperbolic solver from eccentricity.
 
-**Uncertain form:** `true_from_mean_u` and `true_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e >= 0; conic-specific M convention. Corners and jumps: E: e=1 regime changes; inherits I and A. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `true_from_mean_u` and `true_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite M; e >= 0; conic-specific M convention. Corners and jumps: E: e=1 regime changes; inherits I and A. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_from_mean method](../methods/kepler.md#true_from_mean); complete.
+**Sources:** [true_from_mean method](../docs/methods/kepler.md#true_from_mean); complete.
 
 ### timeOfFlight
 
@@ -542,9 +542,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Converts endpoint angles to mean anomalies and divides their difference by mean motion.
 
-**Uncertain form:** `time_of_flight_u` and `time_of_flight_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu1,nu2; open-conic angles within asymptotes. Corners and jumps: T: e=1; abs(1-e)=1/64; abs((1-e)/(1+e))*tan(nu/2)^2=1/16; ellipse time wraps at each period; inherits A and I. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `time_of_flight_u` and `time_of_flight_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu1,nu2; open-conic angles within asymptotes. Corners and jumps: T: e=1; abs(1-e)=1/64; abs((1-e)/(1+e))*tan(nu/2)^2=1/16; ellipse time wraps at each period; inherits A and I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [time_of_flight method](../methods/kepler.md#time_of_flight); complete.
+**Sources:** [time_of_flight method](../docs/methods/kepler.md#time_of_flight); complete.
 
 ### trueAtTime
 
@@ -568,9 +568,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Advances mean anomaly with time and solves for true anomaly.
 
-**Uncertain form:** `true_at_time_u` and `true_at_time_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu0,dt; open-conic initial angle within asymptotes. Corners and jumps: W: output ±pi; T: e=1 (continuous physical time); inherits A, I and E with rescaled mean. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `true_at_time_u` and `true_at_time_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu0,dt; open-conic initial angle within asymptotes. Corners and jumps: W: output ±pi; T: e=1 (continuous physical time); inherits A, I and E with rescaled mean. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_at_time method](../methods/kepler.md#true_at_time); complete.
+**Sources:** [true_at_time method](../docs/methods/kepler.md#true_at_time); complete.
 
 ### universalAnomaly
 
@@ -594,9 +594,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Solves the universal [Kepler equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with a widening interval and bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
-**Uncertain form:** `universal_anomaly_u` and `universal_anomaly_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r0,mu > 0; finite rv0,alpha,dt; bracket/residual representable. Corners and jumps: U: dt=0; doubling bracket, safeguarded Newton, 2-epsilon step/bracket and 256-epsilon cycle stops; inherits S,L. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `universal_anomaly_u` and `universal_anomaly_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r0,mu > 0; finite rv0,alpha,dt; bracket/residual representable. Corners and jumps: U: dt=0; doubling bracket, safeguarded Newton, 2-epsilon step/bracket and 256-epsilon cycle stops; inherits S,L. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [universal_anomaly method](../methods/propagate.md#universal_anomaly); complete.
+**Sources:** [universal_anomaly method](../docs/methods/propagate.md#universal_anomaly); complete.
 
 ### propagate
 
@@ -620,7 +620,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
-**Sources:** [propagate method](../methods/propagate.md#propagate); complete.
+**Sources:** [propagate method](../docs/methods/propagate.md#propagate); complete.
 
 ### propagateJ2Secular
 
@@ -644,9 +644,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Advances node, periapsis, and mean anomaly with first-order J2 rates, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
-**Uncertain form:** `propagate_j2_secular_u` and `propagate_j2_secular_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields,dt,j2; p,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: W: raan,argp [0,2pi), nu (-pi,pi]; H: angle reduction changes at abs(angle)>1/epsilon; inherits A,I. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `propagate_j2_secular_u` and `propagate_j2_secular_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields,dt,j2; p,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: W: raan,argp [0,2pi), nu (-pi,pi]; H: angle reduction changes at abs(angle)>1/epsilon; inherits A,I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [propagate_j2_secular method](../methods/propagate.md#propagate_j2_secular); complete.
+**Sources:** [propagate_j2_secular method](../docs/methods/propagate.md#propagate_j2_secular); complete.
 
 ### classicalToState
 
@@ -667,9 +667,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Builds radial and sideways vectors in the orbit plane and rotates them into the reference frame.
 
-**Uncertain form:** `classical_to_state_u` and `classical_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; e >= 0; 0 <= i <= f64 pi; 1+e*cos(nu)>0; open-conic abs(nu)<pi. Corners and jumps: No internal branch; D: physical conic boundary. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `classical_to_state_u` and `classical_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; e >= 0; 0 <= i <= f64 pi; 1+e*cos(nu)>0; open-conic abs(nu)<pi. Corners and jumps: No internal branch; D: physical conic boundary. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [classical_to_state method](../methods/classical.md#classical_to_state); complete.
+**Sources:** [classical_to_state method](../docs/methods/classical.md#classical_to_state); complete.
 
 ### stateToClassical
 
@@ -692,7 +692,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
-**Sources:** [state_to_classical method](../methods/classical.md#state_to_classical); complete.
+**Sources:** [state_to_classical method](../docs/methods/classical.md#state_to_classical); complete.
 
 ### equinoctialToState
 
@@ -713,9 +713,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Builds the equinoctial frame and evaluates the position and velocity in it.
 
-**Uncertain form:** `equinoctial_to_state_u` and `equinoctial_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p,mu > 0; 1+f*cos(l)+g*sin(l)>0. Corners and jumps: No internal branch; D: zero radial denominator. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `equinoctial_to_state_u` and `equinoctial_to_state_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p,mu > 0; 1+f*cos(l)+g*sin(l)>0. Corners and jumps: No internal branch; D: zero radial denominator. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [equinoctial_to_state method](../methods/equinoctial.md#equinoctial_to_state); complete.
+**Sources:** [equinoctial_to_state method](../docs/methods/equinoctial.md#equinoctial_to_state); complete.
 
 ### stateToEquinoctial
 
@@ -738,7 +738,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array fields in State input).
 
-**Sources:** [state_to_equinoctial method](../methods/equinoctial.md#state_to_equinoctial); complete.
+**Sources:** [state_to_equinoctial method](../docs/methods/equinoctial.md#state_to_equinoctial); complete.
 
 ### classicalToEquinoctial
 
@@ -758,9 +758,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Combines node and periapsis angles and uses the tangent of half the inclination.
 
-**Uncertain form:** `classical_to_equinoctial_u` and `classical_to_equinoctial_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; e >= 0; 0 <= i <= f64 pi; finite converted fields. Corners and jumps: W: true longitude [0,2pi); D: retrograde i=pi singularity. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `classical_to_equinoctial_u` and `classical_to_equinoctial_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; e >= 0; 0 <= i <= f64 pi; finite converted fields. Corners and jumps: W: true longitude [0,2pi); D: retrograde i=pi singularity. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [classical_to_equinoctial method](../methods/equinoctial.md#classical_to_equinoctial); complete.
+**Sources:** [classical_to_equinoctial method](../docs/methods/equinoctial.md#classical_to_equinoctial); complete.
 
 ### equinoctialToClassical
 
@@ -780,9 +780,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Recovers lengths and directions of the shape and tilt coordinate pairs.
 
-**Uncertain form:** `equinoctial_to_classical_u` and `equinoctial_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; finite hypot(f,g),hypot(h,k). Corners and jumps: V: e=0 sets periapsis longitude=0; h=k=0 sets raan=0; W: angles wrap; no unique derivative at circular/equatorial origin. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `equinoctial_to_classical_u` and `equinoctial_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; p > 0; finite hypot(f,g),hypot(h,k). Corners and jumps: V: e=0 sets periapsis longitude=0; h=k=0 sets raan=0; W: angles wrap; no unique derivative at circular/equatorial origin. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [equinoctial_to_classical method](../methods/equinoctial.md#equinoctial_to_classical); complete.
+**Sources:** [equinoctial_to_classical method](../docs/methods/equinoctial.md#equinoctial_to_classical); complete.
 
 ### classicalToDelaunay
 
@@ -803,9 +803,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Forms the actions from orbit size and angular momentum and converts true to mean anomaly.
 
-**Uncertain form:** `classical_to_delaunay_u` and `classical_to_delaunay_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: No angle wrap; inherits A through eccentric anomaly. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `classical_to_delaunay_u` and `classical_to_delaunay_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite Classical fields; p,mu > 0; 0 <= e < 1; 0 <= i <= f64 pi. Corners and jumps: No angle wrap; inherits A through eccentric anomaly. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [classical_to_delaunay method](../methods/classical.md#classical_to_delaunay); complete.
+**Sources:** [classical_to_delaunay method](../docs/methods/classical.md#classical_to_delaunay); complete.
 
 ### delaunayToClassical
 
@@ -829,9 +829,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Recovers eccentricity and inclination from action ratios, then solves [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
-**Uncertain form:** `delaunay_to_classical_u` and `delaunay_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; L > 0; 0 < G <= L; abs(H) <= G; mu > 0; computed e<1,p>0. Corners and jumps: D: action boundaries; abs(H) factorization agrees across H=0; inherits I. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `delaunay_to_classical_u` and `delaunay_to_classical_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite fields; L > 0; 0 < G <= L; abs(H) <= G; mu > 0; computed e<1,p>0. Corners and jumps: D: action boundaries; abs(H) factorization agrees across H=0; inherits I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [delaunay_to_classical method](../methods/classical.md#delaunay_to_classical); complete.
+**Sources:** [delaunay_to_classical method](../docs/methods/classical.md#delaunay_to_classical); complete.
 
 ### flightPathAngle
 
@@ -852,9 +852,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses the two-argument arctangent of radial and sideways velocity factors.
 
-**Uncertain form:** `flight_path_angle_u` and `flight_path_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `flight_path_angle_u` and `flight_path_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [flight_path_angle method](../methods/classical.md#flight_path_angle); complete.
+**Sources:** [flight_path_angle method](../docs/methods/classical.md#flight_path_angle); complete.
 
 ### radiusAtTrue
 
@@ -876,9 +876,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Evaluates the conic radius relation.
 
-**Uncertain form:** `radius_at_true_u` and `radius_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `radius_at_true_u` and `radius_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [radius_at_true method](../methods/classical.md#radius_at_true); complete.
+**Sources:** [radius_at_true method](../docs/methods/classical.md#radius_at_true); complete.
 
 ### speedAtTrue
 
@@ -901,9 +901,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Combines radial and sideways velocity factors with a scaled hypotenuse.
 
-**Uncertain form:** `speed_at_true_u` and `speed_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `speed_at_true_u` and `speed_at_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,mu > 0; e >= 0; finite nu; 1+e*cos(nu) > 0. Corners and jumps: No internal branch; D: conic asymptote domain edge. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [speed_at_true method](../methods/classical.md#speed_at_true); complete.
+**Sources:** [speed_at_true method](../docs/methods/classical.md#speed_at_true); complete.
 
 ### trueAtRadius
 
@@ -925,9 +925,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Inverts the conic radius relation with inverse cosine.
 
-**Uncertain form:** `true_at_radius_u` and `true_at_radius_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,r > 0; e >= 0; abs((p/r-1)/e) <= 1 when e > 0; e=0 requires r=p. Corners and jumps: R: e=0 circular convention; acos endpoints are domain edges. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `true_at_radius_u` and `true_at_radius_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: p,r > 0; e >= 0; abs((p/r-1)/e) <= 1 when e > 0; e=0 requires r=p. Corners and jumps: R: e=0 circular convention; acos endpoints are domain edges. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_at_radius method](../methods/classical.md#true_at_radius); complete.
+**Sources:** [true_at_radius method](../docs/methods/classical.md#true_at_radius); complete.
 
 ### meanLongitudeFromTrue
 
@@ -948,9 +948,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Converts true to eccentric longitude and evaluates the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation).
 
-**Uncertain form:** `mean_longitude_from_true_u` and `mean_longitude_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular e=0 shortcut, W: [0,2pi) input/output wraps. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `mean_longitude_from_true_u` and `mean_longitude_from_true_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular e=0 shortcut, W: [0,2pi) input/output wraps. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [mean_longitude_from_true method](../methods/equinoctial.md#mean_longitude_from_true); complete.
+**Sources:** [mean_longitude_from_true method](../docs/methods/equinoctial.md#mean_longitude_from_true); complete.
 
 ### eccentricLongitudeFromMean
 
@@ -971,9 +971,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Solves the longitude form of [Kepler's equation](https://en.wikipedia.org/wiki/Kepler%27s_equation) with bounded [Newton steps](https://en.wikipedia.org/wiki/Newton%27s_method).
 
-**Uncertain form:** `eccentric_longitude_from_mean_u` and `eccentric_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wraps; I: safeguarded Newton with 2-epsilon step and 100 iterations. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `eccentric_longitude_from_mean_u` and `eccentric_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wraps; I: safeguarded Newton with 2-epsilon step and 100 iterations. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [eccentric_longitude_from_mean method](../methods/equinoctial.md#eccentric_longitude_from_mean); complete.
+**Sources:** [eccentric_longitude_from_mean method](../docs/methods/equinoctial.md#eccentric_longitude_from_mean); complete.
 
 ### trueLongitudeFromMean
 
@@ -994,9 +994,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Solves for eccentric longitude and applies a half-angle correction.
 
-**Uncertain form:** `true_longitude_from_mean_u` and `true_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wrap; inherits I. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `true_longitude_from_mean_u` and `true_longitude_from_mean_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite f,g,longitude; hypot(f,g) < 1. Corners and jumps: Q: circular shortcut; W: [0,2pi) wrap; inherits I. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [true_longitude_from_mean method](../methods/equinoctial.md#true_longitude_from_mean); complete.
+**Sources:** [true_longitude_from_mean method](../docs/methods/equinoctial.md#true_longitude_from_mean); complete.
 
 ### lambert
 
@@ -1022,7 +1022,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert method](../methods/lambert.md#lambert); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [lambert method](../docs/methods/lambert.md#lambert); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 ### lambertMulti
 
@@ -1050,7 +1050,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert_multi method](../methods/lambert.md#lambert_multi); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
+**Sources:** [lambert_multi method](../docs/methods/lambert.md#lambert_multi); gap: no source was read and no full derivation is written; Vallado 2013 is named with locator missing.
 
 ### lambertIzzo
 
@@ -1076,7 +1076,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert_izzo method](../methods/lambert_izzo.md#lambert_izzo); gap: no source was read: the paper is named with locator missing.
+**Sources:** [lambert_izzo method](../docs/methods/lambert_izzo.md#lambert_izzo); gap: no source was read: the paper is named with locator missing.
 
 ### lambertIzzoMulti
 
@@ -1104,7 +1104,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert_izzo_multi method](../methods/lambert_izzo.md#lambert_izzo_multi); gap: no source was read: the paper is named with locator missing.
+**Sources:** [lambert_izzo_multi method](../docs/methods/lambert_izzo.md#lambert_izzo_multi); gap: no source was read: the paper is named with locator missing.
 
 ### lambertMinEnergy
 
@@ -1129,7 +1129,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert_min_energy method](../methods/lambert.md#lambert_min_energy); complete.
+**Sources:** [lambert_min_energy method](../docs/methods/lambert.md#lambert_min_energy); complete.
 
 ### lambertParabolicTime
 
@@ -1154,7 +1154,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array inputs; transfer solver).
 
-**Sources:** [lambert_parabolic_time method](../methods/lambert.md#lambert_parabolic_time); complete.
+**Sources:** [lambert_parabolic_time method](../docs/methods/lambert.md#lambert_parabolic_time); complete.
 
 ### hohmann
 
@@ -1176,9 +1176,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses circular and transfer-ellipse speeds with stable differences and half an ellipse period.
 
-**Uncertain form:** `hohmann_u` and `hohmann_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite results. Corners and jumps: No internal branch; signed burns cross zero smoothly at r1=r2. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `hohmann_u` and `hohmann_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite results. Corners and jumps: No internal branch; signed burns cross zero smoothly at r1=r2. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [hohmann method](../methods/maneuver.md#hohmann); complete.
+**Sources:** [hohmann method](../docs/methods/maneuver.md#hohmann); complete.
 
 ### bielliptic
 
@@ -1201,9 +1201,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses speeds at the ends of two transfer ellipses and adds their half periods.
 
-**Uncertain form:** `bielliptic_u` and `bielliptic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,rb,r2,mu > 0; rb >= max(r1,r2); finite results. Corners and jumps: D: rb=max(r1,r2) domain edge; signed burns remain smooth. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `bielliptic_u` and `bielliptic_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,rb,r2,mu > 0; rb >= max(r1,r2); finite results. Corners and jumps: D: rb=max(r1,r2) domain edge; signed burns remain smooth. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [bielliptic method](../methods/maneuver.md#bielliptic); complete.
+**Sources:** [bielliptic method](../docs/methods/maneuver.md#bielliptic); complete.
 
 ### planeChange
 
@@ -1224,9 +1224,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses the sine of half the turn angle.
 
-**Uncertain form:** `plane_change_u` and `plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: No internal branch; angle=0,pi and v=0 are domain edges. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `plane_change_u` and `plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: No internal branch; angle=0,pi and v=0 are domain edges. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [plane_change method](../methods/maneuver.md#plane_change); complete.
+**Sources:** [plane_change method](../docs/methods/maneuver.md#plane_change); complete.
 
 ### combinedPlaneChange
 
@@ -1248,9 +1248,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Combines the speed difference and half-angle turn cost with a hypotenuse.
 
-**Uncertain form:** `combined_plane_change_u` and `combined_plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v1,v2 >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: C: angle=0 and v1=v2 gives absolute speed-difference corner. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `combined_plane_change_u` and `combined_plane_change_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: v1,v2 >= 0; 0 <= angle <= f64 pi; finite results. Corners and jumps: C: angle=0 and v1=v2 gives absolute speed-difference corner. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [combined_plane_change method](../methods/maneuver.md#combined_plane_change); complete.
+**Sources:** [combined_plane_change method](../docs/methods/maneuver.md#combined_plane_change); complete.
 
 ### departureDeltaV
 
@@ -1272,9 +1272,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Subtracts circular speed from hyperbolic periapsis speed with a stable quotient.
 
-**Uncertain form:** `departure_delta_v_u` and `departure_delta_v_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; v_inf >= 0; finite results. Corners and jumps: No internal branch; hypot/rationalized difference smooth at v_inf=0. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `departure_delta_v_u` and `departure_delta_v_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; v_inf >= 0; finite results. Corners and jumps: No internal branch; hypot/rationalized difference smooth at v_inf=0. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [departure_delta_v method](../methods/maneuver.md#departure_delta_v); complete.
+**Sources:** [departure_delta_v method](../docs/methods/maneuver.md#departure_delta_v); complete.
 
 ### phasing
 
@@ -1297,9 +1297,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Chooses an ellipse period from the gap and revolution count, then computes its burns.
 
-**Uncertain form:** `phasing_u` and `phasing_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; abs(phase) < f64 tau; integer revs > 0; fraction=-phase/(tau*revs) > -1; gap < 1. Corners and jumps: P: phase=0 absolute-value burn corner; fraction=-1 and gap=1 domain edges; revs is exact, never differentiated. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `phasing_u` and `phasing_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r,mu > 0; abs(phase) < f64 tau; integer revs > 0; fraction=-phase/(tau*revs) > -1; gap < 1. Corners and jumps: P: phase=0 absolute-value burn corner; fraction=-1 and gap=1 domain edges; revs is exact, never differentiated. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [phasing method](../methods/maneuver.md#phasing); complete.
+**Sources:** [phasing method](../docs/methods/maneuver.md#phasing); complete.
 
 ### rendezvousPhaseAngle
 
@@ -1321,9 +1321,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Compares the target's circular motion during a [Hohmann transfer](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) with half a turn.
 
-**Uncertain form:** `rendezvous_phase_angle_u` and `rendezvous_phase_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite output. Corners and jumps: No internal branch; zero at r1=r2 is smooth. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `rendezvous_phase_angle_u` and `rendezvous_phase_angle_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: r1,r2,mu > 0; finite output. Corners and jumps: No internal branch; zero at r1=r2 is smooth. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [rendezvous_phase_angle method](../methods/maneuver.md#rendezvous_phase_angle); complete.
+**Sources:** [rendezvous_phase_angle method](../docs/methods/maneuver.md#rendezvous_phase_angle); complete.
 
 ### cwStateTransition
 
@@ -1346,7 +1346,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cw_state_transition method](../methods/relative.md#cw_state_transition); complete.
+**Sources:** [cw_state_transition method](../docs/methods/relative.md#cw_state_transition); complete.
 
 ### cwPropagate
 
@@ -1371,7 +1371,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cw_propagate method](../methods/relative.md#cw_propagate); complete.
+**Sources:** [cw_propagate method](../docs/methods/relative.md#cw_propagate); complete.
 
 ### cwTwoImpulse
 
@@ -1396,7 +1396,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cw_two_impulse method](../methods/relative.md#cw_two_impulse); complete.
+**Sources:** [cw_two_impulse method](../docs/methods/relative.md#cw_two_impulse); complete.
 
 ### hillDriftPerOrbit
 
@@ -1418,7 +1418,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [hill_drift_per_orbit method](../methods/relative.md#hill_drift_per_orbit); complete.
+**Sources:** [hill_drift_per_orbit method](../docs/methods/relative.md#hill_drift_per_orbit); complete.
 
 ### hillDriftRate
 
@@ -1441,7 +1441,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [hill_drift_rate method](../methods/relative.md#hill_drift_rate); complete.
+**Sources:** [hill_drift_rate method](../docs/methods/relative.md#hill_drift_rate); complete.
 
 ### edelbaumDeltaV
 
@@ -1465,7 +1465,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [edelbaum_delta_v method](../methods/low_thrust.md#edelbaum_delta_v); complete.
+**Sources:** [edelbaum_delta_v method](../docs/methods/low_thrust.md#edelbaum_delta_v); complete.
 
 ### edelbaumStartYaw
 
@@ -1489,7 +1489,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [edelbaum_start_yaw method](../methods/low_thrust.md#edelbaum_start_yaw); complete.
+**Sources:** [edelbaum_start_yaw method](../docs/methods/low_thrust.md#edelbaum_start_yaw); complete.
 
 ### constantAccelerationTime
 
@@ -1512,7 +1512,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [constant_acceleration_time method](../methods/low_thrust.md#constant_acceleration_time); complete.
+**Sources:** [constant_acceleration_time method](../docs/methods/low_thrust.md#constant_acceleration_time); complete.
 
 ### oberthExcessSpeed
 
@@ -1537,7 +1537,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [oberth_excess_speed method](../methods/low_thrust.md#oberth_excess_speed); complete.
+**Sources:** [oberth_excess_speed method](../docs/methods/low_thrust.md#oberth_excess_speed); complete.
 
 ### groundTrackShift
 
@@ -1560,7 +1560,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [ground_track_shift method](../methods/low_thrust.md#ground_track_shift); complete.
+**Sources:** [ground_track_shift method](../docs/methods/low_thrust.md#ground_track_shift); complete.
 
 ### repeatGroundTrackSemiMajorAxis
 
@@ -1587,7 +1587,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **When not to use this:** The close-approach functions assume a circular target, small distances from it and no drag. For an elliptic target, a large distance from the target, drag or precise ephemerides, use a numerical propagator such as [Orekit](https://www.orekit.org/).
 
-**Sources:** [repeat_ground_track_semi_major_axis method](../methods/low_thrust.md#repeat_ground_track_semi_major_axis); complete.
+**Sources:** [repeat_ground_track_semi_major_axis method](../docs/methods/low_thrust.md#repeat_ground_track_semi_major_axis); complete.
 
 ### cr3bpMassRatio
 
@@ -1610,7 +1610,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_mass_ratio method](../methods/three_body.md#cr3bp_mass_ratio); complete.
+**Sources:** [cr3bp_mass_ratio method](../docs/methods/three_body.md#cr3bp_mass_ratio); complete.
 
 ### cr3bpAcceleration
 
@@ -1634,7 +1634,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_acceleration method](../methods/three_body.md#cr3bp_acceleration); complete.
+**Sources:** [cr3bp_acceleration method](../docs/methods/three_body.md#cr3bp_acceleration); complete.
 
 ### jacobiConstant
 
@@ -1658,7 +1658,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [jacobi_constant method](../methods/three_body.md#jacobi_constant); complete.
+**Sources:** [jacobi_constant method](../docs/methods/three_body.md#jacobi_constant); complete.
 
 ### lagrangePoints
 
@@ -1680,7 +1680,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [lagrange_points method](../methods/three_body.md#lagrange_points); complete.
+**Sources:** [lagrange_points method](../docs/methods/three_body.md#lagrange_points); complete.
 
 ### cr3bpAngularRate
 
@@ -1703,7 +1703,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_angular_rate method](../methods/three_body.md#cr3bp_angular_rate); complete.
+**Sources:** [cr3bp_angular_rate method](../docs/methods/three_body.md#cr3bp_angular_rate); complete.
 
 ### cr3bpToSi
 
@@ -1727,7 +1727,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_to_si method](../methods/three_body.md#cr3bp_to_si); complete.
+**Sources:** [cr3bp_to_si method](../docs/methods/three_body.md#cr3bp_to_si); complete.
 
 ### cr3bpFromSi
 
@@ -1751,7 +1751,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_from_si method](../methods/three_body.md#cr3bp_from_si); complete.
+**Sources:** [cr3bp_from_si method](../docs/methods/three_body.md#cr3bp_from_si); complete.
 
 ### cr3bpTimeToSi
 
@@ -1774,7 +1774,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_time_to_si method](../methods/three_body.md#cr3bp_time_to_si); complete.
+**Sources:** [cr3bp_time_to_si method](../docs/methods/three_body.md#cr3bp_time_to_si); complete.
 
 ### cr3bpTimeFromSi
 
@@ -1797,7 +1797,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [cr3bp_time_from_si method](../methods/three_body.md#cr3bp_time_from_si); complete.
+**Sources:** [cr3bp_time_from_si method](../docs/methods/three_body.md#cr3bp_time_from_si); complete.
 
 ### stateTransitionMatrix
 
@@ -1821,7 +1821,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [state_transition_matrix method](../methods/covariance.md#state_transition_matrix); complete.
+**Sources:** [state_transition_matrix method](../docs/methods/covariance.md#state_transition_matrix); complete.
 
 ### propagateCovariance
 
@@ -1846,7 +1846,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** There is no form with an uncertainty for this function yet.
 
-**Sources:** [propagate_covariance method](../methods/covariance.md#propagate_covariance); complete.
+**Sources:** [propagate_covariance method](../docs/methods/covariance.md#propagate_covariance); complete.
 
 ### propagateCovarianceWithNoise
 
@@ -1874,7 +1874,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **When not to use this:** These functions do not design halo orbits, give planet ephemerides, model Earth orientation or use high-order gravity. For those use [Orekit](https://www.orekit.org/), Brahe or SatKit.
 
-**Sources:** [propagate_covariance_with_noise method](../methods/covariance.md#propagate_covariance_with_noise); complete.
+**Sources:** [propagate_covariance_with_noise method](../docs/methods/covariance.md#propagate_covariance_with_noise); complete.
 
 ### sgp4Init
 
@@ -1894,7 +1894,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (initialization/model helper with non-real structured input).
 
-**Sources:** [sgp4_init method](../methods/sgp4.md#sgp4_init); complete.
+**Sources:** [sgp4_init method](../docs/methods/sgp4.md#sgp4_init); complete.
 
 ### sgp4Propagate
 
@@ -1914,7 +1914,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (initialization/model helper with non-real structured input).
 
-**Sources:** [sgp4_propagate method](../methods/sgp4.md#sgp4_propagate); complete.
+**Sources:** [sgp4_propagate method](../docs/methods/sgp4.md#sgp4_propagate); complete.
 
 ### tleChecksum
 
@@ -1936,7 +1936,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (text parsing or exact integer checksum).
 
-**Sources:** [tle_checksum method](../methods/tle.md#tle_checksum); complete.
+**Sources:** [tle_checksum method](../docs/methods/tle.md#tle_checksum); complete.
 
 ### parseTle
 
@@ -1959,7 +1959,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (text parsing or exact integer checksum).
 
-**Sources:** [parse_tle method](../methods/tle.md#parse_tle); complete.
+**Sources:** [parse_tle method](../docs/methods/tle.md#parse_tle); complete.
 
 ### j2Rates
 
@@ -1984,9 +1984,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Evaluates the first-order secular J2 relations.
 
-**Uncertain form:** `j2_rates_u` and `j2_rates_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi; finite j2. Corners and jumps: No internal branch; critical inclinations and j2=0 are smooth. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `j2_rates_u` and `j2_rates_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; 0 <= i <= f64 pi; finite j2. Corners and jumps: No internal branch; critical inclinations and j2=0 are smooth. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [j2_rates method](../methods/j2.md#j2_rates); complete.
+**Sources:** [j2_rates method](../docs/methods/j2.md#j2_rates); complete.
 
 ### sunSynchronousInclination
 
@@ -2011,9 +2011,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Inverts the first-order J2 node rate with inverse cosine.
 
-**Uncertain form:** `sun_synchronous_inclination_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; finite rate,j2; K != 0; abs(-rate/K) <= 1. Corners and jumps: D: K=0, acos endpoints; no clamp. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `sun_synchronous_inclination_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: a,mu,r_eq > 0; 0 <= e < 1; finite rate,j2; K != 0; abs(-rate/K) <= 1. Corners and jumps: D: K=0, acos endpoints; no clamp. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [sun_synchronous_inclination method](../methods/j2.md#sun_synchronous_inclination); complete.
+**Sources:** [sun_synchronous_inclination method](../docs/methods/j2.md#sun_synchronous_inclination); complete.
 
 ### nodalPeriod
 
@@ -2038,9 +2038,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Divides a full turn by the sum of mean-anomaly and periapsis rates.
 
-**Uncertain form:** `nodal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; mean_anomaly_dot+argp_dot > 0. Corners and jumps: D: rate=0 pole, nonpositive rate returns error. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `nodal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; mean_anomaly_dot+argp_dot > 0. Corners and jumps: D: rate=0 pole, nonpositive rate returns error. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [nodal_period method](../methods/j2.md#nodal_period); complete.
+**Sources:** [nodal_period method](../docs/methods/j2.md#nodal_period); complete.
 
 ### apsidalPeriod
 
@@ -2065,9 +2065,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Divides a full turn by the magnitude of the periapsis argument rate.
 
-**Uncertain form:** `apsidal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; abs(argp_dot) > 0. Corners and jumps: D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `apsidal_period_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: j2_rates limits; abs(argp_dot) > 0. Corners and jumps: D: argp_dot=0 pole (including critical inclinations) and absolute-value regimes. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [apsidal_period method](../methods/j2.md#apsidal_period); complete.
+**Sources:** [apsidal_period method](../docs/methods/j2.md#apsidal_period); complete.
 
 ### sunSynchronousSemiMajorAxis
 
@@ -2092,9 +2092,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Inverts the first-order J2 node rate with a logarithm and exponential.
 
-**Uncertain form:** `sun_synchronous_semi_major_axis_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: 0 <= e < 1; 0 <= i <= f64 pi; mu,r_eq > 0; finite rate,j2; rate != 0; -j2*cos(i)/rate > 0. Corners and jumps: D: rate=0 or base<=0; no clamp. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `sun_synchronous_semi_major_axis_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: 0 <= e < 1; 0 <= i <= f64 pi; mu,r_eq > 0; finite rate,j2; rate != 0; -j2*cos(i)/rate > 0. Corners and jumps: D: rate=0 or base<=0; no clamp. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [sun_synchronous_semi_major_axis method](../methods/j2.md#sun_synchronous_semi_major_axis); complete.
+**Sources:** [sun_synchronous_semi_major_axis method](../docs/methods/j2.md#sun_synchronous_semi_major_axis); complete.
 
 ### stumpffC2
 
@@ -2114,9 +2114,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
 
-**Uncertain form:** `stumpff_c2_u` and `stumpff_c2_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.24e5 f64, -9.7e3 f32. Corners and jumps: S: psi=±1; no seam at zero. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `stumpff_c2_u` and `stumpff_c2_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.24e5 f64, -9.7e3 f32. Corners and jumps: S: psi=±1; no seam at zero. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [stumpff_c2 method](../methods/stumpff.md#stumpff_c2); complete.
+**Sources:** [stumpff_c2 method](../docs/methods/stumpff.md#stumpff_c2); complete.
 
 ### stumpffC3
 
@@ -2136,9 +2136,9 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Method:** Uses a series near zero and trigonometric or hyperbolic forms elsewhere.
 
-**Uncertain form:** `stumpff_c3_u` and `stumpff_c3_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.33e5 f64, -1.07e4 f32. Corners and jumps: S: psi=±1; L: sinh overflow fallback. At a jump, the affected output is unavailable and the reason is given.
+**Uncertain form:** `stumpff_c3_u` and `stumpff_c3_propagate` in Rust, and the same name in the other languages as described in [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md). Give one measured number (value and `std_dev`) for each input, in the order above. A warning (`near_limit`) is given when an input is within 2 `std_dev` of its limit: finite psi; finite output; negative overflow about -5.33e5 f64, -1.07e4 f32. Corners and jumps: S: psi=±1; L: sinh overflow fallback. At a jump, the affected output is unavailable and the reason is given.
 
-**Sources:** [stumpff_c3 method](../methods/stumpff.md#stumpff_c3); complete.
+**Sources:** [stumpff_c3 method](../docs/methods/stumpff.md#stumpff_c3); complete.
 
 ### add
 
@@ -2160,7 +2160,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
-**Sources:** [add method](../methods/vector.md#add); complete.
+**Sources:** [add method](../docs/methods/vector.md#add); complete.
 
 ### sub
 
@@ -2182,7 +2182,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
-**Sources:** [sub method](../methods/vector.md#sub); complete.
+**Sources:** [sub method](../docs/methods/vector.md#sub); complete.
 
 ### scale
 
@@ -2205,7 +2205,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
-**Sources:** [scale method](../methods/vector.md#scale); complete.
+**Sources:** [scale method](../docs/methods/vector.md#scale); complete.
 
 ### dot
 
@@ -2227,7 +2227,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
-**Sources:** [dot method](../methods/vector.md#dot); complete.
+**Sources:** [dot method](../docs/methods/vector.md#dot); complete.
 
 ### cross
 
@@ -2249,7 +2249,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
-**Sources:** [cross method](../methods/vector.md#cross); complete.
+**Sources:** [cross method](../docs/methods/vector.md#cross); complete.
 
 ### norm
 
@@ -2271,7 +2271,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Uncertain form:** none. This function takes plain numbers only (array input/output; vector operation).
 
-**Sources:** [norm method](../methods/vector.md#norm); complete.
+**Sources:** [norm method](../docs/methods/vector.md#norm); complete.
 
 Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
 
