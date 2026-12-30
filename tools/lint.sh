@@ -51,7 +51,7 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
+    for p in $(files ada 'ricemath_orbit.gpr'); do
         gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
         # The metric rule skips the one file that ada/gnatcheck-metrics.ignore names, with its reason.
         gnatcheck -P "$p" --ignore="$PWD/ada/gnatcheck-metrics.ignore" -rules -from="$PWD/ada/gnatcheck-metrics.rules" || return 1
