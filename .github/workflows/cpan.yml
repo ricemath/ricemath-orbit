@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build C library
         run: cargo build --locked --release -p ricemath-orbit-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test modules
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and check distribution
@@ -62,7 +67,7 @@ jobs:
             exit 1
           fi
           archive_version=$(basename "${archives[0]}" .tar.gz | sed 's/^Math-RiceMath-Orbit-//')
-          if [ "$archive_version" != "$tag_version" ]; then
+          if [ "${archive_version#v}" != "$tag_version" ]; then
             echo "archive version $archive_version does not match tag $GITHUB_REF_NAME" >&2
             exit 1
           fi
@@ -86,6 +91,11 @@ jobs:
               print(f"MetaCPAN returned HTTP {status}", file=sys.stderr)
               sys.exit(1)
           PY
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         run: cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
