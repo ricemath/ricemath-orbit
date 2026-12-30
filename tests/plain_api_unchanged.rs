@@ -492,6 +492,32 @@ mod tests {
     }
 
     #[test]
+    fn given_each_manifest_with_libm_when_read_then_the_version_is_exact() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let manifests = [
+            "Cargo.toml",
+            "capi/Cargo.toml",
+            "wasm/Cargo.toml",
+            "python/Cargo.toml",
+        ];
+        let mut found = 0;
+        for name in manifests {
+            let Ok(text) = fs::read_to_string(root.join(name)) else {
+                continue;
+            };
+            for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+                found += 1;
+                assert!(
+                    line.contains("\"=0.2.16\""),
+                    "{name}: libm must be =0.2.16: {line}"
+                );
+                assert!(!line.contains("force-soft-floats"), "{name}: {line}");
+            }
+        }
+        assert!(found > 0, "no libm line was read");
+    }
+
+    #[test]
     fn given_changed_or_missing_pins_when_compared_then_the_function_is_named() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let current = snapshot(root);
