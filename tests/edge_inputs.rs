@@ -44,7 +44,7 @@ const SPECIAL: [f64; 12] = [
     -1.0,
 ];
 
-const MU: f64 = 398_600.4418;
+const MU: f64 = 398_600.441_8;
 const J2: f64 = 1.082_63e-3;
 const R_EQ: f64 = 6378.137;
 
@@ -311,6 +311,10 @@ fn whole_numbers_and_wrong_text() {
         });
         assert!(r.is_ok(), "panic in lambert_izzo_multi({revs})");
     }
+}
+
+#[test]
+fn wrong_text_and_the_orbit_model() {
     // Lines of the wrong length, empty lines and bytes that are not digits: an error or a number, no panic.
     for text in [
         "",

@@ -1,37 +1,37 @@
 //! Plain API compatibility pins, not an independent accuracy oracle.
-//!
+//
 //! Regenerate deliberately: `bash tools/oracle/gen_plain_api.sh`.
 //! The generator compiles this file as a standalone program; tests only read data.
 //! Keys are stable: new functions are allowed; removing or changing a pinned row fails.
-//!
-//! Functions that have no pin row: they came after the pins and their bits are not stored here.
-//! not here: constant_acceleration_time: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cr3bp_acceleration: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cr3bp_angular_rate: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cr3bp_from_si: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cr3bp_mass_ratio: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cr3bp_time_from_si: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cr3bp_time_to_si: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cr3bp_to_si: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cw_propagate: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cw_state_transition: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: cw_two_impulse: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: edelbaum_delta_v: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: edelbaum_start_yaw: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: error_kind: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: error_kind_name: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: ground_track_shift: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: hill_drift_per_orbit: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: hill_drift_rate: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: jacobi_constant: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: lagrange_points: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: note_text: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: oberth_excess_speed: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: propagate_covariance: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: propagate_covariance_with_noise: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: repeat_ground_track_semi_major_axis: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: state_transition_matrix: added after the pin file; the edge test is tests/edge_inputs.rs
-//! not here: version: added after the pin file; the edge test is tests/edge_inputs.rs
+//
+// Functions that have no pin row: they came after the pins and their bits are not stored here.
+// not here: constant_acceleration_time: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cr3bp_acceleration: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cr3bp_angular_rate: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cr3bp_from_si: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cr3bp_mass_ratio: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cr3bp_time_from_si: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cr3bp_time_to_si: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cr3bp_to_si: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cw_propagate: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cw_state_transition: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: cw_two_impulse: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: edelbaum_delta_v: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: edelbaum_start_yaw: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: error_kind: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: error_kind_name: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: ground_track_shift: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: hill_drift_per_orbit: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: hill_drift_rate: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: jacobi_constant: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: lagrange_points: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: note_text: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: oberth_excess_speed: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: propagate_covariance: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: propagate_covariance_with_noise: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: repeat_ground_track_semi_major_axis: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: state_transition_matrix: added after the pin file; the edge test is tests/edge_inputs.rs
+// not here: version: added after the pin file; the edge test is tests/edge_inputs.rs
 
 use ricemath_orbit::{Float, classical, equinoctial, j2, kepler, maneuver, propagate};
 use std::collections::BTreeMap;
