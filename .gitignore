@@ -36,6 +36,8 @@ vb/**/bin/
 vb/**/obj/
 /python/NOTICE
 # Made by tools/parts.py and tools/bibliography.py: only a release has them in git.
+# Source PDFs are fetched by address and sha256 (PROVENANCE.md); none is kept in git.
+/docs/sources/*.pdf
 /PROVENANCE.md
 /CHANGELOG.md
 /docs/bibliography/works.toml

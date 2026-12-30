@@ -1,0 +1,1 @@
+- Stop keeping the Spacetrack Report 3 PDF in git: the generator uses the stored sha256 and the register keeps the address and sha256 (docs/sources/*.pdf is ignored).

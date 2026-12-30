@@ -1,6 +1,6 @@
 """Extract published SGP4 verification data without calling the crate under test.
 
-First convert both PDFs with pdftotext -layout, then pass their text paths
+First fetch both PDFs (addresses and sha256 in PROVENANCE.md), convert both with pdftotext -layout, then pass their text paths
 with --aiaa-text and --str3-text. Requires pdftotext (Poppler) for conversion.
 Only mathematical verification inputs/results are
 extracted: Appendix D/E of AIAA 2006-6753 Rev 3 and section 13 of Report 3.
@@ -10,7 +10,6 @@ No program listing is used. Regenerate using this script with those two argument
 from __future__ import annotations
 
 import argparse
-import hashlib
 import pathlib
 import platform
 import re
@@ -19,18 +18,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 AIAA_NAME = "aiaa-2006-6753-rev3.pdf"
 AIAA_ADDRESS = "https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753-Rev3.pdf"
 AIAA_SHA256 = "3720341442fcda0d22c51c1803700e0921b63872e85f9576772ba28d4ec1d07d"
+STR3_NAME = "spacetrack-report-3.pdf"
+STR3_ADDRESS = "https://celestrak.org/NORAD/documentation/spacetrk.pdf"
+STR3_SHA256 = "0ac48df7724b857c14431764a7baa0bf9aa64e570e3941b7244a15cdaea708bd"
+# The register (PROVENANCE.md) keeps the same address and sha256 of each source.
+DIGESTS = {AIAA_NAME: AIAA_SHA256, STR3_NAME: STR3_SHA256}
 
 
 def report(name: str, text_path: pathlib.Path) -> tuple[str, str]:
-    """Return the report text and digest, without executing any report code."""
-    path = ROOT / "docs" / "sources" / name
-    if name == AIAA_NAME and not path.exists():
-        msg = (
-            "AIAA paper is not in the repository. Fetch it from "
-            f"{AIAA_ADDRESS} and check its sha256 is {AIAA_SHA256}."
-        )
-        raise SystemExit(msg)
-    return text_path.read_text(encoding="utf-8"), hashlib.sha256(path.read_bytes()).hexdigest()
+    """Return the report text and its stored digest; no PDF is read (none is kept in git)."""
+    return text_path.read_text(encoding="utf-8"), DIGESTS[name]
 
 
 def inputs(text: str) -> dict[int, list[str]]:
@@ -121,7 +118,7 @@ def main() -> None:
     parser.add_argument("--str3-text", type=pathlib.Path, required=True)
     args = parser.parse_args()
     aiaa, digest_aiaa = report(AIAA_NAME, args.aiaa_text)
-    str3, digest_str3 = report("spacetrack-report-3.pdf", args.str3_text)
+    str3, digest_str3 = report(STR3_NAME, args.str3_text)
     elements = inputs(aiaa)
     rows = results(aiaa, elements) + legacy(str3, elements)
     header = [
