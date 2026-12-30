@@ -1,7 +1,8 @@
 """Extract published SGP4 verification data without calling the crate under test.
 
-First fetch both PDFs (addresses and sha256 in PROVENANCE.md), convert both with pdftotext -layout, then pass their text paths
-with --aiaa-text and --str3-text. Requires pdftotext (Poppler) for conversion.
+First fetch both PDFs (addresses and sha256 in PROVENANCE.md). Convert both
+with pdftotext -layout, then pass their text paths with --aiaa-text and
+--str3-text. Requires pdftotext (Poppler) for conversion.
 Only mathematical verification inputs/results are
 extracted: Appendix D/E of AIAA 2006-6753 Rev 3 and section 13 of Report 3.
 No program listing is used. Regenerate using this script with those two arguments.
