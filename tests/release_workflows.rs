@@ -97,10 +97,10 @@ fn install_problems(name: &str, job: &str, text: &str) -> Vec<String> {
             p.push(format!("{name}: PERL5LIB is not put in GITHUB_ENV"));
         }
     }
-    if let Some(c) = first("pytest") {
-        let inst = first("pip install").filter(|_| job[..c].contains("pytest"));
-        let ok = job.lines().any(|l| l.contains("pip install") && l.contains("pytest"));
-        if !ok || inst.is_none() {
+    if let Some(c) = first("-m pytest") {
+        let inst = job.lines().any(|l| l.contains("pip install") && l.contains("pytest"));
+        let before = job.find("pip install").is_some_and(|i| i < c);
+        if !inst || !before {
             p.push(format!("{name}: pytest used and not installed"));
         }
     }
