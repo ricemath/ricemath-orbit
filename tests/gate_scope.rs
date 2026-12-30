@@ -1,6 +1,6 @@
 //! The review gate's scope rules: their self-test, run against tools/gate.sh.
-//! Given tools/gate_scope.py, when `python3 -I tools/gate_scope.py --self-test` runs, then it exits 0.
-//! Given no python3 or no tools/ (the crate package), when the test runs, then it passes with a message.
+//! Given `tools/gate_scope.py`, when `python3 -I tools/gate_scope.py --self-test` runs, then it exits 0.
+//! Given no `python3` or no `tools/` (the crate package), when the test runs, then it passes with a message.
 
 use std::path::Path;
 use std::process::Command;
