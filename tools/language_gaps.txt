@@ -1,0 +1,266 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+add_f32: ada cobol excel excel-xll go matlab wasm
+apsidal_period_f32: ada cobol excel excel-xll go matlab wasm
+apsidal_period_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+apsidal_period_propagate: ada excel matlab perl r
+apsidal_period_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+apsidal_period_u: ada cobol csharp java matlab perl r wasm
+bielliptic_f32: ada cobol excel excel-xll matlab wasm
+bielliptic_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bielliptic_propagate: excel matlab perl r
+bielliptic_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+bielliptic_u: ada cobol csharp java matlab perl r wasm
+classical_to_delaunay_f32: ada cobol excel excel-xll go matlab wasm
+classical_to_delaunay_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+classical_to_delaunay_propagate: ada excel matlab perl r
+classical_to_delaunay_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+classical_to_delaunay_u: ada cobol csharp java matlab perl r wasm
+classical_to_equinoctial_f32: ada cobol excel excel-xll matlab wasm
+classical_to_equinoctial_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+classical_to_equinoctial_propagate: ada excel matlab perl r
+classical_to_equinoctial_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+classical_to_equinoctial_u: ada cobol csharp java matlab perl r wasm
+classical_to_state_f32: ada cobol excel excel-xll matlab wasm
+classical_to_state_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+classical_to_state_propagate: ada excel matlab perl r
+classical_to_state_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+classical_to_state_u: ada cobol csharp java matlab perl r wasm
+combined_plane_change_f32: ada cobol excel excel-xll matlab wasm
+combined_plane_change_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+combined_plane_change_propagate: ada excel matlab perl r
+combined_plane_change_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+combined_plane_change_u: ada cobol csharp java matlab perl r wasm
+constant_acceleration_time_f32: ada cobol excel excel-xll go matlab wasm
+cr3bp_acceleration: excel-xll
+cr3bp_acceleration_f32: ada cobol excel excel-xll go matlab wasm
+cr3bp_angular_rate: excel-xll
+cr3bp_angular_rate_f32: ada cobol excel excel-xll go matlab wasm
+cr3bp_from_si: excel-xll
+cr3bp_from_si_f32: ada cobol excel excel-xll go matlab wasm
+cr3bp_mass_ratio: excel-xll
+cr3bp_mass_ratio_f32: ada cobol excel excel-xll go matlab wasm
+cr3bp_time_from_si: excel-xll
+cr3bp_time_from_si_f32: ada cobol excel excel-xll go matlab wasm
+cr3bp_time_to_si: excel-xll
+cr3bp_time_to_si_f32: ada cobol excel excel-xll go matlab wasm
+cr3bp_to_si: excel-xll
+cr3bp_to_si_f32: ada cobol excel excel-xll go matlab wasm
+cross_f32: ada cobol excel excel-xll go matlab wasm
+cw_propagate_f32: ada cobol excel excel-xll go matlab wasm
+cw_state_transition_f32: ada cobol excel excel-xll go matlab wasm
+cw_two_impulse_f32: ada cobol excel excel-xll go matlab wasm
+delaunay_to_classical_f32: ada cobol excel excel-xll go matlab wasm
+delaunay_to_classical_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+delaunay_to_classical_propagate: ada excel matlab perl r
+delaunay_to_classical_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+delaunay_to_classical_u: ada cobol csharp java matlab perl r wasm
+departure_delta_v_f32: ada cobol excel excel-xll go matlab wasm
+departure_delta_v_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+departure_delta_v_propagate: ada excel matlab perl r
+departure_delta_v_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+departure_delta_v_u: ada cobol csharp java matlab perl r wasm
+dot_f32: ada cobol excel excel-xll go matlab wasm
+eccentric_from_mean_f32: ada cobol excel excel-xll matlab wasm
+eccentric_from_mean_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+eccentric_from_mean_propagate: ada excel matlab perl r
+eccentric_from_mean_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+eccentric_from_mean_u: ada cobol csharp java matlab perl r wasm
+eccentric_from_true_f32: ada cobol excel excel-xll matlab wasm
+eccentric_from_true_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+eccentric_from_true_propagate: ada excel matlab perl r
+eccentric_from_true_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+eccentric_from_true_u: ada cobol csharp java matlab perl r wasm
+eccentric_longitude_from_mean_f32: ada cobol excel excel-xll go matlab wasm
+eccentric_longitude_from_mean_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+eccentric_longitude_from_mean_propagate: ada excel matlab perl r
+eccentric_longitude_from_mean_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+eccentric_longitude_from_mean_u: ada cobol csharp java matlab perl r wasm
+edelbaum_delta_v_f32: ada cobol excel excel-xll go matlab wasm
+edelbaum_start_yaw_f32: ada cobol excel excel-xll go matlab wasm
+equinoctial_to_classical_f32: ada cobol excel excel-xll matlab wasm
+equinoctial_to_classical_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+equinoctial_to_classical_propagate: ada excel matlab perl r
+equinoctial_to_classical_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+equinoctial_to_classical_u: ada cobol csharp java matlab perl r wasm
+equinoctial_to_state_f32: ada cobol excel excel-xll matlab wasm
+equinoctial_to_state_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+equinoctial_to_state_propagate: ada excel matlab perl r
+equinoctial_to_state_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+equinoctial_to_state_u: ada cobol csharp java matlab perl r wasm
+flight_path_angle_f32: ada cobol excel excel-xll go matlab wasm
+flight_path_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+flight_path_angle_propagate: ada excel matlab perl r
+flight_path_angle_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+flight_path_angle_u: ada cobol csharp java matlab perl r wasm
+ground_track_shift_f32: ada cobol excel excel-xll go matlab wasm
+hill_drift_per_orbit_f32: ada cobol excel excel-xll go matlab wasm
+hill_drift_rate_f32: ada cobol excel excel-xll go matlab wasm
+hohmann_f32: ada cobol excel excel-xll matlab wasm
+hohmann_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hohmann_propagate: excel matlab perl r
+hohmann_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hohmann_u: ada cobol csharp java matlab perl r wasm
+hyperbolic_from_mean_f32: ada cobol excel excel-xll matlab wasm
+hyperbolic_from_mean_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hyperbolic_from_mean_propagate: ada excel matlab perl r
+hyperbolic_from_mean_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hyperbolic_from_mean_u: ada cobol csharp java matlab perl r wasm
+hyperbolic_from_true_f32: ada cobol excel excel-xll matlab wasm
+hyperbolic_from_true_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hyperbolic_from_true_propagate: ada excel matlab perl r
+hyperbolic_from_true_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+hyperbolic_from_true_u: ada cobol csharp java matlab perl r wasm
+j2_rates_f32: ada cobol excel excel-xll matlab wasm
+j2_rates_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+j2_rates_propagate: excel matlab perl r
+j2_rates_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+j2_rates_u: ada cobol csharp java matlab perl r wasm
+jacobi_constant: excel-xll
+jacobi_constant_f32: ada cobol excel excel-xll go matlab wasm
+lagrange_points: excel-xll
+lagrange_points_f32: ada cobol excel excel-xll go matlab wasm
+lambert_f32: ada cobol excel excel-xll matlab wasm
+lambert_izzo_f32: ada cobol excel excel-xll go matlab wasm
+lambert_izzo_multi_f32: ada cobol excel excel-xll go matlab wasm
+lambert_min_energy_f32: ada cobol excel excel-xll go matlab wasm
+lambert_multi_f32: ada cobol excel excel-xll go matlab wasm
+lambert_parabolic_time_f32: ada cobol excel excel-xll go matlab wasm
+mean_from_eccentric_f32: ada cobol excel excel-xll matlab wasm
+mean_from_eccentric_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mean_from_eccentric_propagate: ada excel matlab perl r
+mean_from_eccentric_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+mean_from_eccentric_u: ada cobol csharp java matlab perl r wasm
+mean_from_hyperbolic_f32: ada cobol excel excel-xll matlab wasm
+mean_from_hyperbolic_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mean_from_hyperbolic_propagate: ada excel matlab perl r
+mean_from_hyperbolic_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+mean_from_hyperbolic_u: ada cobol csharp java matlab perl r wasm
+mean_longitude_from_true_f32: ada cobol excel excel-xll go matlab wasm
+mean_longitude_from_true_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mean_longitude_from_true_propagate: ada excel matlab perl r
+mean_longitude_from_true_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+mean_longitude_from_true_u: ada cobol csharp java matlab perl r wasm
+nodal_period_f32: ada cobol excel excel-xll go matlab wasm
+nodal_period_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+nodal_period_propagate: ada excel matlab perl r
+nodal_period_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+nodal_period_u: ada cobol csharp java matlab perl r wasm
+norm_f32: ada cobol excel excel-xll go matlab wasm
+oberth_excess_speed_f32: ada cobol excel excel-xll go matlab wasm
+parabolic_mean_from_true_f32: ada cobol excel excel-xll matlab wasm
+parabolic_mean_from_true_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+parabolic_mean_from_true_propagate: ada excel matlab perl r
+parabolic_mean_from_true_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+parabolic_mean_from_true_u: ada cobol csharp java matlab perl r wasm
+parse_tle: r
+phasing_f32: ada cobol excel excel-xll go matlab wasm
+phasing_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+phasing_propagate: ada excel matlab perl r
+phasing_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+phasing_u: ada cobol csharp java matlab perl r wasm
+plane_change_f32: ada cobol excel excel-xll matlab wasm
+plane_change_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+plane_change_propagate: ada excel matlab perl r
+plane_change_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+plane_change_u: ada cobol csharp java matlab perl r wasm
+propagate_covariance: excel-xll
+propagate_covariance_f32: ada cobol excel excel-xll go matlab wasm
+propagate_covariance_with_noise: excel-xll
+propagate_covariance_with_noise_f32: ada cobol excel excel-xll go matlab wasm
+propagate_f32: ada cobol excel excel-xll matlab wasm
+propagate_j2_secular_f32: ada cobol excel excel-xll go matlab wasm
+propagate_j2_secular_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+propagate_j2_secular_propagate: ada excel matlab perl r
+propagate_j2_secular_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+propagate_j2_secular_u: ada cobol csharp java matlab perl r wasm
+radius_at_true_f32: ada cobol excel excel-xll go matlab wasm
+radius_at_true_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+radius_at_true_propagate: ada excel matlab perl r
+radius_at_true_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+radius_at_true_u: ada cobol csharp java matlab perl r wasm
+rendezvous_phase_angle_f32: ada cobol excel excel-xll go matlab wasm
+rendezvous_phase_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rendezvous_phase_angle_propagate: ada excel matlab perl r
+rendezvous_phase_angle_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+rendezvous_phase_angle_u: ada cobol csharp java matlab perl r wasm
+repeat_ground_track_semi_major_axis_f32: ada cobol excel excel-xll go matlab wasm
+scale_f32: ada cobol excel excel-xll go matlab wasm
+sgp4_init: excel-xll r
+sgp4_propagate: excel-xll matlab r
+speed_at_true_f32: ada cobol excel excel-xll go matlab wasm
+speed_at_true_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+speed_at_true_propagate: ada excel matlab perl r
+speed_at_true_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+speed_at_true_u: ada cobol csharp java matlab perl r wasm
+state_to_classical_f32: ada cobol excel excel-xll matlab wasm
+state_to_equinoctial_f32: ada cobol excel excel-xll matlab wasm
+state_transition_matrix: excel-xll
+state_transition_matrix_f32: ada cobol excel excel-xll go matlab wasm
+stumpff_c2_f32: ada cobol excel excel-xll matlab wasm
+stumpff_c2_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stumpff_c2_propagate: ada excel matlab perl r
+stumpff_c2_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+stumpff_c2_u: ada cobol csharp java matlab perl r wasm
+stumpff_c3_f32: ada cobol excel excel-xll matlab wasm
+stumpff_c3_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stumpff_c3_propagate: ada excel matlab perl r
+stumpff_c3_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+stumpff_c3_u: ada cobol csharp java matlab perl r wasm
+sub_f32: ada cobol excel excel-xll go matlab wasm
+sun_synchronous_inclination_f32: ada cobol excel excel-xll matlab wasm
+sun_synchronous_inclination_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sun_synchronous_inclination_propagate: ada excel matlab perl r
+sun_synchronous_inclination_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sun_synchronous_inclination_u: ada cobol csharp java matlab perl r wasm
+sun_synchronous_semi_major_axis_f32: ada cobol excel excel-xll go matlab wasm
+sun_synchronous_semi_major_axis_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sun_synchronous_semi_major_axis_propagate: ada excel matlab perl r
+sun_synchronous_semi_major_axis_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+sun_synchronous_semi_major_axis_u: ada cobol csharp java matlab perl r wasm
+time_of_flight_f32: ada cobol excel excel-xll go matlab wasm
+time_of_flight_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+time_of_flight_propagate: ada excel matlab perl r
+time_of_flight_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+time_of_flight_u: ada cobol csharp java matlab perl r wasm
+tle_checksum: r
+true_at_radius_f32: ada cobol excel excel-xll go matlab wasm
+true_at_radius_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+true_at_radius_propagate: ada excel matlab perl r
+true_at_radius_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+true_at_radius_u: ada cobol csharp java matlab perl r wasm
+true_at_time_f32: ada cobol excel excel-xll go matlab wasm
+true_at_time_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+true_at_time_propagate: ada excel matlab perl r
+true_at_time_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+true_at_time_u: ada cobol csharp java matlab perl r wasm
+true_from_eccentric_f32: ada cobol excel excel-xll matlab wasm
+true_from_eccentric_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+true_from_eccentric_propagate: ada excel matlab perl r
+true_from_eccentric_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+true_from_eccentric_u: ada cobol csharp java matlab perl r wasm
+true_from_hyperbolic_f32: ada cobol excel excel-xll matlab wasm
+true_from_hyperbolic_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+true_from_hyperbolic_propagate: ada excel matlab perl r
+true_from_hyperbolic_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+true_from_hyperbolic_u: ada cobol csharp java matlab perl r wasm
+true_from_mean_f32: ada cobol excel excel-xll matlab wasm
+true_from_mean_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+true_from_mean_propagate: ada excel matlab perl r
+true_from_mean_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+true_from_mean_u: ada cobol csharp java matlab perl r wasm
+true_from_parabolic_mean_f32: ada cobol excel excel-xll matlab wasm
+true_from_parabolic_mean_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+true_from_parabolic_mean_propagate: ada excel matlab perl r
+true_from_parabolic_mean_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+true_from_parabolic_mean_u: ada cobol csharp java matlab perl r wasm
+true_longitude_from_mean_f32: ada cobol excel excel-xll go matlab wasm
+true_longitude_from_mean_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+true_longitude_from_mean_propagate: ada excel matlab perl r
+true_longitude_from_mean_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+true_longitude_from_mean_u: ada cobol csharp java matlab perl r wasm
+universal_anomaly_f32: ada cobol excel excel-xll matlab wasm
+universal_anomaly_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+universal_anomaly_propagate: ada excel matlab perl r
+universal_anomaly_propagate_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+universal_anomaly_u: ada cobol csharp java matlab perl r wasm
+version: cobol excel-xll
