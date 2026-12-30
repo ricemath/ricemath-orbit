@@ -1,0 +1,1 @@
+- Lint: `tools/lint.sh` lints the languages other than Rust and Python (with no argument, only the languages that the branch changed); the gate runs `sh tools/lint.sh --all`. A missing tool is an error. Ada: the cyclomatic complexity rule skips one file, named in `ada/gnatcheck-metrics.ignore`.
