@@ -1,2 +1,1 @@
--- Reason: the uncertain-number unit has one long dispatch at line 201 (complexity 22); a split is a large change.
 ricemath_orbit-uncertain.adb
