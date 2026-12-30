@@ -13,7 +13,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 const SYSTEM_TOOLS: [&str; 13] = [
-    "git", "sh", "dirname", "mktemp", "rm", "cat", "sort", "cut", "grep", "sed", "tee", "touch", "env",
+    "git", "sh", "dirname", "mktemp", "rm", "cat", "sort", "cut", "grep", "sed", "tee", "touch",
+    "env",
 ];
 
 fn find_tool(name: &str) -> Option<PathBuf> {
@@ -45,20 +46,31 @@ fn make_repo(name: &str, fake_perl_exit: i32, with_perl_tools: bool) -> Option<P
         eprintln!("lint_script skipped: a system tool (git or sh) is not installed");
         return None;
     }
-    let base = std::env::temp_dir().join(format!("ricemath-lint-script-{}-{name}", std::process::id()));
+    let base = std::env::temp_dir().join(format!(
+        "ricemath-lint-script-{}-{name}",
+        std::process::id()
+    ));
     let _ = fs::remove_dir_all(&base);
     let bin = base.join("bin");
     fs::create_dir_all(&bin).expect("bin");
     for (tool, found) in &tools {
         symlink(found, bin.join(tool)).expect("link");
     }
-    let linters: [(&str, i32); 3] = [("perlcritic", fake_perl_exit), ("podchecker", 0), ("mh_lint", 0)];
+    let linters: [(&str, i32); 3] = [
+        ("perlcritic", fake_perl_exit),
+        ("podchecker", 0),
+        ("mh_lint", 0),
+    ];
     for (tool, code) in linters {
         if tool != "mh_lint" && !with_perl_tools {
             continue;
         }
         write(&bin.join(tool), &format!("#!/bin/sh\nexit {code}\n"));
-        fs::set_permissions(bin.join(tool), std::os::unix::fs::PermissionsExt::from_mode(0o755)).expect("mode");
+        fs::set_permissions(
+            bin.join(tool),
+            std::os::unix::fs::PermissionsExt::from_mode(0o755),
+        )
+        .expect("mode");
     }
     let repo = base.join("repo");
     write(&repo.join("tools/lint.sh"), &script);
@@ -67,11 +79,24 @@ fn make_repo(name: &str, fake_perl_exit: i32, with_perl_tools: bool) -> Option<P
     for args in [
         vec!["init", "-q"],
         vec!["add", "-A"],
-        vec!["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "start"],
+        vec![
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "start",
+        ],
         vec!["update-ref", "refs/remotes/origin/main", "HEAD"],
     ] {
         let out = run(&repo, &["git"], &args, &bin);
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
     Some(repo)
 }
@@ -94,13 +119,19 @@ fn lint(repo: &Path, args: &[&str]) -> (i32, String) {
     let mut all = vec!["tools/lint.sh"];
     all.extend_from_slice(args);
     let out = run(repo, &["sh"], &all, &bin);
-    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     (out.status.code().unwrap_or(-1), text)
 }
 
 #[test]
 fn given_clean_branch_when_lint_runs_then_no_language_is_named() {
-    let Some(repo) = make_repo("clean", 0, true) else { return };
+    let Some(repo) = make_repo("clean", 0, true) else {
+        return;
+    };
     let (code, text) = lint(&repo, &[]);
     assert_eq!(code, 0, "{text}");
     assert!(!text.contains("lint:"), "{text}");
@@ -108,7 +139,9 @@ fn given_clean_branch_when_lint_runs_then_no_language_is_named() {
 
 #[test]
 fn given_new_file_in_one_language_when_lint_runs_then_only_that_language_is_linted() {
-    let Some(repo) = make_repo("one", 0, true) else { return };
+    let Some(repo) = make_repo("one", 0, true) else {
+        return;
+    };
     write(&repo.join("matlab/b.m"), "y = 2;\n");
     let (code, text) = lint(&repo, &[]);
     assert_eq!(code, 0, "{text}");
@@ -118,7 +151,9 @@ fn given_new_file_in_one_language_when_lint_runs_then_only_that_language_is_lint
 
 #[test]
 fn given_finding_when_lint_runs_then_it_exits_1_and_names_the_language() {
-    let Some(repo) = make_repo("finding", 1, true) else { return };
+    let Some(repo) = make_repo("finding", 1, true) else {
+        return;
+    };
     write(&repo.join("perl/lib/B.pm"), "package B;\n1;\n");
     let (code, text) = lint(&repo, &[]);
     assert_eq!(code, 1, "{text}");
@@ -128,7 +163,9 @@ fn given_finding_when_lint_runs_then_it_exits_1_and_names_the_language() {
 
 #[test]
 fn given_missing_tool_when_lint_needs_it_then_it_fails() {
-    let Some(repo) = make_repo("missing", 0, false) else { return };
+    let Some(repo) = make_repo("missing", 0, false) else {
+        return;
+    };
     let (code, text) = lint(&repo, &["perl"]);
     assert_eq!(code, 1, "{text}");
     assert!(text.contains("lint: perl has findings"), "{text}");
