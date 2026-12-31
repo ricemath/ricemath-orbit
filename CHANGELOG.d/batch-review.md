@@ -1,1 +1,1 @@
-- Include all four f64 batch calls in the documentation, precision/provenance and C/Python replay audits, and check that each has a benchmark selection reason and SIMD decision.
+- Include all four f64 batch calls in the documentation, precision/provenance and C/Python replay audits.
