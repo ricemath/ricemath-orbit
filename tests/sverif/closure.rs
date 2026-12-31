@@ -408,7 +408,10 @@ fn lagrange_points_reject_unrepresentable_collinear_separation() {
     fn check<T: Float>() {
         for mass in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
             assert!(
-                matches!(ricemath_orbit::three_body::lagrange_points(mass), Err(Error::NoValue { .. })),
+                matches!(
+                    ricemath_orbit::three_body::lagrange_points(mass),
+                    Err(Error::NoValue { .. })
+                ),
                 "unrepresentable separation for m={mass:?}"
             );
         }
