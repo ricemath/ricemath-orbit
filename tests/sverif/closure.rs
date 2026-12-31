@@ -400,3 +400,26 @@ fn all_anomaly_solver_oddness_and_signed_turns() {
     oddness_and_turns::<f32>();
     oddness_and_turns::<f64>();
 }
+
+/// Given a mass ratio whose collinear separation is below coordinate resolution,
+/// when Lagrange points are requested, then the API reports NoValue instead of a body position.
+#[test]
+fn lagrange_points_reject_unrepresentable_collinear_separation() {
+    fn check<T: Float>() {
+        for mass in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
+            assert!(
+                matches!(ricemath_orbit::three_body::lagrange_points(mass), Err(Error::NoValue { .. })),
+                "unrepresentable separation for m={mass:?}"
+            );
+        }
+        for mass in [T::EPSILON, T::from(3_u16) * T::EPSILON, T::HALF] {
+            let points = ricemath_orbit::three_body::lagrange_points(mass).unwrap();
+            let secondary = T::ONE - mass;
+            assert!(points.l1[0] < secondary);
+            assert!(points.l2[0] > secondary);
+            assert!(points.l3[0] < -mass);
+        }
+    }
+    check::<f32>();
+    check::<f64>();
+}
