@@ -175,11 +175,14 @@ static XLOPER12 *adapt_S29(int32_t (*function)(double, double, double *, rm_orbi
 static XLOPER12 *adapt_S30(int32_t (*function)(const rm_orbit_state *, double, double, rm_orbit_lambert_result *, rm_orbit_error_detail *), XLOPER12 *a0, double a1, double a2) { double v0[6]; if (!read_range(a0, v0, 6)) { return finish_result(RM_ORBIT_NULL_POINTER, NULL, 0); } rm_orbit_state in0; memcpy(&in0, v0, sizeof in0); rm_orbit_lambert_result output = {0}; const int32_t status = function(&in0, a1, a2, &output, NULL); return finish_result(status, &output, sizeof output); }
 #define DEFINE_S30(name) __declspec(dllexport) XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2); XLOPER12 *__stdcall xll_##name(XLOPER12 *a0, double a1, double a2) { return adapt_S30(rm_orbit_##name, a0, a1, a2); }
 #define TYPE_S30 "QQBB$"
+static XLOPER12 string_operand(const char *text, XCHAR buffer[256]);
+#include "udf_b_defs.h"
 #include "udf_u_run.h"
 #define UDF(name, id, shape, help, args, ...) DEFINE_##shape(name)
 #include "udf_list.h"
 #include "udf_list_u.h"
 #include "udf_list_r.h"
+#include "udf_list_b.h"
 #undef UDF
 static XLOPER12 string_operand(const char *text, XCHAR buffer[256]) {
     const size_t length = strlen(text);
@@ -216,6 +219,7 @@ int __stdcall xlAutoOpen(void) {
 #include "udf_list.h"
 #include "udf_list_u.h"
 #include "udf_list_r.h"
+#include "udf_list_b.h"
 #undef UDF
     XLOPER12 *release[] = {&module};
     if (excel(xlFree, 1, release, NULL) != xlretSuccess) { success = 0; }
