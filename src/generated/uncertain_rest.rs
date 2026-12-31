@@ -6,11 +6,13 @@ use crate::uncertain::{Measured, Uncertain};
 
 /// [`edelbaum_delta_v`](crate::low_thrust::edelbaum_delta_v) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -46,11 +48,13 @@ pub fn edelbaum_delta_v_u(
 
 /// [`edelbaum_start_yaw`](crate::low_thrust::edelbaum_start_yaw) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -86,11 +90,13 @@ pub fn edelbaum_start_yaw_u(
 
 /// [`constant_acceleration_time`](crate::low_thrust::constant_acceleration_time) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -124,11 +130,13 @@ pub fn constant_acceleration_time_u(
 
 /// [`oberth_excess_speed`](crate::low_thrust::oberth_excess_speed) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -169,11 +177,13 @@ pub fn oberth_excess_speed_u(
 
 /// [`ground_track_shift`](crate::low_thrust::ground_track_shift) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -207,11 +217,13 @@ pub fn ground_track_shift_u(
 
 /// [`repeat_ground_track_semi_major_axis`](crate::low_thrust::repeat_ground_track_semi_major_axis) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -252,11 +264,13 @@ pub fn repeat_ground_track_semi_major_axis_u(
 
 /// [`hill_drift_per_orbit`](crate::relative::hill_drift_per_orbit) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -287,11 +301,13 @@ pub fn hill_drift_per_orbit_u(da: Measured<f64>) -> Result<Uncertain<f64>, Uncer
 
 /// [`hill_drift_rate`](crate::relative::hill_drift_rate) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -325,11 +341,13 @@ pub fn hill_drift_rate_u(
 
 /// [`cr3bp_mass_ratio`](crate::three_body::cr3bp_mass_ratio) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -363,11 +381,13 @@ pub fn cr3bp_mass_ratio_u(
 
 /// [`cr3bp_angular_rate`](crate::three_body::cr3bp_angular_rate) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -401,11 +421,13 @@ pub fn cr3bp_angular_rate_u(
 
 /// [`cr3bp_time_to_si`](crate::three_body::cr3bp_time_to_si) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```
@@ -439,11 +461,13 @@ pub fn cr3bp_time_to_si_u(
 
 /// [`cr3bp_time_from_si`](crate::three_body::cr3bp_time_from_si) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences
+/// that are checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is
+/// different on the two sides.
 ///
 /// # Usage
 /// ```

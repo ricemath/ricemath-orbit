@@ -14,7 +14,6 @@ The forms take `Measured<f64>`: the library has no generic conversion from `f64`
 
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 from typing import Any
@@ -95,9 +94,9 @@ def wrapper(
     if s["count"]:
         end = (
             "    let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning }; "
-            + f"{s['count']}];\n"
-            + "    for ((o, v), d) in out.iter_mut().zip(plain_result).zip(spread) {\n"
-            + "        o.value = v;\n        o.std_dev = d;\n    }\n    Ok(out)\n"
+            f"{s['count']}];\n"
+            "    for ((o, v), d) in out.iter_mut().zip(plain_result).zip(spread) {\n"
+            "        o.value = v;\n        o.std_dev = d;\n    }\n    Ok(out)\n"
         )
     else:
         end = (
@@ -268,10 +267,9 @@ def main() -> int:
     }
     # rustfmt gives the final form, so that `cargo fmt --check` and `--check` agree.
     stale = []
-    rustfmt = shutil.which("rustfmt") or "rustfmt"
     for path, body in text.items():
         final = subprocess.run(
-            [rustfmt, "--edition", "2024", "--emit", "stdout"],
+            ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,

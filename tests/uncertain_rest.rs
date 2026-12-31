@@ -17,7 +17,8 @@ impl Random {
     }
 }
 
-/// Compares each standard deviation with the spread of 4000 samples; 5 % is more than four times the error of the sample.
+/// Compares each standard deviation with the spread of 4000 samples; 5 % is more than
+/// four times the error of the sample.
 fn check<const N: usize, const M: usize>(
     name: &str,
     x: [f64; N],
@@ -43,8 +44,9 @@ fn check<const N: usize, const M: usize>(
     for j in 0..M {
         let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
         assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
+        let off = (got[j].1 - spread).abs();
         assert!(
-            (got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
+            off <= 0.05 * spread + 1e-300,
             "{name}: result {j}: {} and {spread}",
             got[j].1
         );
