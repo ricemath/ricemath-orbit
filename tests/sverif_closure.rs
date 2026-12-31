@@ -1,0 +1,123 @@
+//! Regression evidence for the independent-check repair ledger.
+
+use ricemath_orbit::covariance::{propagate_covariance, propagate_covariance_with_noise, state_transition_matrix};
+use ricemath_orbit::relative::{cw_state_transition, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate};
+use ricemath_orbit::three_body::{cr3bp_acceleration, jacobi_constant};
+use ricemath_orbit::{Error, Float, State};
+
+/// Given an unchecked statement, when follow-ups are read, then its disposition names evidence and a limit.
+#[test]
+fn every_unchecked_statement_has_a_repair_disposition() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    for line in report.lines().filter(|line| line.starts_with("| D")) {
+        let fields: Vec<_> = line.split('|').map(str::trim).collect();
+        if matches!(fields.get(2), Some(&"SKIPPED" | &"no")) {
+            let id = fields[1];
+            let prefix = format!("| {id} | repaired");
+            let row = followups.lines().find(|row| row.starts_with(&prefix))
+                .unwrap_or_else(|| panic!("no disposition for {id}"));
+            assert!(row.contains('`'), "no evidence for {id}");
+            assert!(row.contains("Limit:"), "no limit for {id}");
+        }
+    }
+    for finding in ["F1", "F2"] {
+        assert!(followups.contains(&format!("{finding}: repaired")));
+    }
+}
+
+fn determinant(mut matrix: [[f64; 6]; 6]) -> f64 {
+    let mut result = 1.0;
+    for col in 0..6 {
+        let pivot = (col..6).max_by(|&a, &b| matrix[a][col].abs().total_cmp(&matrix[b][col].abs())).unwrap();
+        if pivot != col {
+            matrix.swap(col, pivot);
+            result = -result;
+        }
+        let diagonal = matrix[col][col];
+        assert!(diagonal.abs() > f64::MIN_POSITIVE);
+        result *= diagonal;
+        for row in col + 1..6 {
+            let factor = matrix[row][col] / diagonal;
+            for k in col + 1..6 {
+                matrix[row][k] -= factor * matrix[col][k];
+            }
+        }
+    }
+    result
+}
+
+/// Given nonsingular flow matrices, when volume is computed by elimination, then it is preserved.
+#[test]
+fn cw_and_two_body_preserve_phase_volume() {
+    let state = State { r: [1.0, 0.1, 0.2], v: [0.1, 0.9, 0.05] };
+    for time in [-2.0, -0.1, 0.0, 0.3, 2.0] {
+        for matrix in [cw_state_transition(0.7, time).unwrap(), state_transition_matrix(state, time, 1.0).unwrap()] {
+            // Six elimination steps plus the evaluated transition matrix: allow 4096 rounding units.
+            assert!((determinant(matrix) - 1.0).abs() <= 4096.0 * f64::EPSILON);
+        }
+    }
+}
+
+/// Given a correlated positive covariance, when propagated, then an independent double sum gives M P M^T + Q.
+#[test]
+fn covariance_matches_independent_double_sum_and_noise() {
+    let state = State { r: [1.0, 0.1, 0.2], v: [0.1, 0.9, 0.05] };
+    let cov: [[f64; 6]; 6] = core::array::from_fn(|i| core::array::from_fn(|j| {
+        if i == j { 0.02 } else { 0.001 }
+    }));
+    let noise: [[f64; 6]; 6] = core::array::from_fn(|i| core::array::from_fn(|j| {
+        if i == j { 0.0001 } else { 0.0 }
+    }));
+    for time in [-0.8, 0.0, 0.8] {
+        let matrix = state_transition_matrix(state, time, 1.0).unwrap();
+        let plain = propagate_covariance(state, cov, time, 1.0).unwrap();
+        let with = propagate_covariance_with_noise(state, cov, noise, time, 1.0).unwrap();
+        for i in 0..6 {
+            for j in 0..6 {
+                let mut expected = 0.0;
+                let mut scale = 0.0;
+                for a in 0..6 {
+                    for b in 0..6 {
+                        let term = matrix[i][a] * cov[a][b] * matrix[j][b];
+                        expected += term;
+                        scale += term.abs();
+                    }
+                }
+                // 36 products and sums, with a second accumulation order in the implementation.
+                let bound = 128.0 * f64::EPSILON * scale;
+                assert!((plain[i][j] - expected).abs() <= bound);
+                assert!((with[i][j] - expected - noise[i][j]).abs() <= bound + f64::EPSILON * noise[i][j]);
+            }
+        }
+    }
+}
+
+fn singular_and_body_edges<T: Float>() {
+    let half = T::ONE / T::TWO;
+    for multiple in 1..=4_u16 {
+        let time = T::from(multiple) * T::PI;
+        assert!(matches!(cw_two_impulse([T::ONE; 3], [T::ZERO; 3], T::ONE, time), Err(Error::NoValue { .. })));
+    }
+    for body in [[-half, T::ZERO, T::ZERO], [half, T::ZERO, T::ZERO]] {
+        assert!(matches!(cr3bp_acceleration(body, [T::ZERO; 3], half), Err(Error::NoValue { .. })));
+        assert!(matches!(jacobi_constant(body, [T::ZERO; 3], half), Err(Error::NoValue { .. })));
+    }
+    let tiny = T::MIN_POSITIVE * T::EPSILON;
+    for da in [tiny, -tiny, T::MIN_POSITIVE, -T::MIN_POSITIVE] {
+        let drift = hill_drift_per_orbit(da).unwrap();
+        assert!(drift.is_finite() && drift * da <= T::ZERO);
+        assert!(hill_drift_rate(T::ONE, da).unwrap().is_finite());
+    }
+    for da in [T::MAX, -T::MAX] {
+        assert!(matches!(hill_drift_per_orbit(da), Err(Error::NoValue { .. })));
+        assert!(matches!(hill_drift_rate(T::ONE, da), Err(Error::NoValue { .. })));
+    }
+}
+
+/// Given singular flight times, body positions and finite extremes, when evaluated in either precision, then errors are explicit.
+#[test]
+fn singular_times_body_positions_and_drift_extremes() {
+    singular_and_body_edges::<f32>();
+    singular_and_body_edges::<f64>();
+}
