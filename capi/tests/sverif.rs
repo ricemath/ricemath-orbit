@@ -7,7 +7,7 @@ use ricemath_orbit_capi::{
 };
 
 /// Given an unresolved mass ratio, when the C boundary is called, then output is
-/// untouched, details report NoValue, and a later valid call succeeds.
+/// untouched, details report `NoValue`, and a later valid call succeeds.
 #[test]
 fn unresolved_lagrange_points_preserve_output_and_recover() {
     macro_rules! check {

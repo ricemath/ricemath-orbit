@@ -402,7 +402,7 @@ fn all_anomaly_solver_oddness_and_signed_turns() {
 }
 
 /// Given a mass ratio whose collinear separation is below coordinate resolution,
-/// when Lagrange points are requested, then the API reports NoValue instead of a body position.
+/// when Lagrange points are requested, then the API reports `NoValue` instead of a body position.
 #[test]
 fn lagrange_points_reject_unrepresentable_collinear_separation() {
     fn check<T: Float>() {
