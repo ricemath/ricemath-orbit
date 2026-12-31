@@ -46,6 +46,8 @@ use ricemath_orbit::propagate;
 use ricemath_orbit::kepler::time_of_flight;
 ```
 
+[Worked examples](docs/pages/examples.md) show common orbit calculations in Rust and Python.
+
 ## Quick start
 
 This program propagates a circular orbit by a quarter period. Length, time and `mu` use normalized units.

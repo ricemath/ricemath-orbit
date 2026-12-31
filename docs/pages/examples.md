@@ -9,7 +9,7 @@ A tracking team has an elliptical orbit with eccentricity 0.5. It measures a mea
 ```rust
 use ricemath_orbit::kepler::eccentric_from_mean;
 let eccentric_anomaly = eccentric_from_mean(1.0_f64, 0.5)?;
-println!("E = {eccentric_anomaly} rad");
+println!("E = {eccentric_anomaly:.6} rad");
 # Ok::<(), ricemath_orbit::Error>(())
 ```
 
@@ -19,13 +19,13 @@ from pyrmathorbit import eccentric_from_mean
 mean_anomaly = 1.0  # rad
 eccentricity = 0.5
 eccentric_anomaly = eccentric_from_mean(mean_anomaly, eccentricity)
-print(f"E = {eccentric_anomaly} rad")
+print(f"E = {eccentric_anomaly:.6f} rad")
 ```
 
 Printed result:
 
 ```text
-E = 1.4987011335178484 rad
+E = 1.498701 rad
 ```
 
 The result gives the satellite's position along its ellipse as an angle from periapsis.
@@ -41,7 +41,7 @@ let start = State {
     v: [0.0, 1.0, 0.0],
 };
 let end = propagate(start, core::f64::consts::FRAC_PI_2, 1.0)?;
-println!("r = {:?} km, v = {:?} km/s", end.r, end.v);
+println!("r = [{:.6}, {:.6}, {:.6}] km, v = [{:.6}, {:.6}, {:.6}] km/s", end.r[0], end.r[1], end.r[2], end.v[0], end.v[1], end.v[2]);
 # Ok::<(), ricemath_orbit::Error>(())
 ```
 
@@ -53,13 +53,13 @@ start = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0)  # km, km/s
 dt = pi / 2  # s
 mu = 1.0  # km^3/s^2
 end = propagate(start, dt, mu)
-print(f"r = {end[:3]} km, v = {end[3:]} km/s")
+print(f"r = [{end[0]:.6f}, {end[1]:.6f}, {end[2]:.6f}] km, v = [{end[3]:.6f}, {end[4]:.6f}, {end[5]:.6f}] km/s")
 ```
 
 Printed result:
 
 ```text
-r = [0.0, 1.0, 0.0] km, v = [-1.0, 0.0, 0.0] km/s
+r = [0.000000, 1.000000, 0.000000] km, v = [-1.000000, 0.000000, 0.000000] km/s
 ```
 
 The satellite reaches the next quarter of its circular path with the expected direction of motion.
@@ -71,7 +71,7 @@ A mission planner wants to move from a circular orbit at 6678 km to one at 42164
 ```rust
 use ricemath_orbit::maneuver::hohmann;
 let transfer = hohmann(6678.0_f64, 42164.0, 398600.4418)?;
-println!("dv1 = {} km/s, dv2 = {} km/s, tof = {} s", transfer.dv1, transfer.dv2, transfer.tof);
+println!("dv1 = {:.6} km/s, dv2 = {:.6} km/s, tof = {:.6} s", transfer.dv1, transfer.dv2, transfer.tof);
 # Ok::<(), ricemath_orbit::Error>(())
 ```
 
@@ -79,13 +79,13 @@ println!("dv1 = {} km/s, dv2 = {} km/s, tof = {} s", transfer.dv1, transfer.dv2,
 from pyrmathorbit import hohmann
 
 transfer = hohmann(6678.0, 42164.0, 398600.4418)
-print(f"dv1 = {transfer.dv1} km/s, dv2 = {transfer.dv2} km/s, tof = {transfer.tof} s")
+print(f"dv1 = {transfer.dv1:.6f} km/s, dv2 = {transfer.dv2:.6f} km/s, tof = {transfer.tof:.6f} s")
 ```
 
 Printed result:
 
 ```text
-dv1 = 2.4257690283068585 km/s, dv2 = 1.4668387152844524 km/s, tof = 18990.051838481286 s
+dv1 = 2.425769 km/s, dv2 = 1.466839 km/s, tof = 18990.051838 s
 ```
 
 The two burns raise the orbit, and the transfer takes about 5.3 hours.

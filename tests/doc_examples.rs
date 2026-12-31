@@ -2109,3 +2109,64 @@ fn readme_example_propagate_covariance_with_noise() -> Result<(), Box<dyn core::
     );
     Ok(())
 }
+
+fn worked_output_after(heading: &str) -> Result<String, String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page_path = root.join("docs/pages/examples.md");
+    if !page_path.parent().is_some_and(std::path::Path::is_dir) {
+        eprintln!("docs/pages is absent in this unpacked crate; skipping page example check");
+        return Ok(String::new());
+    }
+    let page = std::fs::read_to_string(page_path).map_err(|error| error.to_string())?;
+    let (_, tail) = page
+        .split_once(heading)
+        .ok_or_else(|| format!("missing heading {heading}"))?;
+    let (_, tail) = tail
+        .split_once("Printed result:\n\n```text\n")
+        .ok_or_else(|| format!("missing printed result after {heading}"))?;
+    let (block, _) = tail.split_once("\n```").ok_or("unterminated printed result")?;
+    Ok(format!("{block}\n"))
+}
+
+#[test]
+fn worked_examples_printed_results_match_page() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the worked examples, when their Rust calculations run, then each printed result matches.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs/pages").is_dir() {
+        eprintln!("docs/pages is absent in this unpacked crate; skipping page example check");
+        return Ok(());
+    }
+
+    use ricemath_orbit::{State, kepler::eccentric_from_mean, maneuver::hohmann, propagate};
+    let eccentric_anomaly = eccentric_from_mean(1.0_f64, 0.5)?;
+    println!("E = {eccentric_anomaly:.6} rad");
+    assert_eq!(
+        take_out(),
+        worked_output_after("## Find position from elapsed time\n")?
+    );
+
+    let start = State {
+        r: [1.0_f64, 0.0, 0.0],
+        v: [0.0, 1.0, 0.0],
+    };
+    let end = propagate(start, core::f64::consts::FRAC_PI_2, 1.0)?;
+    println!(
+        "r = [{:.6}, {:.6}, {:.6}] km, v = [{:.6}, {:.6}, {:.6}] km/s",
+        end.r[0], end.r[1], end.r[2], end.v[0], end.v[1], end.v[2]
+    );
+    assert_eq!(
+        take_out(),
+        worked_output_after("## Move a circular orbit forward\n")?
+    );
+
+    let transfer = hohmann(6678.0_f64, 42164.0, 398600.4418)?;
+    println!(
+        "dv1 = {:.6} km/s, dv2 = {:.6} km/s, tof = {:.6} s",
+        transfer.dv1, transfer.dv2, transfer.tof
+    );
+    assert_eq!(
+        take_out(),
+        worked_output_after("## Raise an Earth orbit\n")?
+    );
+    Ok(())
+}
