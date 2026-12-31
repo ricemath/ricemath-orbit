@@ -5,6 +5,7 @@
 #![cfg(target_os = "linux")]
 
 use core::error::Error;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -12,34 +13,67 @@ type TestResult = Result<(), Box<dyn Error>>;
 
 const SHORT_NAME: &str = "libricemath_orbit_capi.so";
 
-/// The built shared library. `cargo test` builds only the rlib, so the test builds the cdylib
-/// into the same profile folder: the folder whose parent is the target folder.
-fn shared_library() -> Result<PathBuf, Box<dyn Error>> {
-    let exe = std::env::current_exe()?;
-    let profile = exe
-        .ancestors()
-        .find(|a| {
-            a.parent()
-                .and_then(Path::file_name)
-                .is_some_and(|n| n == "target")
-        })
-        .ok_or("no target profile folder")?
-        .to_path_buf();
-    let mut build = Command::new(env!("CARGO"));
-    build.args([
-        "build",
-        "--offline",
-        "--locked",
-        "-p",
-        "ricemath-orbit-capi",
-        "--lib",
-    ]);
-    if profile.file_name().is_some_and(|n| n == "release") {
-        build.arg("--release");
+/// Find the built shared library across Cargo's configured target directory and profiles.
+fn shared_library() -> Option<PathBuf> {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(|| manifest.join("../target"), PathBuf::from);
+    let mut candidates = Vec::new();
+    if let Some(triple) = std::env::var_os("CARGO_BUILD_TARGET") {
+        let triple = PathBuf::from(triple);
+        candidates.push(target.join(&triple).join("debug").join(SHORT_NAME));
+        candidates.push(target.join(&triple).join("release").join(SHORT_NAME));
     }
-    let status = build.current_dir(env!("CARGO_MANIFEST_DIR")).status()?;
-    assert!(status.success(), "building the shared library failed");
-    Ok(profile.join(SHORT_NAME))
+    candidates.extend([
+        target.join("debug").join(SHORT_NAME),
+        target.join("release").join(SHORT_NAME),
+        manifest.join("../release").join(SHORT_NAME),
+    ]);
+    if let Ok(exe) = std::env::current_exe() {
+        for ancestor in exe.ancestors() {
+            if ancestor.file_name().is_some_and(|name| name == "deps") {
+                if let Some(profile) = ancestor.parent() {
+                    candidates.push(profile.join(SHORT_NAME));
+                }
+            }
+        }
+    }
+    candidates.into_iter().find(|path| path.is_file())
+}
+
+fn library_or_skip() -> Result<Option<PathBuf>, Box<dyn Error>> {
+    if let Some(path) = shared_library() {
+        return Ok(Some(path));
+    }
+    let target_differs = std::env::var("CARGO_BUILD_TARGET")
+        .is_ok_and(|target| !target.starts_with(std::env::consts::ARCH));
+    let target_triple_differs = std::env::current_exe().is_ok_and(|exe| {
+        let target_root = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+            || Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
+            PathBuf::from,
+        );
+        let target_root = target_root.canonicalize().unwrap_or(target_root);
+        exe.canonicalize()
+            .ok()
+            .and_then(|path| path.strip_prefix(target_root).ok().map(Path::to_path_buf))
+            .and_then(|path| {
+                path.components()
+                    .next()
+                    .map(|component| component.as_os_str().to_owned())
+            })
+            .and_then(|component| component.to_str().map(str::to_owned))
+            .and_then(|triple| triple.split('-').next().map(str::to_owned))
+            .is_some_and(|arch| arch != std::env::consts::ARCH)
+    });
+    if cfg!(target_env = "musl") || target_differs || target_triple_differs {
+        let _ = writeln!(
+            std::io::stdout().lock(),
+            "soname test skipped: shared library is unavailable for this target"
+        );
+        Ok(None)
+    } else {
+        Err(format!("missing shared library {SHORT_NAME}").into())
+    }
 }
 
 /// The dynamic section of a file, as text, from readelf -d.
@@ -64,8 +98,9 @@ fn needed(section: &str) -> Vec<String> {
 
 #[test]
 fn soname_is_the_short_name() -> TestResult {
-    let lib = shared_library()?;
-    assert!(lib.exists(), "missing {}", lib.display());
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
+    };
     let section = dynamic_section(&lib)?;
     let expected = format!("Library soname: [{SHORT_NAME}]");
     assert!(
@@ -77,8 +112,9 @@ fn soname_is_the_short_name() -> TestResult {
 
 #[test]
 fn program_linked_by_full_path_needs_only_the_short_name() -> TestResult {
-    let lib = shared_library()?;
-    assert!(lib.exists(), "missing {}", lib.display());
+    let Some(lib) = library_or_skip()? else {
+        return Ok(());
+    };
     let dir = std::env::temp_dir().join(format!("capi-soname-{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let exe = dir.join("smoke");
