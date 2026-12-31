@@ -1,5 +1,6 @@
 """Buffer batches preserve scalar bits, including partial output on row failures."""
 
+import ctypes as c
 from array import array
 from struct import pack
 
@@ -35,6 +36,7 @@ def test_batch_bits_and_buffers(name: str, arity: int) -> None:
             *[memoryview(v)[::2] for v in [a, b][:arity]], memoryview(dest)[::4]
         )
         assert list(dest)[1::2] == [42.0] * n
+        assert list(dest)[::4] == expected[::2]
 
 
 @pytest.mark.parametrize(("name", "arity"), CALLS)
@@ -65,3 +67,11 @@ def test_batch_errors_and_lengths(name: str, arity: int) -> None:
         )
     with pytest.raises(TypeError):
         batch(*[array("f", [0.25]) for _ in range(arity)], array("d", [0.0]))
+
+
+def test_alias_and_ctypes_buffers() -> None:
+    """Given an aliased ctypes double buffer, input is preserved before native writes."""
+    values = (c.c_double * 3)(0.25, 0.5, 0.75)
+    expected = [orbit.stumpff_c2(x) for x in values]
+    orbit.stumpff_c2_batch(values, values)
+    assert bytes(values) == b"".join(pack("d", x) for x in expected)

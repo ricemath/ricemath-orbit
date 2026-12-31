@@ -384,3 +384,12 @@ packages of `ada/src/`. No gap is open: the ten forms that were missing (`bielli
 `propagate_j2_secular`, `time_of_flight`, `true_at_time`, `true_from_mean`, `universal_anomaly`) are in
 `Ricemath_Orbit.Measured_Extra`. The anomaly-time forms and `propagate_j2_secular` give a gradient for
 `e < 1` only; for `e >= 1` they return an Invalid_Input error named `e`. The exception list of the test is empty.
+
+## Caller-buffer table forms
+
+| Public function | Scope | Input limits or exclusion | Seams or exclusion | Source |
+|---|---|---|---|---|
+| `batch::eccentric_from_mean_batch` | out: array inputs and caller-owned results | f64 columns inherit scalar limits | scalar row errors become NaN; first failure returned | [Batch methods](methods/batch.md) |
+| `batch::true_from_mean_batch` | out: array inputs and caller-owned results | f64 columns inherit scalar limits | scalar row errors become NaN; first failure returned | [Batch methods](methods/batch.md) |
+| `batch::stumpff_c2_batch` | out: array inputs and caller-owned results | f64 columns inherit scalar limits | scalar row errors become NaN; first failure returned | [Batch methods](methods/batch.md) |
+| `batch::cr3bp_angular_rate_batch` | out: array inputs and caller-owned results | f64 columns inherit scalar limits | scalar row errors become NaN; first failure returned | [Batch methods](methods/batch.md) |

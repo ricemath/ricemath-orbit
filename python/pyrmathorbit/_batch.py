@@ -15,11 +15,7 @@ def view(value: object, *, writable: bool = False) -> memoryview:
     native = "<d" if sys.byteorder == "little" else ">d"
     if result.c_contiguous and result.format == native:
         result = result.cast("B").cast("d")
-    if (
-        result.ndim != 1
-        or result.itemsize != 8
-        or result.format not in ("d", "@d", "=d")
-    ):
+    if result.ndim != 1 or result.itemsize != 8 or result.format not in ("d", "@d", "=d"):
         message = "expected a one-dimensional native double buffer"
         raise TypeError(message)
     if writable and result.readonly:
@@ -44,9 +40,7 @@ def factory(name: str, columns: tuple[str, ...]) -> Callable:
         lengths = [len(v) for v in inputs]
         contiguous = dest.c_contiguous
         output = (
-            (c.c_double * len(dest)).from_buffer(dest)
-            if contiguous
-            else (c.c_double * len(dest))()
+            (c.c_double * len(dest)).from_buffer(dest) if contiguous else (c.c_double * len(dest))()
         )
         detail = ErrorDetail()
         values = [part for pair in zip(storage, lengths, strict=True) for part in pair]
@@ -57,17 +51,13 @@ def factory(name: str, columns: tuple[str, ...]) -> Callable:
         check(code, detail)
 
     invoke.__name__ = name
-    invoke.__doc__ = (
-        "Write scalar f64 rows to out; failures write NaN and raise with index."
-    )
+    invoke.__doc__ = "Write scalar f64 rows to out; failures write NaN and raise with index."
     invoke.__dict__["__signature__"] = signature
     return invoke
 
 
 EXPORTS = {
-    "eccentric_from_mean_batch": factory(
-        "eccentric_from_mean_batch", ("mean_anomaly", "e")
-    ),
+    "eccentric_from_mean_batch": factory("eccentric_from_mean_batch", ("mean_anomaly", "e")),
     "true_from_mean_batch": factory("true_from_mean_batch", ("mean_anomaly", "e")),
     "stumpff_c2_batch": factory("stumpff_c2_batch", ("psi",)),
     "cr3bp_angular_rate_batch": factory("cr3bp_angular_rate_batch", ("mu_total", "a")),
