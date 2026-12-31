@@ -242,13 +242,28 @@ def single_literal(match: re.Match[str]) -> str:
     return f"f32::from_bits({bits:_})"
 
 
+def aggregate_value(value: str, result: str, name: str) -> str:
+    """Use the existing ABI result layout without changing the numeric result."""
+    if name == "cw_propagate":
+        return value + ".map(|(r, v)| RmOrbitState { r, v })"
+    if name == "cw_two_impulse":
+        return value + ".map(|(v1, v2)| RmOrbitLambert { v1, v2 })"
+    if result.startswith("RmOrbitVector"):
+        return value + f".map(|v| {result} {{ v }})"
+    if result.startswith("RmOrbitPair"):
+        return value + f".map(|(axis, time)| {result} {{ axis, time }})"
+    if result == "[f32; 36]":
+        return value + ".map(|m| RmOrbitMatrix6::from(m).m)"
+    return value if result == "f32" else value + ".map(Into::into)"
+
+
 def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     """Call an existing aggregate float binding with the indexed example."""
     function = next(f for f in forms.read_module(row["module"]) if f.name == row["function"])
     params = [x.split(": ", 1) for x in capi.split(export[1])][:-2]
     combined_state = row["function"] in {"cw_propagate", "cw_two_impulse"}
     if combined_state:
-        params = [["r0", "*const [f32; 3]"], ["v0", "*const [f32; 3]"]] + params[1:]
+        params = [["r0", "*const [f32; 3]"], ["v0", "*const [f32; 3]"], *params[1:]]
     examples = forms.split_top(row["example"])
     declarations, call, core_call = [], [], []
     for i, (parameter, (_, abi), original) in enumerate(
@@ -263,7 +278,11 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
         if abi.startswith("*const "):
             target = abi.removeprefix("*const ")
             convert = (
-                f"RmOrbitMatrix6::from({name}).m" if target == "[f32; 36]" else f"{name}.into()"
+                f"RmOrbitMatrix6::from({name}).m"
+                if target == "[f32; 36]"
+                else name
+                if target.startswith("[")
+                else f"{name}.into()"
             )
             declarations.append(f"let abi{i}: {target} = {convert};")
             call.append(f"&raw const abi{i}")
@@ -274,7 +293,7 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
         else:
             call.append(name)
     if combined_state:
-        declarations.append("let state = RmOrbitState { r: input0, v: input1 };")
+        declarations.append("let state = RmOrbitState { r: abi0, v: abi1 };")
         call = ["&raw const state", "input2", "input3"]
     result = capi.split(export[1])[-2].split(": *mut ")[1]
     value = f"ricemath_orbit::{row['module']}::{row['function']}({', '.join(core_call)})"
@@ -283,14 +302,7 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
         if function.result.startswith("Result<")
         else f"Ok::<_, ricemath_orbit::Error>({value})"
     )
-    if result.startswith("RmOrbitVector"):
-        value += f".map(|v| {result} {{ v }})"
-    elif result.startswith("RmOrbitPair"):
-        value += f".map(|(axis, time)| {result} {{ axis, time }})"
-    elif result == "[f32; 36]":
-        value += ".map(|m| RmOrbitMatrix6::from(m).m)"
-    elif result != "f32":
-        value += ".map(Into::into)"
+    value = aggregate_value(value, result, row["function"])
     body = (
         "\n".join(declarations)
         + f"""
