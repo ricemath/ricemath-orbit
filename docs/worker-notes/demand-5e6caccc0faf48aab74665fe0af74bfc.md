@@ -1,2 +1,0 @@
-- Fixing `cargo fmt --all --check` finding in `tests/install_texts.rs` and verifying project lints.
-- Ran `cargo fmt --all`, `cargo fmt --all --check`, `cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings`, `python3 -I tools/lint/check_lints.py`, `ruff check --config tools/lint/ruff-baseline.toml tools tests`, and `cargo test --offline --test install_texts`; all passed.
