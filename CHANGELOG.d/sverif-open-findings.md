@@ -1,0 +1,1 @@
+- Add independent-check evidence for covariance accumulation and noise, phase-volume determinants, circular Lagrange coefficients, singular/body-position errors, drift extremes and uncertainty propagation. Repair shared binding precision/provenance guidance and reconcile stale verification records. No numerical result or public API changes; unproved audits remain explicitly open.

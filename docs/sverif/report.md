@@ -2,6 +2,20 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
+## Open-findings repair evidence (2026-12-31)
+
+This addendum records bounded repairs and remaining work, without assigning a grade. The original acceptance checklist and historical runs remain unchanged. `docs/sverif/followups.md` now gives a disposition for every previously SKIPPED statement, plus F1/F2 and the already repaired F3-F7 witnesses. A disposition marked verification open is not a numerical pass.
+
+Seven new tests in `tests/sverif/closure.rs` cover independent covariance accumulation with noise, phase-volume determinants, all four circular Lagrange coefficients, singular flight times, both body positions, precision extremes for Hill drift, representative uncertainty slopes/deviations, and shared guide/ledger contracts. Guide and ledger tests first failed on the pre-repair documents, then passed after the edits. Numerical tests extend evidence for existing behavior; no core numerical result changed. The first body-position assertion expected NoValue; the spec requires InvalidInput(r), and the assertion was corrected to that existing contract.
+
+Focused validation: `MW_PROJECT=orbit mw-test --full` selected sverif, the closure target (before it was moved under sverif for package isolation), relative, relative_f32, three_body_covariance, lambert_izzo, sgp4, and all eight listed uncertainty test targets; exit 0 in 18 seconds. Bibliography, spec consistency (25 specs, 78 implemented functions), public-function rustdoc and lint-standard checks pass. Focused Clippy passes with warnings denied. Final sverif checks after the move are recorded in the worker note. No full gate was run here; factory validation must establish GATE GREEN.
+
+The binding omissions below are historical: `go/vector_test.go::TestVectorReplayBothPrecisions` already checks every vector operation in both types. `wasm/tests/replay.mjs` already invokes every named wrapper alongside raw replay, checks fresh O rows, version/STATUS, unknown names/numbers, arity/type/allocation failures, result clearing and recovery. `python/tests/test_replay.py::test_fresh_independent_o` and `test_error_translation_fallback_and_snapshot` already check fresh rows and injected error translation. `go/cgo/orbitcgo_test.go::TestFreshIndependentO` checks all cgo-exposed functions against fresh O. Presence of those tests is recorded separately from execution; those binding suites have not been run in this repair session.
+
+Panic/UnknownError remain without a real numerical-input witness: no public core input is known to panic, and the current Error variants do not reach the C unknown-error fallback. Synthetic translation tests establish the adapter mapping only. A wasm panic is a trap; NULL_POINTER is not a normal safe-JavaScript caller path. These are API reachability limits, not missing numerical fixture values.
+
+Shared guides `docs/c-api.md`, `docs/wasm.md`, `docs/python.md` and `docs/go.md` now state intermediate precision, numerical-domain delegation and citation provenance explicitly. The older C count of 36 was already 55 at entry; the previous report statement was stale. The 55-function table below describes the original core audit, not the current 78 specified functions. Its citation/precision cells now reflect the already enabled R3-5 documentation witness. Additional-family per-function documentation and shared-item examples remain separate open audits.
+
 ## Recheck R5 (2026-12-26)
 
 Base: `649460dee52d857328561e07561e4ac8e141db42`; the earlier check was at `ffc286ea4618cf7c0d4cde2b8befdf444818984e`. Current grade: **C**.
@@ -397,7 +411,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D4.3 | SKIPPED | `tests/kepler.rs::elliptic_odd_and_bounded` covers ellipse bounds; all-solver oddness and near-parabolic continuity not established. |
 | D4.4 | yes | `tests/stumpff.rs::double_angle_identity`, `falling_and_positive`, `branches_join_and_f32_agrees`; new fresh O and exact-zero tests. |
 | D4.5 | yes | `tests/propagate.rs::dt_zero_is_the_same_bits`, `forward_then_back`, `energy_and_angular_momentum`; fresh O both types. |
-| D4.6 | SKIPPED | Existing propagation conservation/round-trip tests provide partial evidence; no independent reconstruction of all four Lagrange coefficients is retained in this continuation. |
+| D4.6 | CHECKED WITH LIMITS | `tests/sverif.rs::closure::circular_lagrange_coefficients_match_analytic_rotation` reconstructs f, g, fdot and gdot and compares each with independent analytic circular rotation at five signed times, including zero. Bound: 64 eps at unit radius/rate covers series rounding. General-conic fresh oracle coefficient reconstruction remains open. |
 | D4.7 | yes | `tests/classical.rs::round_trips_and_energy`, `circular_equatorial_and_retrograde`; fresh six-field output replay both types. |
 | D4.8 | yes | R3-3 `equinoctial_fresh_round_trips_and_singular_continuity`: every fresh classical_to_state point closes classical/equinoctial/state round trips within 128 (256 for the state round trip) eps times the oracle condition scale of each component; e and i each in 1/16, 1/4096, sqrt(eps), eps and 0 over 12 node/periapsis orientations stay within 4(e+i) of the e=i=0 state, and the wrapped true longitude matches raan+argp+nu. |
 | D4.9 | yes | Recheck R1: read tests/conic_point.rs::state_property (dot(r,v).atan2(norm(cross(r,v))), state norms), replay_both_precisions and properties_both_precisions (nonnegative inverse). These tests pass for both types in gate default/no_std runs. |
@@ -435,33 +449,33 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D2.25 | yes | `tests/sverif.rs::added::clohessy_wiltshire_edges_and_properties` (burns reach the origin at rest); fresh rows `hill_drift_per_orbit`, `hill_drift_rate`. |
 | D2.26 | yes | Fresh rows `jacobi_constant`, `cr3bp_acceleration`, `lagrange_points` pass in f32 and f64; acceleration residual at each point below 1e-9 in `tests/sverif.rs::added::three_body_edges_scales_and_lagrange_points`. |
 | D2.27 | yes | `tests/sverif.rs::added::three_body_edges_scales_and_lagrange_points` (single points, not fresh rows): mass ratio, angular rate and unit round trips. |
-| D2.28 | SKIPPED | not checked in this row: M against central differences of `propagate` passes (`tests/sverif.rs::added::covariance_edges_and_properties`, 1e-7); P = M P M^T was not recomputed independently. |
+| D2.28 | yes | `tests/sverif.rs::closure::covariance_matches_independent_double_sum_and_noise` independently accumulates all 36 terms of M P M^T and adds Q for a correlated covariance at signed and zero times. M central differences remain in `added::covariance_edges_and_properties`. Bound: 128 eps times the sum of absolute product terms, accounting for 36 accumulations and different grouping. |
 | D2.29 | yes | `tests/sverif.rs::added::tle_checksum_and_bad_lines`: independent checksum over the first 68 characters equals check digit and `tle_checksum` on both lines. |
-| D2.30 | SKIPPED | not checked in this row: `lambert_izzo` reaches the end point (`tests/sverif.rs::added::izzo_reaches_the_end_point`), SGP4 stays on `tests/sgp4.rs`; `lambert_izzo_multi` was not checked. |
-| D2.31 | SKIPPED | not checked in this row. |
+| D2.30 | CHECKED WITH LIMITS | `tests/lambert_izzo.rs::multi_revolution_roots_propagate_and_match` passes for revs 1 to 3, both directions and branches; `tests/sgp4.rs` published-case replay and errors pass. This is existing reference/property evidence, not newly generated independent points for every branch. |
+| D2.31 | CHECKED WITH LIMITS | `tests/sverif.rs::closure::uncertainty_modules_match_differences_and_reject_bad_deviations` checks one member in each of eight original modules against central differences and sqrt(sum(g_i s_i)^2). Step eps^(1/3) balances truncation and cancellation; bound 128 eps^(2/3) (1+abs(slope)). `tests/uncertain_reference_replay.rs` independently replays stored mpmath derivatives. All forms and seams remain a larger audit. |
 | D3.23 | yes | `tests/sverif.rs::added::low_thrust_invalid_inputs_and_edges` (f64). |
 | D3.24 | yes | `tests/sverif.rs::added::edelbaum_ends_and_growth`. |
 | D3.25 | yes | `tests/sverif.rs::added::low_thrust_invalid_inputs_and_edges`. |
-| D3.26 | SKIPPED | not checked in this row: singular times (n tof = k pi) were not checked; invalid arguments and t = 0 identity pass. |
-| D3.27 | SKIPPED | not checked in this row: 0, NaN and infinity pass; subnormal and largest-finite da were not run. |
-| D3.28 | SKIPPED | not checked in this row: invalid m, mu_total, a, n pass; a position at a body was not run. |
+| D3.26 | yes | `tests/sverif.rs::closure::singular_times_body_positions_and_drift_extremes` rejects n tof = k pi, k=1 to 4 in f32/f64; existing `added::clohessy_wiltshire_edges_and_properties` covers invalid arguments and zero-time identity. This finite sample does not sweep every planar-determinant root. |
+| D3.27 | yes | `tests/sverif.rs::closure::singular_times_body_positions_and_drift_extremes` exercises signed minimum subnormal, minimum normal and maximum finite da in f32/f64; finite small drifts and explicit NoValue on overflow. Existing invalid-input tests remain enabled. |
+| D3.28 | yes | `tests/sverif.rs::closure::singular_times_body_positions_and_drift_extremes` calls acceleration and Jacobi at both bodies, m=1/2, in f32/f64; each returns InvalidInput(r), as spec/three_body.yaml requires. Existing added-family tests cover other invalid scales and parts. |
 | D3.29 | SKIPPED | not checked in this row: m = 3e-6, 0.01215, 0.3, 0.5 pass; the f32 smallest normal m was not run. |
 | D3.30 | yes | `tests/sverif.rs::added::covariance_edges_and_properties`: dt = 0 identity, skew, negative diagonal, NaN entry, mu = 0, NaN dt. |
 | D3.31 | yes | `tests/sverif.rs::added::tle_checksum_and_bad_lines`. |
-| D3.32 | SKIPPED | not checked in this row (the SGP4 named errors stay on `tests/sgp4.rs`). |
-| D3.33 | SKIPPED | not checked in this row: bad tof, mu and a zero end point error out; `lambert_izzo_multi` and range of revs were not run. |
-| D3.34 | SKIPPED | not checked in this row. |
+| D3.32 | yes | `tests/sgp4.rs` passes all seven tests, including `given_invalid_elements_when_initialized_then_named_errors`, period-boundary rejection, nonfinite inputs and decaying published cases. |
+| D3.33 | CHECKED WITH LIMITS | `tests/lambert_izzo.rs::errors` and `multi_revolution_roots_propagate_and_match` pass. They witness revolution-range rejection and distinct branches reaching their endpoints; they do not exhaust the full accepted revolution range. |
+| D3.34 | CHECKED WITH LIMITS | `tests/sverif.rs::closure::uncertainty_modules_match_differences_and_reject_bad_deviations` checks zero, negative, NaN and infinite deviations in eight modules. The public uncertainty error is BadStdDev, not core InvalidInput. Full plain-error parity remains open. |
 | D3.35 | SKIPPED | not checked in this row. |
 | D4.23 | yes | `tests/sverif.rs::added::edelbaum_ends_and_growth` (40 steps monotone, symmetry bit for bit, di = 1 gives hypot). |
-| D4.24 | SKIPPED | not checked in this row: semigroup M(t1+t2) = M(t2) M(t1) and the two-impulse path pass; the determinant was not computed. |
+| D4.24 | yes | `tests/sverif.rs::closure::cw_and_two_body_preserve_phase_volume` independently computes the CW determinant by pivoted elimination at five signed times. `tests/relative.rs::matrix_has_determinant_one_and_composes` and `two_impulse_reaches_the_origin_at_rest` pass separately. Bound: 4096 eps for matrix evaluation and six elimination steps at these well-conditioned times. |
 | D4.25 | yes | `tests/sverif.rs::added::jacobi_constant_is_conserved_along_a_path` (RK4, 2000 steps, drift below 1e-9) and the unit round trips. |
-| D4.26 | SKIPPED | not checked in this row: inverse by the returned state, symmetry bit for bit and non-negative diagonal pass; the determinant was not computed. |
+| D4.26 | yes | `tests/sverif.rs::closure::cw_and_two_body_preserve_phase_volume` computes two-body determinants at five signed times with the same 4096 eps rounding budget; `tests/three_body_covariance.rs::matrix_determinant_inverse_and_identity` and `covariance_errors_and_symmetry` pass. The inverse uses the propagated endpoint as its initial state. |
 | D4.27 | yes | `tests/sverif.rs::added::ground_track_and_hill_properties`. |
-| D4.28 | SKIPPED | not checked in this row. |
+| D4.28 | CHECKED WITH LIMITS | The same eight-module closure test checks propagate-form value bits; enabled tests in `tests/uncertain_anomaly.rs` and `tests/uncertain_maneuver_stumpff.rs` separately check measured u-form bits. Other element/rate suites also pass; no blanket all-form claim is made. |
 | D5.14 | SKIPPED | not checked in this row. |
 | D5.15 | SKIPPED | not checked in this row. |
 | D6.6 | SKIPPED | not checked in this row. |
-| D6.7 | SKIPPED | not checked in this row; `tools/gate.sh` runs `tools/bibliography.py --check` (see the gate line below). |
+| D6.7 | yes | `python3 -I tools/bibliography.py --check` passes on this head. This checks register entries and method anchors; it supplies no unread citation locator. |
 | D7.9 | yes | `cargo test --offline --test sverif` ran in 15.6 s in all; the nine new tests ran in 0.01 s; `git diff` shows no change in `src/`. |
 | D7.10 | yes | First line of `tests/sverif/generated/fresh_points.tsv` names the generator, date and mpmath version; the oracle is `tools/oracle` (mpmath at 60 digits); new rows 138. |
 
@@ -525,61 +539,61 @@ exception is identified by these docs; its absence is not evidence that one appl
 
 | Function | Units | Range | Citation | f32 computation rule | Rustdoc source |
 |---|---|---|---|---|---|
-| `true_from_eccentric` | Yes | Yes | No | No | `src/anomaly.rs:88` |
-| `eccentric_from_true` | Yes | Yes | No | No | `src/anomaly.rs:124` |
-| `mean_from_eccentric` | Yes | Yes | No | No | `src/anomaly.rs:161` |
-| `true_from_hyperbolic` | Yes | Yes | No | No | `src/anomaly.rs:201` |
-| `hyperbolic_from_true` | Yes | Yes | No | No | `src/anomaly.rs:239` |
-| `mean_from_hyperbolic` | Yes | Yes | No | No | `src/anomaly.rs:283` |
-| `classical_to_state` | Yes | Yes | No | No | `src/classical.rs:78` |
-| `state_to_classical` | Yes | Yes | No | No | `src/classical.rs:159` |
-| `classical_to_delaunay` | Yes | Yes | No | No | `src/classical.rs:285` |
-| `delaunay_to_classical` | Yes | Yes | No | No | `src/classical.rs:352` |
-| `flight_path_angle` | Yes | Yes | No | No | `src/classical.rs:412` |
-| `radius_at_true` | Yes | Yes | No | No | `src/classical.rs:434` |
-| `speed_at_true` | Yes | Yes | No | No | `src/classical.rs:457` |
-| `true_at_radius` | Yes | Yes | No | No | `src/classical.rs:481` |
-| `equinoctial_to_state` | Yes | Yes | No | No | `src/equinoctial.rs:118` |
-| `state_to_equinoctial` | Yes | Yes | No | No | `src/equinoctial.rs:173` |
-| `classical_to_equinoctial` | Yes | Yes | No | No | `src/equinoctial.rs:252` |
-| `equinoctial_to_classical` | Yes | Yes | No | No | `src/equinoctial.rs:317` |
-| `mean_longitude_from_true` | Yes | Yes | No | No | `src/equinoctial.rs:360` |
-| `eccentric_longitude_from_mean` | Via | Via | No | No | `src/equinoctial.rs:386` |
-| `true_longitude_from_mean` | Via | Via | No | No | `src/equinoctial.rs:435` |
-| `j2_rates` | Yes | Yes | No | No | `src/j2.rs:96` |
-| `sun_synchronous_inclination` | Yes | Yes | No | No | `src/j2.rs:149` |
-| `nodal_period` | Via | Via | No | No | `src/j2.rs:200` |
-| `apsidal_period` | Via | Via | No | No | `src/j2.rs:237` |
-| `sun_synchronous_semi_major_axis` | Via | Via | No | No | `src/j2.rs:274` |
-| `eccentric_from_mean` | Yes | Yes | No | No | `src/kepler.rs:131` |
-| `hyperbolic_from_mean` | Yes | Yes | No | No | `src/kepler.rs:196` |
-| `true_from_parabolic_mean` | Yes | Yes | No | No | `src/kepler.rs:246` |
-| `parabolic_mean_from_true` | Yes | Yes | No | No | `src/kepler.rs:282` |
-| `true_from_mean` | Yes | Yes | No | No | `src/kepler.rs:333` |
-| `time_of_flight` | Via | Yes | No | No | `src/kepler.rs:410` |
-| `true_at_time` | Via | Via | No | No | `src/kepler.rs:455` |
-| `lambert` | Yes | Yes | No | No | `src/lambert.rs:285` |
-| `lambert_multi` | Yes | Yes | No | No | `src/lambert.rs:328` |
-| `lambert_min_energy` | Yes | Yes | No | No | `src/lambert.rs:480` |
-| `lambert_parabolic_time` | Yes | Yes | No | No | `src/lambert.rs:513` |
-| `hohmann` | Yes | Yes | No | No | `src/maneuver.rs:107` |
-| `bielliptic` | Yes | Yes | No | No | `src/maneuver.rs:166` |
-| `plane_change` | Yes | Yes | No | No | `src/maneuver.rs:227` |
-| `combined_plane_change` | Yes | Yes | No | No | `src/maneuver.rs:267` |
-| `departure_delta_v` | Yes | Yes | No | No | `src/maneuver.rs:303` |
-| `phasing` | Yes | Yes | No | No | `src/maneuver.rs:347` |
-| `rendezvous_phase_angle` | Yes | Yes | No | No | `src/maneuver.rs:406` |
-| `universal_anomaly` | Yes | Yes | No | No | `src/propagate.rs:221` |
-| `propagate` | Yes | Yes | No | No | `src/propagate.rs:316` |
-| `propagate_j2_secular` | Yes | Yes | No | No | `src/propagate.rs:358` |
-| `stumpff_c2` | Yes | Yes | No | No | `src/stumpff.rs:70` |
-| `stumpff_c3` | Yes | Yes | No | No | `src/stumpff.rs:116` |
-| `add` | Yes | Yes | No | No | `src/vector.rs:35` |
-| `sub` | Yes | Yes | No | No | `src/vector.rs:66` |
-| `scale` | Yes | Yes | No | No | `src/vector.rs:96` |
-| `dot` | Yes | Yes | No | No | `src/vector.rs:127` |
-| `cross` | Yes | Yes | No | No | `src/vector.rs:158` |
-| `norm` | Yes | Yes | No | No | `src/vector.rs:191` |
+| `true_from_eccentric` | Yes | Yes | Yes | Yes | `src/anomaly.rs:88` |
+| `eccentric_from_true` | Yes | Yes | Yes | Yes | `src/anomaly.rs:124` |
+| `mean_from_eccentric` | Yes | Yes | Yes | Yes | `src/anomaly.rs:161` |
+| `true_from_hyperbolic` | Yes | Yes | Yes | Yes | `src/anomaly.rs:201` |
+| `hyperbolic_from_true` | Yes | Yes | Yes | Yes | `src/anomaly.rs:239` |
+| `mean_from_hyperbolic` | Yes | Yes | Yes | Yes | `src/anomaly.rs:283` |
+| `classical_to_state` | Yes | Yes | Yes | Yes | `src/classical.rs:78` |
+| `state_to_classical` | Yes | Yes | Yes | Yes | `src/classical.rs:159` |
+| `classical_to_delaunay` | Yes | Yes | Yes | Yes | `src/classical.rs:285` |
+| `delaunay_to_classical` | Yes | Yes | Yes | Yes | `src/classical.rs:352` |
+| `flight_path_angle` | Yes | Yes | Yes | Yes | `src/classical.rs:412` |
+| `radius_at_true` | Yes | Yes | Yes | Yes | `src/classical.rs:434` |
+| `speed_at_true` | Yes | Yes | Yes | Yes | `src/classical.rs:457` |
+| `true_at_radius` | Yes | Yes | Yes | Yes | `src/classical.rs:481` |
+| `equinoctial_to_state` | Yes | Yes | Yes | Yes | `src/equinoctial.rs:118` |
+| `state_to_equinoctial` | Yes | Yes | Yes | Yes | `src/equinoctial.rs:173` |
+| `classical_to_equinoctial` | Yes | Yes | Yes | Yes | `src/equinoctial.rs:252` |
+| `equinoctial_to_classical` | Yes | Yes | Yes | Yes | `src/equinoctial.rs:317` |
+| `mean_longitude_from_true` | Yes | Yes | Yes | Yes | `src/equinoctial.rs:360` |
+| `eccentric_longitude_from_mean` | Via | Via | Yes | Yes | `src/equinoctial.rs:386` |
+| `true_longitude_from_mean` | Via | Via | Yes | Yes | `src/equinoctial.rs:435` |
+| `j2_rates` | Yes | Yes | Yes | Yes | `src/j2.rs:96` |
+| `sun_synchronous_inclination` | Yes | Yes | Yes | Yes | `src/j2.rs:149` |
+| `nodal_period` | Via | Via | Yes | Yes | `src/j2.rs:200` |
+| `apsidal_period` | Via | Via | Yes | Yes | `src/j2.rs:237` |
+| `sun_synchronous_semi_major_axis` | Via | Via | Yes | Yes | `src/j2.rs:274` |
+| `eccentric_from_mean` | Yes | Yes | Yes | Yes | `src/kepler.rs:131` |
+| `hyperbolic_from_mean` | Yes | Yes | Yes | Yes | `src/kepler.rs:196` |
+| `true_from_parabolic_mean` | Yes | Yes | Yes | Yes | `src/kepler.rs:246` |
+| `parabolic_mean_from_true` | Yes | Yes | Yes | Yes | `src/kepler.rs:282` |
+| `true_from_mean` | Yes | Yes | Yes | Yes | `src/kepler.rs:333` |
+| `time_of_flight` | Via | Yes | Yes | Yes | `src/kepler.rs:410` |
+| `true_at_time` | Via | Via | Yes | Yes | `src/kepler.rs:455` |
+| `lambert` | Yes | Yes | Yes | Yes | `src/lambert.rs:285` |
+| `lambert_multi` | Yes | Yes | Yes | Yes | `src/lambert.rs:328` |
+| `lambert_min_energy` | Yes | Yes | Yes | Yes | `src/lambert.rs:480` |
+| `lambert_parabolic_time` | Yes | Yes | Yes | Yes | `src/lambert.rs:513` |
+| `hohmann` | Yes | Yes | Yes | Yes | `src/maneuver.rs:107` |
+| `bielliptic` | Yes | Yes | Yes | Yes | `src/maneuver.rs:166` |
+| `plane_change` | Yes | Yes | Yes | Yes | `src/maneuver.rs:227` |
+| `combined_plane_change` | Yes | Yes | Yes | Yes | `src/maneuver.rs:267` |
+| `departure_delta_v` | Yes | Yes | Yes | Yes | `src/maneuver.rs:303` |
+| `phasing` | Yes | Yes | Yes | Yes | `src/maneuver.rs:347` |
+| `rendezvous_phase_angle` | Yes | Yes | Yes | Yes | `src/maneuver.rs:406` |
+| `universal_anomaly` | Yes | Yes | Yes | Yes | `src/propagate.rs:221` |
+| `propagate` | Yes | Yes | Yes | Yes | `src/propagate.rs:316` |
+| `propagate_j2_secular` | Yes | Yes | Yes | Yes | `src/propagate.rs:358` |
+| `stumpff_c2` | Yes | Yes | Yes | Yes | `src/stumpff.rs:70` |
+| `stumpff_c3` | Yes | Yes | Yes | Yes | `src/stumpff.rs:116` |
+| `add` | Yes | Yes | Yes | Yes | `src/vector.rs:35` |
+| `sub` | Yes | Yes | Yes | Yes | `src/vector.rs:66` |
+| `scale` | Yes | Yes | Yes | Yes | `src/vector.rs:96` |
+| `dot` | Yes | Yes | Yes | Yes | `src/vector.rs:127` |
+| `cross` | Yes | Yes | Yes | Yes | `src/vector.rs:158` |
+| `norm` | Yes | Yes | Yes | Yes | `src/vector.rs:191` |
 
 Shared public items were also read: `State`, `Classical`, `Equinoctial`,
 `Direction`, `Lambert`, `Hohmann`, `BiElliptic`, `J2Rates` and their fields in
