@@ -9,6 +9,7 @@ empty file, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
 """
 
+import os
 import re
 import shutil
 import struct
@@ -138,8 +139,7 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
 
 
 HEAD = (
-    "# Functions of the C header that this language does not have yet. "
-    "Write them; add no line.\n"
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
 )
 FIX = (
     "fix it with `python3 -I tools/check_language_functions.py --write` after taking the base "
@@ -212,35 +212,37 @@ def gap_tests() -> list[str]:
     return out
 
 
+MERGE_SCRIPT = """set -e
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+git init -q
+mkdir gaps
+printf '%sf\\ng\\n' "$HEAD" > gaps/go.txt
+printf '%sf\\ng\\n' "$HEAD" > gaps/java.txt
+git add -A
+git commit -q -m base
+git checkout -q -b go
+printf '%sg\\n' "$HEAD" > gaps/go.txt
+git commit -q -a -m go
+git checkout -q -b java HEAD~1
+printf '%sg\\n' "$HEAD" > gaps/java.txt
+git commit -q -a -m java
+git merge -q --no-edit go
+"""
+
+
 def merge_test(repo: Path) -> list[str]:
     """Two branches that each take the same function from another language merge cleanly."""
-    git = shutil.which("git")
-    if git is None:
+    if shutil.which("git") is None or shutil.which("sh") is None:
         return []
-
-    def run(a: str, b: str = "--no-pager", c: str = "--no-pager", d: str = "--no-pager") -> None:
-        subprocess.run(
-            ["/usr/bin/env", "git", "-c", "user.name=t", "-c", "user.email=t@t", a, b, c, d],
-            cwd=repo, check=True, capture_output=True,
-        )  # fmt: skip
-
     repo.mkdir()
-    run("init", "-q")
-    folder = repo / "gaps"
-    folder.mkdir()
-    for language in ("go", "java"):
-        (folder / f"{language}.txt").write_text(HEAD + "f\ng\n", encoding="utf-8")
-    run("add", "-A")
-    run("commit", "-qm", "base")
-    run("checkout", "-q", "-b", "go")
-    (folder / "go.txt").write_text(HEAD + "g\n", encoding="utf-8")
-    run("commit", "-qam", "go")
-    run("checkout", "-q", "-b", "java", "HEAD~1")
-    (folder / "java.txt").write_text(HEAD + "g\n", encoding="utf-8")
-    run("commit", "-qam", "java")
-    try:
-        run("merge", "-q", "--no-edit", "go")
-    except subprocess.CalledProcessError:
+    done = subprocess.run(
+        ["/usr/bin/env", "sh", "-c", MERGE_SCRIPT],
+        cwd=repo,
+        env={**os.environ, "HEAD": HEAD},
+        capture_output=True,
+        check=False,
+    )
+    if done.returncode != 0:
         return ["self-test: two branches with one function in two languages must merge"]
     return []
 
