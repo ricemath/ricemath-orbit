@@ -490,3 +490,52 @@ fn conic_lagrange_coefficients_match_independent_projection() {
     }
     assert_eq!(counts, [20, 20]);
 }
+
+/// Given smooth Stumpff and conic regime crossings, when measured inputs cross
+/// zero or e=1, then first-order deviations approach the same analytic limit.
+#[test]
+fn forward_uncertainty_is_continuous_at_smooth_regime_crossings() {
+    fn check<T: Float>() {
+        use ricemath_orbit::uncertain::Measured;
+        let step = T::EPSILON.sqrt();
+        let sigma = T::EPSILON;
+        for side in [-T::ONE, T::ZERO, T::ONE] {
+            let psi = side * step;
+            let result =
+                ricemath_orbit::stumpff::stumpff_c2_u(Measured::new(psi, sigma).unwrap()).unwrap();
+            // c2'(0)=-1/24; the next derivative term changes it by O(step/360).
+            let expected = sigma / T::from(24_u16);
+            assert!((result.std_dev - expected).abs() <= sigma * step);
+            let e = T::ONE + side * step;
+            let radius = ricemath_orbit::classical::radius_at_true_u(
+                Measured::exact(T::ONE),
+                Measured::new(e, sigma).unwrap(),
+                Measured::exact(T::ZERO),
+            )
+            .unwrap();
+            // At periapsis r=1/(1+e), so sigma_r=sigma_e/(1+e)^2 across e=1.
+            let denominator = T::ONE + e;
+            let expected = sigma / (denominator * denominator);
+            assert!((radius.std_dev - expected).abs() <= T::from(16_u16) * T::EPSILON * expected);
+        }
+    }
+    check::<f32>();
+    check::<f64>();
+}
+
+/// Given the current crossing tests, when the repair ledger is read, then it
+/// names executable evidence instead of calling those tests unwritten.
+#[test]
+fn current_crossing_dispositions_name_executable_evidence() {
+    let ledger = include_str!("../../docs/sverif/followups.md");
+    for id in [
+        "D3.4", "D3.5", "D3.6", "D3.7", "D3.8", "D3.9", "D3.13", "D3.14", "D3.15", "D3.16",
+        "D3.17", "D3.18", "D3.19", "D3.20", "D3.21", "D3.29", "D3.35", "D4.6",
+    ] {
+        let prefix = format!("| {id} | repaired evidence:");
+        assert!(
+            ledger.lines().any(|line| line.starts_with(&prefix)),
+            "missing tested repair for {id}"
+        );
+    }
+}
