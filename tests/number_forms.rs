@@ -35,11 +35,16 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        eprintln!("SKIP: tools/ is absent from packaged crate");
+        return;
+    }
     let python_starts = Command::new("python3")
         .arg("--version")
         .output()
         .is_ok_and(|output| output.status.success());
-    if !python_starts || !here.join("tools").is_dir() {
+    if !python_starts {
+        eprintln!("SKIP: python3 is not installed");
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
