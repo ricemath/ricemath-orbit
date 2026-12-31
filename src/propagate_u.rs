@@ -337,7 +337,10 @@ pub fn propagate_j2_secular_propagate<T: Float>(
 ///
 /// - Same method as [`propagate_j2_secular`]; see its references.
 /// - Status: complete.
-#[expect(clippy::too_many_arguments, reason = "the public signature takes one `Measured` per input of the plain function, and it cannot change")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the public signature takes one `Measured` per input of the plain function, and it cannot change"
+)]
 pub fn propagate_j2_secular_u<T: Float>(
     p: Measured<T>,
     e: Measured<T>,
