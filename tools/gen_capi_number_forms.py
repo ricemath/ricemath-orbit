@@ -235,18 +235,26 @@ def float_test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     return case(row["function"] + "_f32_example", "\n".join(statements))
 
 
+def single_literal(match: re.Match[str]) -> str:
+    """Round an indexed decimal once to the bits accepted by a float parameter."""
+    value = float(match[0].removesuffix("_f32").replace("_", ""))
+    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+    return f"f32::from_bits({bits:_})"
+
+
 def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     """Call an existing aggregate float binding with the indexed example."""
     function = next(f for f in forms.read_module(row["module"]) if f.name == row["function"])
     params = [x.split(": ", 1) for x in capi.split(export[1])][:-2]
     examples = forms.split_top(row["example"])
     declarations, call, core_call = [], [], []
-    for i, (parameter, (_, abi), example) in enumerate(
+    for i, (parameter, (_, abi), original) in enumerate(
         zip(function.params, params, examples, strict=True)
     ):
         name = f"input{i}"
         kind = parameter.type.replace("f64", "f32")
-        example = example.replace("_f64", "_f32")
+        example = original.replace("_f64", "_f32")
+        example = re.sub(r"\d[\d_]*\.\d[\d_]*(?:e[+-]?\d+)?(?:_f32)?", single_literal, example)
         declarations.append(f"let {name}: {kind} = {example};")
         core_call.append(name)
         if abi.startswith("*const "):
@@ -312,7 +320,7 @@ def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
         aggregate = any("*" in p or "RmOrbit" in p for p in params)
         if row["f32"] != "-":
             twin = exports[name + "_f32"]
-            if aggregate or row["ratio"] == "-":
+            if row["example"] and (aggregate or row["ratio"] == "-"):
                 tests.append(aggregate_float_test(row, twin))
         if row["ratio"] == "-":
             continue
