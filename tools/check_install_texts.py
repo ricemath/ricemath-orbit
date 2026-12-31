@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
 """Check that user-facing pages do not say a package is absent from a registry."""
 
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 PATTERN = re.compile(
     r"\b(?:not on|not yet on|not in)\b[^.\n]*\b(?:nuget|maven central|npm|cpan|pypi|crates\.io)\b",
@@ -35,6 +34,7 @@ USER_ROOTS = (
 
 
 def iter_pages(root: Path) -> list[Path]:
+    """Yield user-facing markdown files under ``root``."""
     pages: list[Path] = []
     for entry in USER_ROOTS:
         target = root / entry
@@ -51,6 +51,7 @@ def iter_pages(root: Path) -> list[Path]:
 
 
 def check_root(root: Path) -> list[str]:
+    """Return formatted errors for pages under ``root`` that mention absent registries."""
     errors: list[str] = []
     for page in iter_pages(root):
         text = page.read_text(encoding="utf-8", errors="replace")
@@ -65,6 +66,7 @@ def check_root(root: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """CLI entry point."""
     root = Path(argv[1]) if len(argv) > 1 else Path.cwd()
     errors = check_root(root)
     if errors:
