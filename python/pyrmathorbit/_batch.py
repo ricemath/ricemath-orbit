@@ -1,15 +1,23 @@
 """One native call per table; inputs accept native-double buffers, including read-only views."""
 
+from __future__ import annotations
+
 import ctypes as c
 import sys
-from collections.abc import Callable
 from inspect import Parameter, Signature
+from itertools import chain
+from typing import TYPE_CHECKING
 
 from ._errors import check
 from ._native import PROTOTYPES, ErrorDetail
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
-def view(value: object, *, writable: bool = False) -> memoryview:
+    from _typeshed import ReadableBuffer
+
+
+def view(value: ReadableBuffer, *, writable: bool = False) -> memoryview[int] | memoryview[float]:
     """Check a one-dimensional native double buffer, preserving strided views."""
     result = memoryview(value)
     native = "<d" if sys.byteorder == "little" else ">d"
@@ -43,7 +51,7 @@ def factory(name: str, columns: tuple[str, ...]) -> Callable:
             (c.c_double * len(dest)).from_buffer(dest) if contiguous else (c.c_double * len(dest))()
         )
         detail = ErrorDetail()
-        values = [part for pair in zip(storage, lengths, strict=True) for part in pair]
+        values = list(chain.from_iterable(zip(storage, lengths, strict=True)))
         code = native(*values, output, len(dest), c.byref(detail))
         if not contiguous and all(n == len(dest) for n in lengths):
             for i, value in enumerate(output):
