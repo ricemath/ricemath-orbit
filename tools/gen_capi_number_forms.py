@@ -348,7 +348,6 @@ def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
                 tests.append(aggregate_float_test(row, twin))
         if row["ratio"] == "-":
             continue
-        params = capi.split(export[1])[:-2]
         if aggregate:
             exclusions.append(f"- `{row['function']}_ratio`, `{row['function']}_i64`: {REASON}.")
             continue
