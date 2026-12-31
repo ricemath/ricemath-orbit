@@ -2407,6 +2407,58 @@ fn state_transition_matrix_aggregate_f32_example() {
     }
 }
 
+fn propagate_covariance_input1() -> [[f32; 6]; 6] {
+    [
+        [
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+        ],
+    ]
+}
 #[test]
 fn propagate_covariance_aggregate_f32_example() {
     let input0: State<f32> = State {
@@ -2422,56 +2474,7 @@ fn propagate_covariance_aggregate_f32_example() {
         ],
     };
     let abi0: RmOrbitState<f32> = input0.into();
-    let input1: Matrix6<f32> = [
-        [
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-        ],
-    ];
+    let input1: [[f32; 6]; 6] = propagate_covariance_input1();
     let abi1: RmOrbitMatrix6<f32> = input1.into();
     let input2: f32 = f32::from_bits(1_120_403_456);
     let input3: f32 = f32::from_bits(1_220_714_766);
@@ -2501,6 +2504,110 @@ fn propagate_covariance_aggregate_f32_example() {
     }
 }
 
+fn propagate_covariance_with_noise_input1() -> [[f32; 6]; 6] {
+    [
+        [
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+        ],
+    ]
+}
+fn propagate_covariance_with_noise_input2() -> [[f32; 6]; 6] {
+    [
+        [
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+            f32::from_bits(0),
+        ],
+        [
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(0),
+            f32::from_bits(1_065_353_216),
+        ],
+    ]
+}
 #[test]
 fn propagate_covariance_with_noise_aggregate_f32_example() {
     let input0: State<f32> = State {
@@ -2516,107 +2623,9 @@ fn propagate_covariance_with_noise_aggregate_f32_example() {
         ],
     };
     let abi0: RmOrbitState<f32> = input0.into();
-    let input1: Matrix6<f32> = [
-        [
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-        ],
-    ];
+    let input1: [[f32; 6]; 6] = propagate_covariance_with_noise_input1();
     let abi1: RmOrbitMatrix6<f32> = input1.into();
-    let input2: Matrix6<f32> = [
-        [
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-            f32::from_bits(0),
-        ],
-        [
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(0),
-            f32::from_bits(1_065_353_216),
-        ],
-    ];
+    let input2: [[f32; 6]; 6] = propagate_covariance_with_noise_input2();
     let abi2: RmOrbitMatrix6<f32> = input2.into();
     let input3: f32 = f32::from_bits(1_120_403_456);
     let input4: f32 = f32::from_bits(1_220_714_766);

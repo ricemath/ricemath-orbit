@@ -265,14 +265,20 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
     if combined_state:
         params = [["r0", "*const [f32; 3]"], ["v0", "*const [f32; 3]"], *params[1:]]
     examples = forms.split_top(row["example"])
-    declarations, call, core_call = [], [], []
+    declarations, call, core_call, helpers = [], [], [], []
     for i, (parameter, (_, abi), original) in enumerate(
         zip(function.params, params, examples, strict=True)
     ):
         name = f"input{i}"
-        kind = parameter.type.replace("f64", "f32")
+        kind = parameter.type.replace("f64", "f32").replace("Matrix6<f32>", "[[f32; 6]; 6]")
         example = original.replace("_f64", "_f32")
-        example = re.sub(r"\d[\d_]*\.\d(?:[\d_]*\d)?(?:e[+-]?\d+)?(?:_f32)?", single_literal, example)
+        example = re.sub(
+            r"\d[\d_]*\.\d(?:[\d_]*\d)?(?:e[+-]?\d+)?(?:_f32)?", single_literal, example
+        )
+        if kind == "[[f32; 6]; 6]":
+            helper = row["function"] + f"_input{i}"
+            helpers.append(f"fn {helper}() -> {kind} {{ {example} }}")
+            example = f"{helper}()"
         declarations.append(f"let {name}: {kind} = {example};")
         core_call.append(name)
         if abi.startswith("*const "):
@@ -321,7 +327,7 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
             Err(error) => assert_ne!(status, 0, "{{error}}"),
         }}"""
     )
-    return case(row["function"] + "_aggregate_f32_example", body)
+    return "\n".join(helpers) + "\n" + case(row["function"] + "_aggregate_f32_example", body)
 
 
 def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
