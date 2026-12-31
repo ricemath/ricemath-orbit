@@ -1423,13 +1423,6 @@ Java has no release yet. The first release will hold each function above, with a
 
 More: [the Java files in the repository](https://github.com/ricemath/ricemath-orbit/tree/main/java).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 Number-form exclusions:
 
 - `rm_orbit_true_from_eccentric_ratio`: the forms of this language come with its own task.
@@ -1530,3 +1523,10 @@ Number-form exclusions:
 - `rm_orbit_cr3bp_time_to_si_i64`: the forms of this language come with its own task.
 - `rm_orbit_cr3bp_time_from_si_ratio`: the forms of this language come with its own task.
 - `rm_orbit_cr3bp_time_from_si_i64`: the forms of this language come with its own task.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

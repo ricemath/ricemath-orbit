@@ -1368,13 +1368,6 @@ C# has no release yet. The first release will hold each function above, with a 6
 
 More: [the C# files in the repository](https://github.com/ricemath/ricemath-orbit/tree/main/csharp).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 Number-form exclusions:
 
 - `true_from_eccentric_ratio`: the forms of this language come with its own task.
@@ -1475,3 +1468,10 @@ Number-form exclusions:
 - `cr3bp_time_to_si_i64`: the forms of this language come with its own task.
 - `cr3bp_time_from_si_ratio`: the forms of this language come with its own task.
 - `cr3bp_time_from_si_i64`: the forms of this language come with its own task.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
