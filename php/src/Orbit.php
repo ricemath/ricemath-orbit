@@ -761,19 +761,6 @@ final class Orbit
         return $out[0];
     }
 
-    /** Call `rm_orbit_cr3bp_mass_ratio`. */
-    public static function cr3bpMassRatio(float $m1, float $m2): float
-    {
-        $ffi = Library::ffi();
-        $out = $ffi->new('double[1]');
-        $detail = $ffi->new('rm_orbit_error_detail[1]');
-        $status = $ffi->rm_orbit_cr3bp_mass_ratio($m1, $m2, $out, $detail);
-        if ($status !== 0) {
-            throw OrbitException::fromCall($ffi, $status, $detail[0], 'cr3bpMassRatio');
-        }
-        return $out[0];
-    }
-
     /** Call `rm_orbit_cr3bp_mass_ratio_f32`. */
     public static function cr3bpMassRatioF32(float $m1, float $m2): float
     {

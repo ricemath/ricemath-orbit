@@ -15,7 +15,7 @@ REFERENCE = "docs/pages/functions.md"
 BEGIN = "<!-- BEGIN functions (written by tools/gen_swift.py) -->"
 END = "<!-- END functions -->"
 BANNER = "// DO NOT EDIT: written by tools/gen_swift.py from the C headers.\n"
-SPECIAL_STRUCTS = {"rm_orbit_error_detail", "rm_orbit_tle", "rm_orbit_sgp4"}
+SPECIAL_STRUCTS = {"rm_ratio", "rm_orbit_error_detail", "rm_orbit_tle", "rm_orbit_sgp4"}
 SPECIAL_FUNCTIONS = {
     "rm_orbit_error_kind", "rm_orbit_error_kind_name", "rm_orbit_version", "rm_orbit_note_text",
     "rm_orbit_tle_checksum", "rm_orbit_parse_tle", "rm_orbit_sgp4_init", "rm_orbit_sgp4_propagate",
@@ -145,7 +145,8 @@ def parse_header(text: str, model: Model) -> None:
         if found:
             shape = (int(found.group(1)), int(found.group(2)))
         match = FUNC_RE.match(line)
-        if match and match.group(1) not in SPECIAL_FUNCTIONS:
+        if (match and match.group(1) not in SPECIAL_FUNCTIONS
+                and not match.group(1).endswith(("_ratio", "_i64"))):
             func = Func(match.group(1), parse_params(match.group(2)), group, *shape)
             model.functions.append(func)
 
