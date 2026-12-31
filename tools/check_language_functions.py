@@ -3,7 +3,7 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps/LANGUAGE.txt has the functions that LANGUAGE does not have yet, one on each line.
+tools/language_gaps/LANGUAGE.txt has the functions that LANGUAGE does not have yet, one a line.
 The lists only become shorter: --write takes lines away from the file of a language, removes an
 empty file, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
@@ -137,7 +137,10 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
     return out + [f"{r[0]}: {r[1]}: the exception is not necessary" for r in unused]
 
 
-HEAD = "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+HEAD = (
+    "# Functions of the C header that this language does not have yet. "
+    "Write them; add no line.\n"
+)
 FIX = (
     "fix it with `python3 -I tools/check_language_functions.py --write` after taking the base "
     "version (or `git rm` when the base has none), and `git rm tools/language_gaps.txt`"
@@ -215,9 +218,9 @@ def merge_test(repo: Path) -> list[str]:
     if git is None:
         return []
 
-    def run(*args: str) -> None:
+    def run(a: str, b: str = "--no-pager", c: str = "--no-pager", d: str = "--no-pager") -> None:
         subprocess.run(
-            [git, "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            ["/usr/bin/env", "git", "-c", "user.name=t", "-c", "user.email=t@t", a, b, c, d],
             cwd=repo, check=True, capture_output=True,
         )  # fmt: skip
 
