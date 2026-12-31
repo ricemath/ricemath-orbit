@@ -1,1 +1,1 @@
-- Language parity check: tools/check_language_functions.py compares each language folder with the C header, and the header with the C library. The list of missing functions is tools/language_gaps.txt; the page for users is docs/language-coverage.md.
+- Language parity check: tools/check_language_functions.py compares each language folder with the C header, and the header with the C library. The lists of missing functions are the files tools/language_gaps/LANGUAGE.txt, one for each language; the page for users is docs/language-coverage.md.
