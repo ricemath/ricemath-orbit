@@ -272,7 +272,7 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
         name = f"input{i}"
         kind = parameter.type.replace("f64", "f32")
         example = original.replace("_f64", "_f32")
-        example = re.sub(r"\d[\d_]*\.\d[\d_]*(?:e[+-]?\d+)?(?:_f32)?", single_literal, example)
+        example = re.sub(r"\d[\d_]*\.\d(?:[\d_]*\d)?(?:e[+-]?\d+)?(?:_f32)?", single_literal, example)
         declarations.append(f"let {name}: {kind} = {example};")
         core_call.append(name)
         if abi.startswith("*const "):
