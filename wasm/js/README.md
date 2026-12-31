@@ -3058,6 +3058,12 @@ The test of the Rust crate compares each result with a reference value that has 
 
 The tests of this package check that the module gives the same bits as the native build for every test case, in both precisions.
 
+## Forms with uncertainty
+
+The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
+
+Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).

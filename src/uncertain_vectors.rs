@@ -5,9 +5,9 @@
 //! deviation is the first-order rule with slopes by central differences that are checked from both sides
 //! (see `numeric_slope`); `scale_u` uses the one-line derivative.
 
-use crate::numeric_slope::std_devs;
-use crate::lambert::lambert_parabolic_time;
 use crate::Direction;
+use crate::lambert::lambert_parabolic_time;
+use crate::numeric_slope::std_devs;
 use crate::relative::{cw_propagate, cw_two_impulse};
 use crate::three_body::{cr3bp_acceleration, jacobi_constant};
 use crate::uncertain::{Measured, Uncertain, UncertainError};
@@ -200,7 +200,10 @@ fn relative_pair(
     Ok(join(value, spread, warning))
 }
 
-/// [`cw_propagate`] for measured inputs: position then velocity.
+/// [`cw_propagate`] for measured inputs: position then velocity. Use it to estimate relative-state uncertainty.
+///
+/// # See also
+/// [`cw_propagate`] computes the value without uncertainty.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
@@ -236,7 +239,10 @@ pub fn cw_propagate_u(
     })
 }
 
-/// [`cw_two_impulse`] for measured inputs: the two velocity changes.
+/// [`cw_two_impulse`] for measured inputs: the two velocity changes. Use it to estimate burn uncertainty.
+///
+/// # See also
+/// [`cw_two_impulse`] computes the value without uncertainty.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
@@ -269,5 +275,56 @@ pub fn cw_two_impulse_u(
     )?;
     relative_pair(plain, r0, v0, n, tof, |y| {
         cw_two_impulse([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).ok()
+    })
+}
+
+/// [`lambert_parabolic_time`] for measured endpoints and gravity. Use it to estimate transfer-time uncertainty.
+///
+/// Independent inputs use checked central differences. The value is the plain result, bit for bit.
+///
+/// # Errors
+/// Returns the plain error, or an error when a varied input has no single finite slope.
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::{Direction, uncertain::Measured, uncertain_vectors::lambert_parabolic_time_u};
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r1 = [m(7000.0, 7.0), m(0.0, 0.0), m(0.0, 0.0)];
+/// let r2 = [m(0.0, 0.0), m(7000.0, 7.0), m(0.0, 0.0)];
+/// let time = lambert_parabolic_time_u(r1, r2, m(398_600.441_8, 400.0), Direction::Prograde).unwrap();
+/// assert!(time.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`lambert_parabolic_time`] computes the value without uncertainty.
+///
+/// # References
+/// Same method as [`lambert_parabolic_time`]; see its references.
+pub fn lambert_parabolic_time_u(
+    r1: [Measured<f64>; 3],
+    r2: [Measured<f64>; 3],
+    mu: Measured<f64>,
+    direction: Direction,
+) -> Result<Uncertain<f64>, UncertainError> {
+    let (a, sa) = split(r1);
+    let (b, sb) = split(r2);
+    let value = lambert_parabolic_time(a, b, mu.value(), direction)?;
+    let x = [a[0], a[1], a[2], b[0], b[1], b[2], mu.value()];
+    let u = [sa[0], sa[1], sa[2], sb[0], sb[1], sb[2], mu.std_dev()];
+    let (spread, warning) = std_devs(
+        |y: &[f64; 7]| {
+            lambert_parabolic_time([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], direction)
+                .ok()
+                .map(|t| [t])
+        },
+        &["r1", "r1", "r1", "r2", "r2", "r2", "mu"],
+        &x,
+        &u,
+    )?;
+    let [std_dev] = spread;
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
     })
 }

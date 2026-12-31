@@ -35,7 +35,11 @@ with tempfile.TemporaryDirectory() as directory:
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 fn sections() -> Vec<(&'static str, &'static str)> {

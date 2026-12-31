@@ -17,3 +17,7 @@ of = "jacobi_constant"
 ["scale_u"]
 kind = "same-as"
 of = "scale"
+
+["lambert_parabolic_time_u"]
+kind = "same-as"
+of = "lambert_parabolic_time"
