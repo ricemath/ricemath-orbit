@@ -145,7 +145,9 @@ def parse_header(text: str, model: Model) -> None:
         if found:
             shape = (int(found.group(1)), int(found.group(2)))
         match = FUNC_RE.match(line)
-        if match and match.group(1) not in SPECIAL_FUNCTIONS:
+        # Caller-buffer batches are exposed by Rust, C and Python; Swift uses scalar calls.
+        if (match and match.group(1) not in SPECIAL_FUNCTIONS
+                and not match.group(1).endswith("_batch")):
             func = Func(match.group(1), parse_params(match.group(2)), group, *shape)
             model.functions.append(func)
 

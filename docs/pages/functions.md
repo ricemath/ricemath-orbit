@@ -2901,6 +2901,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls `eccentric_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
 
+**Sources:** [eccentric_from_mean_batch method](../methods/batch.md#batch-calls); complete.
+
 ### true_from_mean_batch
 
 **In plain words:** Finds the direction angles for a table of mean anomalies.
@@ -2917,6 +2919,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls `true_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
 
+**Sources:** [true_from_mean_batch method](../methods/batch.md#batch-calls); complete.
+
 ### stumpff_c2_batch
 
 **In plain words:** Finds the Stumpff c2 coefficients for a table of universal variables.
@@ -2932,6 +2936,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
 
 **Method:** Calls `stumpff_c2` once per row, without changing arithmetic order or using fused multiply-add.
+
+**Sources:** [stumpff_c2_batch method](../methods/batch.md#batch-calls); complete.
 
 ### cr3bp_angular_rate_batch
 
@@ -2955,3 +2961,5 @@ Unless stated otherwise, a result has the same float type as `self`.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** [cr3bp_angular_rate_batch method](../methods/batch.md#batch-calls); complete.

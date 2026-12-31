@@ -1,15 +1,19 @@
 ["eccentric_from_mean_batch"]
 kind = "same-as"
+method = "docs/methods/batch.md#batch-calls"
 of = "eccentric_from_mean"
 
 ["true_from_mean_batch"]
 kind = "same-as"
+method = "docs/methods/batch.md#batch-calls"
 of = "true_from_mean"
 
 ["stumpff_c2_batch"]
 kind = "same-as"
+method = "docs/methods/batch.md#batch-calls"
 of = "stumpff_c2"
 
 ["cr3bp_angular_rate_batch"]
 kind = "same-as"
+method = "docs/methods/batch.md#batch-calls"
 of = "cr3bp_angular_rate"
