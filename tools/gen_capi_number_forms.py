@@ -101,8 +101,9 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
             integer_args.append(x)
     result = capi.split(args)[-2].split(": *mut ")[1]
     out = "RmRatio" if row["ratio"] == "exact" else result
-    statements = []
+    cases = []
     for suffix, values in [("ratio", exact_args), ("i64", integer_args)]:
+        statements = []
         statements.append(f"""let mut out = core::mem::MaybeUninit::<{out}>::uninit();
         // SAFETY: output is aligned, writable, and detail is null.
         let status = unsafe {{ {name}_{suffix}({", ".join(values)},
@@ -150,6 +151,7 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
             let expected = unsafe {{ expected.assume_init() }};
             assert_eq!(format!("{{actual:?}}"), format!("{{expected:?}}"));
         }}""")
+        cases.append(case(row["function"] + "_" + suffix + "_example", "\n".join(statements)))
     # Check every real argument, so a later parameter cannot bypass validation.
     for i, (_, kind) in enumerate(params):
         if kind != "f64":
@@ -163,12 +165,32 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
                 continue
             values = list(originals)
             values[i] = bad
-            statements.append(f"""let mut out = core::mem::MaybeUninit::<{out}>::uninit();
+            cases.append(
+                case(
+                    f"{row['function']}_{suffix}_invalid_{i}_{len(cases)}",
+                    f"""let mut out = core::mem::MaybeUninit::<{out}>::uninit();
         // SAFETY: output is aligned and writable; null detail is permitted.
         assert_ne!(
         // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {{ {name}_{suffix}({", ".join(values)},
-            out.as_mut_ptr(), core::ptr::null_mut()) }}, 0);""")
+            out.as_mut_ptr(), core::ptr::null_mut()) }}, 0);""",
+                )
+            )
+    return "\n".join(cases) + float_test(row, export)
+
+
+def case(name: str, body: str) -> str:
+    """Make one small, independently run boundary or example test."""
+    return f"#[test]\nfn {name}() {{\n{body}\n}}\n"
+
+
+def float_test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
+    """Compare one indexed float example, including its native error."""
+    name, args, _, _ = export
+    params = [x.split(": ", 1) for x in capi.split(args)][:-2]
+    examples = forms.split_top(row["example"])
+    result = capi.split(args)[-2].split(": *mut ")[1]
+    statements = []
     # Compare the indexed f32 example against the native core calculation.
     values = [
         f"f32::from_bits({struct.unpack('<I', struct.pack('<f', float(forms.number(x))))[0]})"
@@ -188,12 +210,16 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
         let status = unsafe {{ {name}_f32({", ".join(values)},
             out.as_mut_ptr(), core::ptr::null_mut()) }};
         let expected: Result<{result32}, _> = {value};
-        let expected = expected.unwrap();
-        assert_eq!(status, 0);
-        // SAFETY: success initialized the output.
-        let actual = unsafe {{ out.assume_init() }};
-        assert_eq!(format!("{{actual:?}}"), format!("{{expected:?}}"));""")
-    return f"#[test]\nfn {row['function']}_forms() {{\n" + "\n".join(statements) + "\n}\n"
+        match expected {{
+            Ok(expected) => {{
+                assert_eq!(status, 0);
+                // SAFETY: success initialized the output.
+                let actual = unsafe {{ out.assume_init() }};
+                assert_eq!(format!("{{actual:?}}"), format!("{{expected:?}}"));
+            }}
+            Err(error) => assert_ne!(status, 0, "{{error}}"),
+        }}""")
+    return case(row["function"] + "_f32_example", "\n".join(statements))
 
 
 def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
@@ -238,6 +264,7 @@ def main() -> None:
         + "use ricemath_orbit_capi::*;\n\n"
         + "\n".join(tests)
     )
+    test_source = re.sub(r"(?<![\w.])\d{5,}(?![\w.])", lambda m: f"{int(m[0]):_}", test_source)
     test_source = subprocess.run(
         ["/usr/bin/env", "rustfmt", "--edition", "2024"],
         input=test_source,
