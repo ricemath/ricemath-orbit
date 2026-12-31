@@ -27,9 +27,8 @@ fn detail() -> RmOrbitErrorDetail {
     }
 }
 
-#[test]
-fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::error::Error>> {
-    let calls: [(Binary, Scalar); 3] = [
+fn calls() -> [(Binary, Scalar); 3] {
+    [
         (
             rm_orbit_eccentric_from_mean_batch,
             ricemath_orbit::eccentric_from_mean,
@@ -42,8 +41,12 @@ fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::er
             rm_orbit_cr3bp_angular_rate_batch,
             ricemath_orbit::three_body::cr3bp_angular_rate,
         ),
-    ];
-    for (call, scalar) in calls {
+    ]
+}
+
+#[test]
+fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::error::Error>> {
+    for (call, scalar) in calls() {
         for n in [0_u16, 1, 63, 64, 65, 200] {
             let a: Vec<_> = (0..n).map(|i| 0.25 + f64::from(i) / 256.0).collect();
             let b = vec![0.4; usize::from(n)];
@@ -51,6 +54,7 @@ fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::er
             let mut d = detail();
             // SAFETY: live disjoint buffers with matching lengths and aligned detail storage.
             assert_eq!(
+                // SAFETY: buffers are live and disjoint; stated lengths fit; null is validated before access.
                 unsafe {
                     call(
                         a.as_ptr(),
@@ -93,6 +97,13 @@ fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::er
             assert_eq!(out[0].to_bits(), scalar(a[0], b[0])?.to_bits());
             assert_eq!(out[2].to_bits(), scalar(a[2], b[2])?.to_bits());
         }
+    }
+    Ok(())
+}
+
+#[test]
+fn binary_lengths_and_nulls() {
+    for (call, _) in calls() {
         for (na, nb, no, position) in [(1, 2, 2, 0), (2, 1, 2, 2), (2, 2, 1, 0)] {
             let a = [0.25; 2];
             let b = [0.4; 2];
@@ -100,6 +111,7 @@ fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::er
             let mut d = detail();
             // SAFETY: all lengths fit the respective live buffers; all storage is disjoint.
             assert_eq!(
+                // SAFETY: buffers are live and disjoint; stated lengths fit; null is validated before access.
                 unsafe {
                     call(
                         a.as_ptr(),
@@ -118,6 +130,7 @@ fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::er
         }
         // SAFETY: empty buffers accept null, and null detail is allowed.
         assert_eq!(
+            // SAFETY: buffers are live and disjoint; stated lengths fit; null is validated before access.
             unsafe {
                 call(
                     core::ptr::null(),
@@ -141,12 +154,12 @@ fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::er
         ] {
             // SAFETY: nonnull buffers are valid; null buffers are rejected before access.
             assert_eq!(
+                // SAFETY: buffers are live and disjoint; stated lengths fit; null is validated before access.
                 unsafe { call(pa, 1, pb, 1, po, 1, core::ptr::null_mut()) },
                 4 + 256 * (position + 1)
             );
         }
     }
-    Ok(())
 }
 
 #[test]
@@ -156,6 +169,7 @@ fn unary_buffers_bits_errors_and_lengths() -> Result<(), Error> {
         let mut out = vec![0.0_f64; usize::from(n)];
         // SAFETY: disjoint live buffers of the stated lengths; null detail is allowed.
         assert_eq!(
+            // SAFETY: buffers are live and disjoint; stated lengths fit; null is validated before access.
             unsafe {
                 rm_orbit_stumpff_c2_batch(
                     a.as_ptr(),
@@ -177,6 +191,7 @@ fn unary_buffers_bits_errors_and_lengths() -> Result<(), Error> {
         let mut d = detail();
         // SAFETY: live disjoint buffers and aligned detail.
         let code =
+            // SAFETY: buffers are live and disjoint; stated lengths fit; null is validated before access.
             unsafe { rm_orbit_stumpff_c2_batch(a.as_ptr(), 3, out.as_mut_ptr(), 3, &raw mut d) };
         assert_ne!(code, 0);
         assert_eq!(d.index, 1);
@@ -192,6 +207,7 @@ fn unary_buffers_bits_errors_and_lengths() -> Result<(), Error> {
         let mut d = detail();
         // SAFETY: each stated length fits its live buffer.
         assert_ne!(
+            // SAFETY: buffers are live and disjoint; stated lengths fit; null is validated before access.
             unsafe { rm_orbit_stumpff_c2_batch(a.as_ptr(), na, out.as_mut_ptr(), no, &raw mut d) },
             0
         );

@@ -1,6 +1,7 @@
 """One native call per table; inputs accept native-double buffers, including read-only views."""
 
 import ctypes as c
+import sys
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
