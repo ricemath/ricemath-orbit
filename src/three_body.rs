@@ -515,3 +515,8 @@ pub fn cr3bp_time_from_si<T: Float>(t: T, n: T) -> Result<T, Error> {
     check_scale("n", n)?;
     value(t * n)
 }
+
+#[rustfmt::skip]
+#[path = "generated/three_body.rs"]
+mod forms;
+pub use forms::*;

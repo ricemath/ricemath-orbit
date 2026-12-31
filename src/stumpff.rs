@@ -183,6 +183,11 @@ fn c3_large<T: Float>(x: T, s: T) -> T {
     r + r * (d - d / s)
 }
 
+#[rustfmt::skip]
+#[path = "generated/stumpff.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{c3_large, series, stumpff_c2, stumpff_c3};

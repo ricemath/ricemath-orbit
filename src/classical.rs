@@ -622,3 +622,8 @@ fn conic_components<T: Float>(e: T, nu: T) -> Result<(T, T), Error> {
     }
     Ok((d, value(e * nu.sin())?))
 }
+
+#[rustfmt::skip]
+#[path = "generated/classical.rs"]
+mod forms;
+pub use forms::*;

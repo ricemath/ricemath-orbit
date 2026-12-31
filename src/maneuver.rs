@@ -498,3 +498,8 @@ pub fn rendezvous_phase_angle<T: Float>(r1: T, r2: T, mu: T) -> Result<T, Error>
     let offset = ((r1 - r2) / r2) * T::HALF;
     value(-T::PI * ((T::ONE + T::HALF) * offset.ln_1p()).exp_m1())
 }
+
+#[rustfmt::skip]
+#[path = "generated/maneuver.rs"]
+mod forms;
+pub use forms::*;

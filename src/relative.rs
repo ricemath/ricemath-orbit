@@ -377,3 +377,8 @@ pub fn hill_drift_rate<T: Float>(n: T, da: T) -> Result<T, Error> {
     }
     value(-(T::from(3) * T::HALF * n * da))
 }
+
+#[rustfmt::skip]
+#[path = "generated/relative.rs"]
+mod forms;
+pub use forms::*;

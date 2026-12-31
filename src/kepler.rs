@@ -600,6 +600,11 @@ pub fn true_at_time<T: Float>(p: T, e: T, nu0: T, dt: T, mu: T) -> Result<T, Err
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/kepler.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::newton;
