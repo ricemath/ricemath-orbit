@@ -6,12 +6,9 @@ use ricemath_orbit_capi::{
     rm_orbit_lagrange_points_f32,
 };
 
-/// Given an unresolved mass ratio, when the C boundary is called, then output is
-/// untouched, details report `NoValue`, and a later valid call succeeds.
-#[test]
-fn unresolved_lagrange_points_preserve_output_and_recover() {
-    macro_rules! check {
-        ($scalar:ty, $call:ident) => {{
+macro_rules! check {
+    ($case:ident, $scalar:ty, $call:ident) => {
+        fn $case() {
             let sentinel = RmOrbitLagrange {
                 l1: [123.0; 3],
                 l2: [123.0; 3],
@@ -48,17 +45,24 @@ fn unresolved_lagrange_points_preserve_output_and_recover() {
                     );
                 }
                 // SAFETY: output is valid writable storage and null detail is permitted.
-                assert_eq!(
-                    unsafe { $call(mass, &raw mut output, ptr::null_mut()) },
-                    status
-                );
+                let without_detail = unsafe { $call(mass, &raw mut output, ptr::null_mut()) };
+                assert_eq!(without_detail, status);
             }
             // SAFETY: both pointers refer to live, aligned writable structs.
             assert_eq!(unsafe { $call(0.5, &raw mut output, &raw mut detail) }, 0);
             assert_eq!(detail.code, 0);
             assert!(output.l2[0] > 0.5);
-        }};
-    }
-    check!(f32, rm_orbit_lagrange_points_f32);
-    check!(f64, rm_orbit_lagrange_points);
+        }
+    };
+}
+
+check!(check_f32, f32, rm_orbit_lagrange_points_f32);
+check!(check_f64, f64, rm_orbit_lagrange_points);
+
+/// Given an unresolved mass ratio, when the C boundary is called, then output is
+/// untouched, details report `NoValue`, and a later valid call succeeds.
+#[test]
+fn unresolved_lagrange_points_preserve_output_and_recover() {
+    check_f32();
+    check_f64();
 }
