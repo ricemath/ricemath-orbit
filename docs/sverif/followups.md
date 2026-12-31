@@ -1,12 +1,27 @@
-# Repair evidence and remaining limits
+# Open work after the independent closing recheck
 
-This ledger repairs missing dispositions. It does not declare every verification claim proved. Entries marked verification open retain work for the next independent check. The original task blocks below remain unchanged.
+Base: `684fa2904b303a665c4d3c05bf36c93662c86aaa`, date 2026-12-31. Grade B.
+F1: repaired finite evidence reruns successfully; the global semantic/coefficient
+inventories, complete crossing/uncertainty coverage and permitted upstream
+inventory remain open. D3.29's honest NoValue at unresolved tiny mass ratios
+is verified, but the literal ordered-finite-coordinate checklist is not met.
+F2: repaired C and wasm convergence/recovery and shared-guide evidence is distinct
+from the remaining all-surface inventory, fresh-independent-accuracy and per-item
+documentation audits. No real public-input Panic/UnknownError witness is known;
+synthetic translation tests prove only translation. Unrun surfaces stay open.
 
-F1: repaired evidence for the named crossing samples, independent conic Lagrange coefficients, covariance, phase volume, body positions, drift extremes and uncertainty seams is linked below. The unresolved-collinear-separation defect is repaired with a regression that failed on the base. Full semantic/coefficient audits and exhaustive extreme combinations remain open; no grade is assigned.
+D1.24 is a source limit (grade B). No permitted upstream inventory is supplied;
+paid standards and denied licences may not be read. It cannot be closed with a
+prohibited source. No source request is necessary to state this limit honestly.
 
-F2: repaired C unresolved-separation output/detail/recovery and wasm public convergence witnesses are listed below. Repaired shared binding precision/provenance guidance is checked by `tests/sverif.rs::closure::binding_guides_state_precision_and_provenance`. Existing wasm named-wrapper/fresh/transport checks, Go vector replay and Python fresh replay contradict the older omission list; see the report addendum. Unreachable panic/fallback statuses and remaining binding execution limits are stated there. F2 is not represented as a complete fresh binding audit.
+F3-F7 are closed by the freshly run witnesses named in report.md. Do not reopen
+them merely because their earlier failures remain in the historical record.
+The full gate is deferred to the factory and is not reported green in this run.
 
-F3: repaired core precision/provenance witness remains enabled. F4: repaired finite-range witness remains enabled. F5: repaired near-parabolic time witness remains enabled. F6 and F7: repaired witnesses already run without ignore at the task base; no ignore is removed by this change.
+## Retained evidence and limits
+
+These dispositions retain the finite repaired evidence for the report contract.
+They are not a claim that every row below needs a repair or is a blanket pass.
 
 | Statement | Disposition and evidence |
 |---|---|
@@ -54,38 +69,15 @@ F3: repaired core precision/provenance witness remains enabled. F4: repaired fin
 | D6.6 | repaired disposition; verification open. Evidence: `docs/sverif/report.md` statement D6.6. Limit: A per-function audit of the added-family rustdoc is still required. Shared guide repairs do not establish every local citation, unit and precision statement. Existing record: not checked in this row. |
 | D6.7 | repaired evidence: `python3 -I tools/bibliography.py --check`. Limit: register and method anchors only; this command cannot supply unread source text. |
 
-Focused execution results are recorded in the report addendum. Full gate execution belongs to the factory. A missing tool or an unrun suite is never counted as a pass.
+## Remaining proposed continuations
 
-## Focused execution for this repair
-
-- Retained page-contract review: repaired `docs/c-api.md` by moving the numerical precision and provenance section before Technical notes. The exact footer is again last, and Technical notes is the last section. `python3 -I tools/check_pages.py` failed with both reported diagnostics before the move and exits 0 after it; `python3 -I tools/check_pages.py --self-test` passes. The precision and provenance text is unchanged. Focused rerun: `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes all 64 tests, with zero ignored, in 15.56 seconds; this includes the binding-guide and repair-ledger checks. The page and user-text checks, including their self-tests, pass. The full gate remains for the factory under the session rule.
-
-- Generator post-check repair: `pyright tools/sverif/lagrange_coefficients.py` previously reported two string-join errors; `refurb tools/sverif/lagrange_coefficients.py` reported four FURB109 findings. Explicit string conversion and tuple loop iterables repair these findings without adding functions or changing reference arithmetic. The same commands, the focused Ruff check and byte-identical regeneration check verify the repair.
-
-- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test three_body_covariance --test uncertain_part3 --test uncertain_part3_propagate`: 64 + 10 + 5 + 3 passed; zero ignored. The added tests each finish below one second.
-- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orbit-capi --test sverif`: the output/detail/recovery regression passes. The C replay suite also passes all 7 tests. The base failed the corresponding core regression for f32 MIN_POSITIVE before the source repair.
-- `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`: 14575 equal-bit rows and 1888 independent fresh component/precision checks pass, including the new public convergence witnesses.
-- `node wasm/tests/three_body.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`: 827 rows pass.
-- Python replay with the freshly built C library and native R rows: `python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py`: 11 pass. This includes fresh independent O and synthetic error-translation fallback/snapshot checks.
-- `go -C go test -p 2 -run 'TestVectorReplayBothPrecisions|TestThreeBody' ./...` with offline module lookup and a workspace build cache: pass. The cgo package was excluded by its normal build tags and is not counted as a cgo pass.
-- Focused Clippy with warnings denied passes for both new Rust test targets; the core no-default-features check passes. The wasm type check passes (86 Functions members), and the extra Go public API inventory test passes.
-- Parts, specs, fixture MANIFEST, bibliography, rustdoc section, lint-baseline, complete number-form, rustfmt and Ruff checks pass. No fixture MANIFEST or original fixture value was changed.
-
-Remaining independent work is explicitly retained in the table: complete semantic/coefficient audits (D1.23/D2.20), permitted upstream inventory (D1.24), complete current cross-binding inventory (D5.14), all added-family suite runs (D5.15), and per-function added-family rustdoc audit (D6.6). The new finite tests are proof of their samples, not a replacement for those audits. No new grade is assigned. Full-gate execution is deferred to factory validation as the work packet requires.
-
-## Original continuation packets
-KEY_TAIL: SVERIF-FIX-R4-2-CORE-CROSSING-MATRICES
-TITLE: SVERIF: check the full core crossing matrices
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1 (B): D3.1-D3.9 and D3.13-D3.21 stay SKIPPED in report.md because the full crossing matrices (extreme values, multiple invalid fields, f32 overflow transitions, endpoint and branch crossings) were not generated. No ignored test exists for this part of F1; a new numerical failure gets a new ignored `SVERIF F<n>` test.
-Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the D3.1-D3.9 statements, when tests/sverif.rs runs the new crossing tests in f32 and f64, then each crossing agrees with its spec or has a new ignored `SVERIF F<n>` test.
-2. Given the D3.13-D3.21 statements, when tests/sverif.rs runs the new crossing tests in f32 and f64, then each crossing agrees with its spec or has a new ignored `SVERIF F<n>` test.
-3. Given docs/sverif/report.md, when it is read, then each of D3.1-D3.9 and D3.13-D3.21 is yes with a test name or SKIPPED with a reason.
+These are proposed work descriptions, not changes to an existing task plan.
+The core oddness and Lagrange samples already pass; their continuation retains
+only the still-open global semantic/coefficient audit and any missing matrix
+coverage. The binding continuation retains current inventories, unrun surfaces,
+error reachability and per-item documentation. The new-scope continuation retains
+complete uncertainty/seam coverage and literal checklist discrepancies, including
+D3.29 and the public BadStdDev versus InvalidInput wording of D3.34.
 
 KEY_TAIL: SVERIF-FIX-R4-3-CORE-ODDNESS-LAGRANGE-COEFFICIENTS
 TITLE: SVERIF: check anomaly oddness, Lagrange coefficients and f32 rules

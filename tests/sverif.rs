@@ -747,6 +747,31 @@ fn recheck_report_and_followups_agree() {
     assert_eq!(words[3], "684fa2904b303a665c4d3c05bf36c93662c86aaa");
     assert_eq!(words[3].len(), 40);
     assert!(words[3].chars().all(|c| c.is_ascii_hexdigit()));
+    let findings = report
+        .split_once("## Findings\n")
+        .unwrap()
+        .1
+        .split_once("## Statements\n")
+        .unwrap()
+        .0;
+    let mut lowest = "A";
+    let mut count = 0;
+    for row in findings.lines().filter(|row| row.starts_with("| F")) {
+        let fields: Vec<_> = row.split('|').map(str::trim).collect();
+        // The header starts with Finding, while data rows start with F and a digit.
+        if fields[1] == "Finding" {
+            continue;
+        }
+        assert!(matches!(fields[2], "A" | "B" | "C" | "D" | "F"));
+        match fields[3] {
+            "OPEN" => lowest = lowest.max(fields[2]),
+            "CLOSED" => assert!(fields[4].contains("tests/sverif.rs::")),
+            status => panic!("unclassified finding: {status}"),
+        }
+        count += 1;
+    }
+    assert_eq!(count, 7);
+    assert_eq!(words[1], lowest, "grade must match the lowest open finding");
     assert_finding_status(report);
     let followups = include_str!("../docs/sverif/followups.md");
     let blocks: Vec<_> = followups.split("KEY_TAIL: ").skip(1).collect();

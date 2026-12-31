@@ -2,7 +2,63 @@
 
 The merged report retains the F1 numerical verification and the subsequent D5–D7 binding/documentation audit. Current fresh-point coverage is described first; earlier counts and gate results are historical. No independent binding accuracy evidence is inferred from parity tests.
 
-## Open-findings repair evidence (2026-12-31)
+## Independent closing recheck (2026-12-31)
+
+Authorized base: `684fa2904b303a665c4d3c05bf36c93662c86aaa`. Current grade: **B**.
+This section, the Findings section and the statement table are the current assessment;
+earlier rechecks and execution counts below are historical. No implementation,
+fixture, tolerance, plan or source licence changed in this recheck.
+
+The word repaired was not accepted as evidence. The focused core command
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif --test lambert_izzo --test sgp4 --test relative --test three_body_covariance`
+passed respectively 64, 6, 7, 10 and 10 tests, with zero failures or ignored tests.
+The SVERIF target took 14.20 seconds. The focused C command
+`nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orbit-capi --test replay --test sverif`
+passed seven replay tests and the unresolved-separation output/detail/recovery test.
+`MW_PROJECT=orbit mw-test --full --test sverif` also passed all 64 tests.
+An initial file-list invocation of mw-test attempted pytest collection against Cargo
+and failed; it is not counted as validation.
+
+`python3 -I -c 'import mpmath'` succeeds, so no fallback interpreter is needed.
+The generator `tools/sverif/lagrange_coefficients.py`, imported with its output
+redirected to a temporary file under target/, reproduced all 40 stored rows byte
+for byte at 60 digits. The crate was not called to obtain those references.
+`python3 -I tools/check_specs.py` reports 25 specs and 78 implemented functions.
+`python3 -I tools/bibliography.py --check`, `python3 -I tools/check_fixtures.py`,
+`python3 -I tools/check_pages.py` and `python3 -I tools/parts.py --check` pass.
+The old command `tools/check_fn_docs.py` is absent; the current path is
+`tools/lint/check_fn_docs.py`. Neither spec status nor a documentation-heading
+check proves a semantic placeholder or coefficient inventory.
+
+All CHECKED WITH LIMITS statement witnesses in the table were rerun in the
+focused suites above. Their sample limits remain, including the uncertainty
+seams and multi-revolution geometry limits. D3.29 requires special care:
+the fixed code returns NoValue for unresolved tiny-mass collinear coordinates;
+it cannot satisfy the literal checklist request for five separated finite points
+at f32 MIN_POSITIVE. The regression and C recovery test prove honest failure,
+not those impossible coordinates. D3.34 likewise uses the public BadStdDev error,
+not the checklist's literal InvalidInput wording. These are explicit limits;
+the checklist has not been rewritten to make a pass.
+
+Remaining SKIPPED rows were retried or inspected individually:
+D1.23 has passing specs and successful numerical paths but no complete semantic
+audit of every generated/handwritten body; D2.20 still lacks a complete
+coefficient classification. D1.24 is a source limit: no permitted upstream
+inventory is supplied in this offline checkout. Paid standards and denied
+licences cannot be used to close it; no unregistered source was read.
+D5.14 needs a cross-surface declaration/unsupported-name audit; a token inventory
+alone does not establish signatures or exclude binding-only names.
+D5.15 records focused current suite execution below, without claiming unrun
+surfaces passed. D6.6 needs a per-function audit of the added families: the
+55-function F3 witness explicitly excludes those modules and uncertainty forms.
+D6.7 is independently rechecked by the bibliography command above.
+
+The whole gate is reserved for factory validation by this session's rules.
+No current `GATE GREEN` result is claimed here. Historical gate failures and
+successes below are not results for this base. Grade B is the lowest open grade:
+F1 and F2 remain B; F3 through F7 have passing closure witnesses.
+
+## Historical repair evidence (2026-12-31)
 
 This addendum records bounded repairs and remaining work, without assigning a grade. The original acceptance checklist and historical runs remain unchanged. `docs/sverif/followups.md` now gives a disposition for every previously SKIPPED statement, plus F1/F2 and the already repaired F3-F7 witnesses. A disposition marked verification open is not a numerical pass.
 
@@ -328,13 +384,20 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 
 ## Findings
 
-- F1, grade B, OPEN: incomplete numerical/structural verification. Every statement marked SKIPPED in the table was not checked in this
-  earlier sessions, or lacks complete matrix/source evidence. R1 successfully retried scipy; adapter limitations and the current gate outcome are recorded above. D5 replay tests have been read; concrete gaps remain inventoried below. Proof: the table below.
+| Finding | Grade | Status | Current evidence or remaining limit |
+|---|---|---|---|
+| F1 | B | OPEN | Numerical/structural verification remains incomplete: D1.23 semantic audit, D2.20 coefficient classification, finite crossing/uncertainty samples, and the D1.24 permitted-source limit. D3.29 honest NoValue is verified but differs from the literal checklist. |
+| F2 | B | OPEN | Remaining cross-binding declaration/replay and added-family documentation audits (D5.14, D5.15, D6.6), fresh independent accuracy on every surface, unwitnessed errors and per-item documentation gaps. Current transport successes do not imply independent accuracy. |
+| F3 | B | CLOSED | `tests/sverif.rs::recheck_f3_function_docs_state_precision_and_provenance` passes for the original 55 functions; added-family docs remain D6.6. Shared guide repairs pass `closure::binding_guides_state_precision_and_provenance`. |
+| F4 | C | CLOSED | `tests/sverif.rs::core_c3_f32_finite_range_witness` passes, enabled, bound unchanged. |
+| F5 | C | CLOSED | `tests/sverif.rs::core_near_parabolic_time_integral_witness` passes, enabled, bound unchanged. |
+| F6 | C | CLOSED | `tests/sverif.rs::delaunay_f32_retrograde_inclination_witness`, `delaunay_f64_retrograde_inclination_in_range` and `state_to_classical_retrograde_inclination_in_range` pass, enabled. |
+| F7 | C | CLOSED | `tests/sverif.rs::cw_transition_small_angle_witness` and fresh f32/f64 replay pass, enabled. |
 
-- F2, grade B, OPEN: the C operation omissions are repaired by R2; Go pure vector replay and other bindings' convergence/error fallback paths remain incomplete. Full inventories and non-replay evidence are below.
-- F7, grade C, CLOSED (R5-5): `cw_state_transition` entry [1][0] loses relative accuracy for n t below about 1e-2; ignored witness `cw_transition_small_angle_witness`.
-- F6, grade C, CLOSED (R5-5) (R3-3, rechecked R4): f32 `delaunay_to_classical` with L=G=1, H=-1 returns i above real pi; ignored witness `delaunay_f32_retrograde_inclination_witness`. F4 and F5 are CLOSED (R3-1, R3-2).
-- F3, grade B, CLOSED (R3-5): every one of the 55 core free functions has local citation provenance (`read: none`, `locator: missing`, spec file named) and an explicit f32 computation rule in its rustdoc; evidence: `recheck_f3_function_docs_state_precision_and_provenance`. Remaining item named, not repaired by R3-5: the shared binding guides still contain stale or incomplete statements. Units/domains and inherited conventions are assessed below.
+F1, grade B, OPEN. F2, grade B, OPEN. F3, grade B, CLOSED.
+F4, grade C, CLOSED. F5, grade C, CLOSED. F6, grade C, CLOSED. F7, grade C, CLOSED.
+No numerical failure remains ignored in the SVERIF target. A source limit keeps
+its grade; it is not silently converted to a pass. Follow-ups name the open work.
 
 ## Statements
 
@@ -362,8 +425,8 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D1.20 | yes | `src/float.rs` private sealed implementations for f32/f64 and C1 members; `src/error.rs` exposes the three variants, Display and core::error::Error; workspace compilation. |
 | D1.21 | yes | `src/lib.rs` re-exports the 28 distinct numerical names; vector functions compile through existing property tests; VERSION is `env!("CARGO_PKG_VERSION")`. |
 | D1.22 | yes | Recheck R1: core default/no_std host builds and thumbv7em-none-eabihf build pass in the gate; Cargo.toml has only libm. Read Float implementations: both macro invocations use libm. Production-token scan of every src module finds no allocation or unsafe; lib.rs std token is its conditional feature attribute. |
-| D1.23 | SKIPPED | `check_specs.py` reports all 49 implemented; the apparent kepler panic at src/kepler.rs:519 is inside cfg(test). No complete semantic audit for placeholder returns was performed. |
-| D1.24 | SKIPPED | No permitted upstream inventory is available; no network/source download was attempted. |
+| D1.23 | SKIPPED | Current specs: 25 consistent, 78 implemented; reported_kepler_panic_is_test_only passes. No complete semantic audit of all handwritten/generated bodies. F1 remains B; token and successful-path checks do not prove this claim. |
+| D1.24 | SKIPPED | LIMIT, F1 grade B: no permitted upstream inventory/source text is supplied offline. Paid standards and denied licences cannot be substituted. Inspection of the supplied provenance and checklist establishes absence of that validation route, not completeness. |
 | D2.1 | yes | Fresh O covers every function/component of `anomaly` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.2 | yes | Fresh O covers every function/component of `classical` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.3 | yes | R3-6: fresh O rows for flight_path_angle, radius_at_true, speed_at_true and true_at_radius from `python3 -I tools/sverif/fresh_points.py` are committed in `tests/sverif/generated/fresh_points.tsv`, both precisions. Evidence: `tests/sverif.rs` `fresh_element_component_coverage`, `recheck_f1_all_spec_functions_have_fresh_points`, `fresh_points_f64`, `fresh_points_f32`; binding replays `wasm/tests/replay.mjs` (fresh O), `python/tests/test_replay.py::test_fresh_independent_o`, `perl/t/10-replay.t` (fresh O bounds), `matlab/tests/test_replay.m` (`fresh_o`), `excel/tests/replay.test.ts` (fresh independent O). `go/cgo/orbitcgo_test.go` `TestFreshIndependentO` replays only its `agreementFunctions` table, which has no conic-point entry. |
@@ -383,7 +446,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D2.17 | yes | Fresh O covers every function/component of `stumpff` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.18 | yes | Fresh O covers every function/component of `time_of_flight` in both precisions; exact coverage assertions in `tests/sverif.rs`. Available X retried with scipy 1.18.1; see Recheck R1 counts and explicit adapter limitations. |
 | D2.19 | yes | Read stable anomaly residuals in src/anomaly.rs and src/kepler.rs, Stumpff series/half-angle branches, universal bracket and stable g in src/propagate.rs, safeguarded Illinois weights in src/lambert.rs, quotient burns/hypot in src/maneuver.rs; these implement C8–C12. |
-| D2.20 | SKIPPED | The reviewed numerical algorithms use T arithmetic. No published f64-coefficient formula was identified; a complete coefficient inventory was not performed. |
+| D2.20 | SKIPPED | Current numerical replay passes, but no complete per-coefficient source/precision classification exists. F1 grade B. Caller-type behavior on samples does not prove the global inventory. |
 | D3.1 | CHECKED WITH LIMITS | `tests/sverif.rs`: core_signed_zero_and_subnormal_scalar_inputs; core_vectors_subnormal_to_large_and_signed_zero; vectors_every_f32_subnormal_and_f64_subnormal_binades. Limit: finite scalar samples and all f32 subnormal norm magnitudes, not all combinations of every argument. Full cross-product verification remains open. |
 | D3.2 | CHECKED WITH LIMITS | `tests/sverif.rs`: core_edge_invalid_order_both_precisions; core_classical_equinoctial_and_time_domain_crossings. Limit: NaN/infinity argument-order sweeps and suffix-invalid element fields in both precisions; not every simultaneous invalid bit pattern. |
 | D3.3 | CHECKED WITH LIMITS | `tests/sverif.rs`: core_stumpff_joins_and_precision_overflow; core_c3_f32_finite_range_witness; core_signed_zero_and_subnormal_scalar_inputs. Limit: precision-specific Stumpff overflow brackets and scalar subnormal samples, not every API resolution transition. |
@@ -405,7 +468,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D3.19 | CHECKED WITH LIMITS | `tests/sverif.rs`: j2_zero_rate_and_base_crossings. Limit: zero/negative J2, inclination endpoints, attainable-rate crossings in both precisions. |
 | D3.20 | CHECKED WITH LIMITS | `tests/sverif.rs`: j2_zero_rate_and_base_crossings. Limit: zero apsidal rate, nodal sum and inverse-axis base crossings in both precisions. |
 | D3.21 | CHECKED WITH LIMITS | `tests/sverif.rs`: j2_secular_wraps_and_invalid_elements. Limit: zero/signed dt, zero J2, angle wraps and invalid elements in both precisions. |
-| D3.22 | yes | InvalidInput witness: true_from_eccentric(0.5,1). NoValue witness: collinear Lambert endpoints. No reproducible public-call NoConvergence witness established; reachability evidence missing. |
+| D3.22 | yes | Public-call NoConvergence is now witnessed in both precisions by capi/tests/replay.rs::tests::no_convergence_witness using hyperbolic_from_mean(MAX, 1+EPSILON). InvalidInput and NoValue remain exercised by SVERIF edge tests. This supersedes the historical missing-witness claim. |
 | D4.1 | CHECKED WITH LIMITS | `tests/sverif.rs::closure::all_anomaly_solver_oddness_and_signed_turns` passes in f32/f64: all six anomaly maps, elliptic/hyperbolic root solvers and both Barker maps; eight arguments, eccentricities 0, 1/2, 1-eps and 1+eps, 2, 4; periodic maps preserve turns -2, -1, 1, 2. Oddness bound 64 eps (1+abs(positive)+abs(negative)); signed-turn bound 128 eps (1+abs(expected)) includes shifted-input range reduction. Arbitrarily large means and complete near-parabolic continuity matrices remain unproved. |
 | D4.2 | CHECKED WITH LIMITS | `tests/sverif.rs::closure::all_anomaly_solver_oddness_and_signed_turns` passes in f32/f64: all six anomaly maps, elliptic/hyperbolic root solvers and both Barker maps; eight arguments, eccentricities 0, 1/2, 1-eps and 1+eps, 2, 4; periodic maps preserve turns -2, -1, 1, 2. Oddness bound 64 eps (1+abs(positive)+abs(negative)); signed-turn bound 128 eps (1+abs(expected)) includes shifted-input range reduction. Arbitrarily large means and complete near-parabolic continuity matrices remain unproved. |
 | D4.3 | CHECKED WITH LIMITS | `tests/sverif.rs::closure::all_anomaly_solver_oddness_and_signed_turns` passes in f32/f64: all six anomaly maps, elliptic/hyperbolic root solvers and both Barker maps; eight arguments, eccentricities 0, 1/2, 1-eps and 1+eps, 2, 4; periodic maps preserve turns -2, -1, 1, 2. Oddness bound 64 eps (1+abs(positive)+abs(negative)); signed-turn bound 128 eps (1+abs(expected)) includes shifted-input range reduction. Arbitrarily large means and complete near-parabolic continuity matrices remain unproved. |
@@ -459,7 +522,7 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D3.26 | yes | `tests/sverif.rs::closure::singular_times_body_positions_and_drift_extremes` rejects n tof = k pi, k=1 to 4 in f32/f64; existing `added::clohessy_wiltshire_edges_and_properties` covers invalid arguments and zero-time identity. This finite sample does not sweep every planar-determinant root. |
 | D3.27 | yes | `tests/sverif.rs::closure::singular_times_body_positions_and_drift_extremes` exercises signed minimum subnormal, minimum normal and maximum finite da in f32/f64; finite small drifts and explicit NoValue on overflow. Existing invalid-input tests remain enabled. |
 | D3.28 | yes | `tests/sverif.rs::closure::singular_times_body_positions_and_drift_extremes` calls acceleration and Jacobi at both bodies, m=1/2, in f32/f64; each returns InvalidInput(r), as spec/three_body.yaml requires. Existing added-family tests cover other invalid scales and parts. |
-| D3.29 | CHECKED WITH LIMITS | `tests/sverif.rs`: closure::lagrange_points_reject_unrepresentable_collinear_separation. Limit: smallest normal and subnormal m in both precisions now give NoValue; L1/L2 separations round to the secondary coordinate, so returning five distinct rest points is impossible in that output representation. Resolved epsilon-scale and half-mass cases retain strict ordering. C transport proof: capi/tests/sverif.rs::unresolved_lagrange_points_preserve_output_and_recover. |
+| D3.29 | CHECKED WITH LIMITS | closure::lagrange_points_reject_unrepresentable_collinear_separation and capi/tests/sverif.rs::unresolved_lagrange_points_preserve_output_and_recover pass. LIMIT: at minimum normal/subnormal mass ratios, NoValue replaces unresolved coordinates; the literal checklist requirement for ordered finite points at f32 MIN_POSITIVE remains unsatisfied. Resolvable samples retain order; F1 grade B. |
 | D3.30 | yes | `tests/sverif.rs::added::covariance_edges_and_properties`: dt = 0 identity, skew, negative diagonal, NaN entry, mu = 0, NaN dt. |
 | D3.31 | yes | `tests/sverif.rs::added::tle_checksum_and_bad_lines`. |
 | D3.32 | yes | `tests/sgp4.rs` passes all seven tests, including `given_invalid_elements_when_initialized_then_named_errors`, period-boundary rejection, nonfinite inputs and decaying published cases. |
@@ -472,9 +535,9 @@ Base commit dcedaabb88be79ab9d5c328b13c6d8511dcb112e. Date 2026-12-06. The earli
 | D4.26 | yes | `tests/sverif.rs::closure::cw_and_two_body_preserve_phase_volume` computes two-body determinants at five signed times with the same 4096 eps rounding budget; `tests/three_body_covariance.rs::matrix_determinant_inverse_and_identity` and `covariance_errors_and_symmetry` pass. The inverse uses the propagated endpoint as its initial state. |
 | D4.27 | yes | `tests/sverif.rs::added::ground_track_and_hill_properties`. |
 | D4.28 | CHECKED WITH LIMITS | The same eight-module closure test checks propagate-form value bits; enabled tests in `tests/uncertain_anomaly.rs` and `tests/uncertain_maneuver_stumpff.rs` separately check measured u-form bits. Other element/rate suites also pass; no blanket all-form claim is made. |
-| D5.14 | SKIPPED | not checked in this row. |
-| D5.15 | SKIPPED | not checked in this row. |
-| D6.6 | SKIPPED | not checked in this row. |
+| D5.14 | SKIPPED | Current language-name and page checks are retried, but a complete C/wasm/Go/Python declaration, signature and unsupported-name comparison is not established. Python replay explicitly excludes 23 relative/low-thrust/three-body/covariance functions. F2 remains B. |
+| D5.15 | CHECKED WITH GAPS | Current core/C and binding runs are recorded in the closing recheck. Unrun added-family surfaces and unreachable-error paths retain explicit limits; historical success is not a current run. F2 remains B. |
+| D6.6 | SKIPPED | Inspection confirms the passing 55-function F3 audit excludes low_thrust, relative, three_body, covariance, tle, sgp4, lambert_izzo and *_u modules. A complete per-function units/domain/error/precision/read-status audit of those bodies is still required. F2 grade B. |
 | D6.7 | yes | `python3 -I tools/bibliography.py --check` passes on this head. This checks register entries and method anchors; it supplies no unread citation locator. |
 | D7.9 | yes | `cargo test --offline --test sverif` ran in 15.6 s in all; the nine new tests ran in 0.01 s; `git diff` shows no change in `src/`. |
 | D7.10 | yes | First line of `tests/sverif/generated/fresh_points.tsv` names the generator, date and mpmath version; the oracle is `tools/oracle` (mpmath at 60 digits); new rows 138. |
@@ -762,4 +825,4 @@ Remaining limits: D1.23 and D2.20 still need complete semantic/coefficient audit
 Focused execution results are listed in `docs/sverif/followups.md`; an unrun check is never a pass.
 
 
-SVERIF: B 2026-12-26 804e2675bbc437ed9aab1b7f6e6d9ef78eee6c23
+SVERIF: B 2026-12-31 684fa2904b303a665c4d3c05bf36c93662c86aaa
