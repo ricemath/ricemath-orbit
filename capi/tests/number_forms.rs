@@ -140,3 +140,16 @@ fn float_overflow_is_an_error_and_double_keeps_the_value() {
     );
     assert!(wide > f64::from(f32::MAX));
 }
+
+#[test]
+fn python_linker_keeps_every_c_number_form() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap();
+    let status = Command::new("python3")
+        .args(["-I", "tools/gen_keep.py", "--check"])
+        .current_dir(root)
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
