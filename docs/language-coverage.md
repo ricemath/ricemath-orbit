@@ -7,3 +7,4 @@ technical reason. The tool `tools/check_language_functions.py` checks the table 
 
 | language | function | reason |
 | --- | --- | --- |
+| excel-xll | sgp4_init | Returns an opaque rm_orbit_sgp4 record of 64 uint64 words; numeric cells cannot preserve every word exactly and this XLL has no opaque model handle interface. |
