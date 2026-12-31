@@ -2124,7 +2124,9 @@ fn worked_output_after(heading: &str) -> Result<String, String> {
     let (_, tail) = tail
         .split_once("Printed result:\n\n```text\n")
         .ok_or_else(|| format!("missing printed result after {heading}"))?;
-    let (block, _) = tail.split_once("\n```").ok_or("unterminated printed result")?;
+    let (block, _) = tail
+        .split_once("\n```")
+        .ok_or("unterminated printed result")?;
     Ok(format!("{block}\n"))
 }
 
