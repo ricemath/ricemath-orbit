@@ -76,7 +76,8 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if isinstance(value, tuple) and hasattr(value, "_asdict"):
-        value = dict(zip(vars(type(value))["_fields"], value, strict=True))  # a named tuple is a record
+        names = vars(type(value))["_fields"]  # a named tuple is a record
+        value = dict(zip(names, value, strict=True))
     elif dataclasses.is_dataclass(value) and not isinstance(value, type):
         value = {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
     if isinstance(value, dict):
