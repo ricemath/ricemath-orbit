@@ -1,4 +1,6 @@
 //! Release workflow checks, read as text at run time.
+
+#![cfg(unix)]
 //! Given each workflow, when it is read, then each program it calls is installed in the same job.
 //! Given an undefined `$LIB_` name, when the test runs, then it fails and names it.
 //! Given the tag-check step of cpan.yml, when run with bash, then v0.2.0 and perl-v0.2.0 pass and v0.2.1 fails.
