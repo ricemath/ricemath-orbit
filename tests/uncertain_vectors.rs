@@ -108,7 +108,8 @@ fn cw_forms_agree_with_differences() {
             relative::cw_two_impulse([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).unwrap();
         [a, b].concat()
     };
-    let (d1, d2) = relative::cw_two_impulse::<f64>([100.0, 0.0, 0.0], [0.0; 3], 0.0011, 2000.0).unwrap();
+    let (d1, d2) =
+        relative::cw_two_impulse::<f64>([100.0, 0.0, 0.0], [0.0; 3], 0.0011, 2000.0).unwrap();
     for j in 0..6 {
         let want: f64 = if j < 3 { d1[j] } else { d2[j - 3] };
         assert_eq!(s[j].value.to_bits(), want.to_bits());

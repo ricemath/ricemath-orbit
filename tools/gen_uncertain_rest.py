@@ -25,7 +25,14 @@ HEAD = "// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv.
 
 def grouped(number: str) -> str:
     """Put `_` between groups of three digits, as clippy wants it."""
-    return re.sub(r"^(-?)(\d{5,})(?=\.|$)", lambda m: m[1] + f"{int(m[2]):_}", number)
+    m = re.fullmatch(r"(-?)(\d+)(?:\.(\d+))?([eE]-?\d+)?", number)
+    if not m:
+        return number
+    whole = f"{int(m[2]):_}" if len(m[2]) >= 5 else m[2]
+    frac = m[3] or ""
+    if len(frac) >= (4 if "_" in whole else 5):
+        frac = "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    return m[1] + whole + ("." + frac if m[3] is not None else "") + (m[4] or "")
 
 
 def signature(module: str, name: str) -> dict[str, Any]:

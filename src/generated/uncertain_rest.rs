@@ -96,7 +96,7 @@ pub fn edelbaum_start_yaw_u(
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_orbit::uncertain_rest::constant_acceleration_time_u(m(3.0, 0.01), m(1.0e-3, 0.000003)).unwrap();
+/// let r = ricemath_orbit::uncertain_rest::constant_acceleration_time_u(m(3.0, 0.01), m(1.0e-3, 0.000_003)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn constant_acceleration_time_u(
@@ -134,7 +134,7 @@ pub fn constant_acceleration_time_u(
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_orbit::uncertain_rest::oberth_excess_speed_u(m(1.0, 0.002), m(1.0, 0.002), m(7000.0, 7.0), m(398_600.4418, 0.4)).unwrap();
+/// let r = ricemath_orbit::uncertain_rest::oberth_excess_speed_u(m(1.0, 0.002), m(1.0, 0.002), m(7000.0, 7.0), m(398_600.441_8, 0.4)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn oberth_excess_speed_u(
@@ -179,7 +179,7 @@ pub fn oberth_excess_speed_u(
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_orbit::uncertain_rest::ground_track_shift_u(m(5400.0, 10.0), m(7.2921159e-5, 1.0e-7)).unwrap();
+/// let r = ricemath_orbit::uncertain_rest::ground_track_shift_u(m(5400.0, 10.0), m(7.292_115_9e-5, 1.0e-7)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn ground_track_shift_u(
@@ -217,7 +217,7 @@ pub fn ground_track_shift_u(
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_orbit::uncertain_rest::repeat_ground_track_semi_major_axis_u(15, 1, m(7.2921159e-5, 1.0e-8), m(398_600.4418, 0.4)).unwrap();
+/// let r = ricemath_orbit::uncertain_rest::repeat_ground_track_semi_major_axis_u(15, 1, m(7.292_115_9e-5, 1.0e-8), m(398_600.441_8, 0.4)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn repeat_ground_track_semi_major_axis_u(
@@ -297,7 +297,7 @@ pub fn hill_drift_per_orbit_u(da: Measured<f64>) -> Result<Uncertain<f64>, Uncer
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_orbit::uncertain_rest::hill_drift_rate_u(m(0.001, 0.000003), m(10.0, 0.03)).unwrap();
+/// let r = ricemath_orbit::uncertain_rest::hill_drift_rate_u(m(0.001, 0.000_003), m(10.0, 0.03)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn hill_drift_rate_u(

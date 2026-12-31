@@ -99,7 +99,7 @@ fn edelbaum_start_yaw_u_agrees_with_monte_carlo() {
 fn constant_acceleration_time_u_agrees_with_monte_carlo() {
     let r = ricemath_orbit::uncertain_rest::constant_acceleration_time_u(
         m(3.0, 0.01),
-        m(1.0e-3, 0.000003),
+        m(1.0e-3, 0.000_003),
     )
     .unwrap();
     let f = |[a0, a1]: &[f64; 2]| {
@@ -108,7 +108,7 @@ fn constant_acceleration_time_u_agrees_with_monte_carlo() {
     check(
         "constant_acceleration_time",
         [3.0, 1.0e-3],
-        [0.01, 0.000003],
+        [0.01, 0.000_003],
         f,
         [(r.value, r.std_dev)],
     );
@@ -120,7 +120,7 @@ fn oberth_excess_speed_u_agrees_with_monte_carlo() {
         m(1.0, 0.002),
         m(1.0, 0.002),
         m(7000.0, 7.0),
-        m(398_600.4418, 0.4),
+        m(398_600.441_8, 0.4),
     )
     .unwrap();
     let f = |[a0, a1, a2, a3]: &[f64; 4]| {
@@ -128,7 +128,7 @@ fn oberth_excess_speed_u_agrees_with_monte_carlo() {
     };
     check(
         "oberth_excess_speed",
-        [1.0, 1.0, 7000.0, 398_600.4418],
+        [1.0, 1.0, 7000.0, 398_600.441_8],
         [0.002, 0.002, 7.0, 0.4],
         f,
         [(r.value, r.std_dev)],
@@ -139,7 +139,7 @@ fn oberth_excess_speed_u_agrees_with_monte_carlo() {
 fn ground_track_shift_u_agrees_with_monte_carlo() {
     let r = ricemath_orbit::uncertain_rest::ground_track_shift_u(
         m(5400.0, 10.0),
-        m(7.2921159e-5, 1.0e-7),
+        m(7.292_115_9e-5, 1.0e-7),
     )
     .unwrap();
     let f = |[a0, a1]: &[f64; 2]| {
@@ -147,7 +147,7 @@ fn ground_track_shift_u_agrees_with_monte_carlo() {
     };
     check(
         "ground_track_shift",
-        [5400.0, 7.2921159e-5],
+        [5400.0, 7.292_115_9e-5],
         [10.0, 1.0e-7],
         f,
         [(r.value, r.std_dev)],
@@ -159,8 +159,8 @@ fn repeat_ground_track_semi_major_axis_u_agrees_with_monte_carlo() {
     let r = ricemath_orbit::uncertain_rest::repeat_ground_track_semi_major_axis_u(
         15,
         1,
-        m(7.2921159e-5, 1.0e-8),
-        m(398_600.4418, 0.4),
+        m(7.292_115_9e-5, 1.0e-8),
+        m(398_600.441_8, 0.4),
     )
     .unwrap();
     let f = |[a2, a3]: &[f64; 2]| {
@@ -171,7 +171,7 @@ fn repeat_ground_track_semi_major_axis_u_agrees_with_monte_carlo() {
     };
     check(
         "repeat_ground_track_semi_major_axis",
-        [7.2921159e-5, 398_600.4418],
+        [7.292_115_9e-5, 398_600.441_8],
         [1.0e-8, 0.4],
         f,
         [(r.value, r.std_dev)],
@@ -193,14 +193,14 @@ fn hill_drift_per_orbit_u_agrees_with_monte_carlo() {
 
 #[test]
 fn hill_drift_rate_u_agrees_with_monte_carlo() {
-    let r = ricemath_orbit::uncertain_rest::hill_drift_rate_u(m(0.001, 0.000003), m(10.0, 0.03))
+    let r = ricemath_orbit::uncertain_rest::hill_drift_rate_u(m(0.001, 0.000_003), m(10.0, 0.03))
         .unwrap();
     let f =
         |[a0, a1]: &[f64; 2]| [ricemath_orbit::relative::hill_drift_rate::<f64>(*a0, *a1).unwrap()];
     check(
         "hill_drift_rate",
         [0.001, 10.0],
-        [0.000003, 0.03],
+        [0.000_003, 0.03],
         f,
         [(r.value, r.std_dev)],
     );

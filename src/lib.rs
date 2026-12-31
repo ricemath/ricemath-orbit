@@ -58,9 +58,9 @@ mod stumpff_u;
 mod types;
 
 mod numeric_slope;
-pub mod uncertain_vectors;
 #[path = "generated/uncertain_rest.rs"]
 pub mod uncertain_rest;
+pub mod uncertain_vectors;
 
 pub mod anomaly;
 pub mod classical;
