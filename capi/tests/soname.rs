@@ -50,7 +50,9 @@ fn library_or_skip() -> Option<PathBuf> {
         exe.ancestors().any(|path| {
             path.file_name().is_some_and(|name| name == "target")
                 && path.parent().is_some_and(|parent| {
-                    parent.file_name().is_some_and(|name| name.to_string_lossy().contains('-'))
+                    parent
+                        .file_name()
+                        .is_some_and(|name| name.to_string_lossy().contains('-'))
                 })
         })
     });
@@ -65,28 +67,42 @@ fn library_or_skip() -> Option<PathBuf> {
 /// The dynamic section of a file, as text, from readelf -d.
 fn dynamic_section(path: &Path) -> Result<String, Box<dyn Error>> {
     let out = Command::new("readelf").arg("-d").arg(path).output()?;
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        path.display()
+    );
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 /// The names in the NEEDED entries of a dynamic section.
 fn needed(section: &str) -> Vec<String> {
-    section.lines().filter(|l| l.contains("(NEEDED)"))
-        .filter_map(|l| l.split('[').nth(1)?.split(']').next().map(str::to_owned)).collect()
+    section
+        .lines()
+        .filter(|l| l.contains("(NEEDED)"))
+        .filter_map(|l| l.split('[').nth(1)?.split(']').next().map(str::to_owned))
+        .collect()
 }
 
 #[test]
 fn soname_is_the_short_name() -> TestResult {
-    let Some(lib) = library_or_skip() else { return Ok(()); };
+    let Some(lib) = library_or_skip() else {
+        return Ok(());
+    };
     let section = dynamic_section(&lib)?;
     let expected = format!("Library soname: [{SHORT_NAME}]");
-    assert!(section.contains(&expected), "SONAME is not {SHORT_NAME}:\n{section}");
+    assert!(
+        section.contains(&expected),
+        "SONAME is not {SHORT_NAME}:\n{section}"
+    );
     Ok(())
 }
 
 #[test]
 fn program_linked_by_full_path_needs_only_the_short_name() -> TestResult {
-    let Some(lib) = library_or_skip() else { return Ok(()); };
+    let Some(lib) = library_or_skip() else {
+        return Ok(());
+    };
     let dir = std::env::temp_dir().join(format!("capi-soname-{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let exe = dir.join("smoke");
@@ -102,7 +118,13 @@ fn program_linked_by_full_path_needs_only_the_short_name() -> TestResult {
     assert!(status.success(), "linking with the full path failed");
     let names = needed(&dynamic_section(&exe)?);
     let _ = std::fs::remove_dir_all(&dir);
-    assert!(names.iter().any(|n| n == SHORT_NAME), "NEEDED has no {SHORT_NAME}: {names:?}");
-    assert!(names.iter().all(|n| !n.contains('/')), "NEEDED has a path: {names:?}");
+    assert!(
+        names.iter().any(|n| n == SHORT_NAME),
+        "NEEDED has no {SHORT_NAME}: {names:?}"
+    );
+    assert!(
+        names.iter().all(|n| !n.contains('/')),
+        "NEEDED has a path: {names:?}"
+    );
     Ok(())
 }
