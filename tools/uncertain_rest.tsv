@@ -1,0 +1,13 @@
+#set crate ricemath_orbit
+low_thrust::edelbaum_delta_v	7.0; 7.0; 0.1	0.01; 0.01; 0.0005
+low_thrust::edelbaum_start_yaw	7.0; 7.0; 0.1	0.01; 0.01; 0.0005
+low_thrust::constant_acceleration_time	3.0; 1.0e-3	0.01; 0.000003
+low_thrust::oberth_excess_speed	1.0; 1.0; 7000.0; 398600.4418	0.002; 0.002; 7.0; 0.4
+low_thrust::ground_track_shift	5400.0; 7.2921159e-5	10.0; 1.0e-7
+low_thrust::repeat_ground_track_semi_major_axis	15; 1; 7.2921159e-5; 398600.4418	-; -; 1.0e-8; 0.4
+relative::hill_drift_per_orbit	1.0	0.003
+relative::hill_drift_rate	0.001; 10.0	0.000003; 0.03
+three_body::cr3bp_mass_ratio	81.0; 1.0	0.2; 0.003
+three_body::cr3bp_angular_rate	4.0e14; 3.84e8	1.0e12; 1.0e6
+three_body::cr3bp_time_to_si	2.0; 0.5	0.005; 0.001
+three_body::cr3bp_time_from_si	4.0; 0.5	0.01; 0.001

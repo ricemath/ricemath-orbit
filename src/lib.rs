@@ -57,6 +57,10 @@ mod propagate_u;
 mod stumpff_u;
 mod types;
 
+mod numeric_slope;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
+
 pub mod anomaly;
 pub mod classical;
 pub mod covariance;
