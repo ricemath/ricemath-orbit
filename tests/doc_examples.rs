@@ -2221,3 +2221,60 @@ fn worked_examples_printed_results_match_page() -> Result<(), Box<dyn core::erro
     assert_eq!(python_examples, 3, "expected all Python examples to run");
     Ok(())
 }
+
+#[test]
+fn readme_example_eccentric_from_mean_batch() -> Result<(), Box<dyn core::error::Error>> {
+    // Given table columns, when the documented batch runs, then its printed status matches.
+    let mut out = [0.0; 2];
+    println!(
+        "{:?}",
+        ricemath_orbit::batch::eccentric_from_mean_batch(&[0.25, 0.5], &[0.4, 0.4], &mut out)
+    );
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `eccentric_from_mean_batch`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_true_from_mean_batch() -> Result<(), Box<dyn core::error::Error>> {
+    // Given table columns, when the documented batch runs, then its printed status matches.
+    let mut out = [0.0; 2];
+    println!(
+        "{:?}",
+        ricemath_orbit::batch::true_from_mean_batch(&[0.25, 0.5], &[0.4, 0.4], &mut out)
+    );
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `true_from_mean_batch`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_stumpff_c2_batch() -> Result<(), Box<dyn core::error::Error>> {
+    // Given table columns, when the documented batch runs, then its printed status matches.
+    let mut out = [0.0; 2];
+    println!(
+        "{:?}",
+        ricemath_orbit::batch::stumpff_c2_batch(&[0.25, 0.5], &mut out)
+    );
+    assert_eq!(take_out(), readme_output_after("### `stumpff_c2_batch`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_angular_rate_batch() -> Result<(), Box<dyn core::error::Error>> {
+    // Given table columns, when the documented batch runs, then its printed status matches.
+    let mut out = [0.0; 2];
+    println!(
+        "{:?}",
+        ricemath_orbit::batch::cr3bp_angular_rate_batch(&[1.0, 2.0], &[0.5, 0.75], &mut out)
+    );
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_angular_rate_batch`\n")?
+    );
+    Ok(())
+}
