@@ -136,7 +136,10 @@ fn number_type_examples_block_1() {
 fn number_type_examples_block_2() {
     use ricemath_orbit::kepler::eccentric_from_mean_ratio;
 
-    println!("{:?}", eccentric_from_mean_ratio((1_i64, 2_i64), (1_i64, 2_i64))); // Ok(0.887862211570866)
+    println!(
+        "{:?}",
+        eccentric_from_mean_ratio((1_i64, 2_i64), (1_i64, 2_i64))
+    ); // Ok(0.887862211570866)
 }
 
 #[test]
