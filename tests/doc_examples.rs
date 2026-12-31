@@ -2133,13 +2133,13 @@ fn worked_output_after(heading: &str) -> Result<String, String> {
 #[test]
 fn worked_examples_printed_results_match_page() -> Result<(), Box<dyn core::error::Error>> {
     // Given the worked examples, when their Rust calculations run, then each printed result matches.
+    use ricemath_orbit::{State, kepler::eccentric_from_mean, maneuver::hohmann, propagate};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("docs/pages").is_dir() {
         eprintln!("docs/pages is absent in this unpacked crate; skipping page example check");
         return Ok(());
     }
 
-    use ricemath_orbit::{State, kepler::eccentric_from_mean, maneuver::hohmann, propagate};
     let eccentric_anomaly = eccentric_from_mean(1.0_f64, 0.5)?;
     println!("E = {eccentric_anomaly:.6} rad");
     assert_eq!(
