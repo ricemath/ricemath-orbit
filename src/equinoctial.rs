@@ -529,3 +529,8 @@ pub fn true_longitude_from_mean<T: Float>(f: T, g: T, mean_longitude: T) -> Resu
         crate::anomaly::true_from_eccentric(eccentric - lp, e)? + lp,
     ))
 }
+
+#[rustfmt::skip]
+#[path = "generated/equinoctial.rs"]
+mod forms;
+pub use forms::*;

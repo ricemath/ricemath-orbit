@@ -357,3 +357,8 @@ pub fn propagate_covariance_with_noise<T: Float>(
     });
     finite_matrix(out)
 }
+
+#[rustfmt::skip]
+#[path = "generated/covariance.rs"]
+mod forms;
+pub use forms::*;

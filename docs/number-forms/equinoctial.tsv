@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+equinoctial_to_state	yes	native	yes	rounded	yes		Equinoctial { p: 7000.0_f64, f: 0.1, g: 0.1, h: 0.1, k: 0.1, l: 0.5 }, 398600.4418	
+state_to_equinoctial	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398600.4418	uncertain: to do
+classical_to_equinoctial	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+equinoctial_to_classical	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+mean_longitude_from_true	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
+eccentric_longitude_from_mean	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
+true_longitude_from_mean	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	

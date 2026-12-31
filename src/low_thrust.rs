@@ -319,3 +319,8 @@ fn turns<T: Float>(k: u32) -> T {
     T::from(u16::from_le_bytes([hi1, hi2])) * T::from(256) * T::from(256)
         + T::from(u16::from_le_bytes([lo1, lo2]))
 }
+
+#[rustfmt::skip]
+#[path = "generated/low_thrust.rs"]
+mod forms;
+pub use forms::*;

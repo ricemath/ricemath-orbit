@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+lambert	yes	native	-	rounded	yes		[7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 2000.0, 398600.4418, Direction::Prograde	uncertain: to do
+lambert_multi	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 10.0, 1.0, Direction::Prograde, 1, false	uncertain: to do
+lambert_min_energy	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, Direction::Prograde	uncertain: to do
+lambert_parabolic_time	yes	native	-	rounded	yes		[7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 398600.4418, Direction::Prograde	uncertain: to do

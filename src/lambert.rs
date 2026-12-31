@@ -603,6 +603,11 @@ fn bound_geometry<T: Float>(
     Ok((perimeter * T::HALF, difference, chord, short))
 }
 
+#[rustfmt::skip]
+#[path = "generated/lambert.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::TimeEquation;

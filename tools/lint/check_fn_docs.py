@@ -125,6 +125,8 @@ def main() -> int:
     """Check every Rust file beneath the crate's src directory."""
     faults: list[str] = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        if "generated" in path.relative_to(ROOT / "src").parts:
+            continue  # the number-forms tool writes these files and their documentation
         faults.extend(check_source(path.relative_to(ROOT).as_posix(), path.read_text("utf-8")))
     for fault in faults:
         print(fault)

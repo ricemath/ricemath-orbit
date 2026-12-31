@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+classical_to_state	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398600.4418	
+state_to_classical	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398600.4418	uncertain: to do
+classical_to_delaunay	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398600.4418	
+delaunay_to_classical	yes	native	yes	rounded	yes		Delaunay { big_l: 1.0_f64, big_g: 0.9, big_h: 0.8, l: 0.1, g: 0.2, h: 0.3 }, 1.0	
+flight_path_angle	yes	native	yes	rounded	yes		0.0_f64, 0.5	
+radius_at_true	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.5	
+speed_at_true	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.5, 4.0	
+true_at_radius	yes	native	yes	rounded	yes		2.0_f64, 1.0, 1.0	
