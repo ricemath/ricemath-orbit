@@ -37,7 +37,6 @@ cr3bp_angular_rate: excel-xll
 cr3bp_angular_rate_f32: ada cobol excel excel-xll go matlab wasm
 cr3bp_from_si: excel-xll
 cr3bp_from_si_f32: ada cobol excel excel-xll go matlab wasm
-cr3bp_mass_ratio: excel-xll
 cr3bp_mass_ratio_f32: ada cobol excel excel-xll go matlab wasm
 cr3bp_time_from_si: excel-xll
 cr3bp_time_from_si_f32: ada cobol excel excel-xll go matlab wasm

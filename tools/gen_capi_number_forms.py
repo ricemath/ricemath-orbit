@@ -3,6 +3,7 @@
 import csv
 import importlib
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -19,7 +20,7 @@ REASON = (
 )
 
 
-def inventory():
+def inventory() -> tuple[list[dict[str, str]], dict[str, tuple[str, str, str, str]]]:
     """Read the indexed forms and match their existing C declarations."""
     source = (ROOT / "capi/src/lib.rs").read_text()
     sigs = capi.signatures(source)
@@ -32,12 +33,7 @@ def inventory():
     return rows, exports
 
 
-def rust_type(kind):
-    """Convert a C result type to its Rust ABI spelling."""
-    return kind
-
-
-def wrapper(row, export, suffix):
+def wrapper(row: dict[str, str], export: tuple[str, str, str, str], suffix: str) -> str:
     """Write one scalar-input export, reusing the core mathematics and boundary."""
     name, args, _, _ = export
     params = [x.split(": ", 1) for x in capi.split(args)]
@@ -65,7 +61,6 @@ def wrapper(row, export, suffix):
     decl += [f"out: *mut {result}", "detail: *mut RmOrbitErrorDetail"]
     core = f"ricemath_orbit::{row['module']}::{row['function']}"
     if exact:
-        value = f"{core}_ratio({', '.join(call)})?.pipe_narrow()"
         value = f"narrow({core}_ratio({', '.join(call)})?)"
     else:
         value = f"{core}({', '.join(call)})"
@@ -89,7 +84,7 @@ pub unsafe extern "C" fn {name}_{suffix}({", ".join(decl)}) -> i32 {{
 """
 
 
-def test(row, export):
+def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     """Exercise each scalar form using the indexed example, and invalid exact inputs."""
     name, args, _, _ = export
     params = [x.split(": ", 1) for x in capi.split(args)][:-2]
@@ -111,7 +106,8 @@ def test(row, export):
     for suffix, values in [("ratio", exact_args), ("i64", integer_args)]:
         statements.append(f"""let mut out = core::mem::MaybeUninit::<{out}>::uninit();
         // SAFETY: output is aligned, writable, and detail is null.
-        let status = unsafe {{ {name}_{suffix}({", ".join(values)}, out.as_mut_ptr(), core::ptr::null_mut()) }};""")
+        let status = unsafe {{ {name}_{suffix}({", ".join(values)},
+            out.as_mut_ptr(), core::ptr::null_mut()) }};""")
         # Ratios use exactly the indexed arguments; integers use the same numerators divided down.
         expected = (
             plain
@@ -145,29 +141,33 @@ def test(row, export):
         else:
             statements.append(f"""let mut expected = core::mem::MaybeUninit::<{result}>::uninit();
         // SAFETY: output is aligned, writable, and detail is null.
-        let expected_status = unsafe {{ {name}({", ".join(expected)}, expected.as_mut_ptr(), core::ptr::null_mut()) }};
+        let expected_status = unsafe {{ {name}({", ".join(expected)},
+            expected.as_mut_ptr(), core::ptr::null_mut()) }};
         assert_eq!(status, expected_status);
         if status == 0 {{
             // SAFETY: both calls succeeded and initialized their outputs.
-            assert_eq!(format!("{{:?}}", unsafe {{ out.assume_init() }}), format!("{{:?}}", unsafe {{ expected.assume_init() }}));
+            let actual = unsafe {{ out.assume_init() }};
+            // SAFETY: the expected call succeeded.
+            let expected = unsafe {{ expected.assume_init() }};
+            assert_eq!(format!("{{actual:?}}"), format!("{{expected:?}}"));
         }}""")
     # Check every real argument, so a later parameter cannot bypass validation.
     for i, (_, kind) in enumerate(params):
         if kind != "f64":
             continue
-        for suffix, values, bad in [
+        for suffix, originals, bad in [
             ("ratio", exact_args, "RmRatio { num: 1, den: 0 }"),
             ("i64", integer_args, "9_007_199_254_740_993_i64"),
             ("ratio", exact_args, "RmRatio { num: 9_007_199_254_740_993, den: 1 }"),
         ]:
-            if suffix == "i64" or "den: 1 }" in bad:
-                if row["ratio"] == "exact":
-                    continue
-            values = list(values)
+            if (suffix == "i64" or "den: 1 }" in bad) and row["ratio"] == "exact":
+                continue
+            values = list(originals)
             values[i] = bad
             statements.append(f"""let mut out = core::mem::MaybeUninit::<{out}>::uninit();
         // SAFETY: output is aligned and writable; null detail is permitted.
-        assert_ne!(unsafe {{ {name}_{suffix}({", ".join(values)}, out.as_mut_ptr(), core::ptr::null_mut()) }}, 0);""")
+        assert_ne!(unsafe {{ {name}_{suffix}({", ".join(values)},
+            out.as_mut_ptr(), core::ptr::null_mut()) }}, 0);""")
     # The existing f32 binding must agree with the core on the example.
     values = [
         f"f32::from_bits({struct.unpack('<I', struct.pack('<f', float(forms.number(x))))[0]})"
@@ -177,12 +177,13 @@ def test(row, export):
     ]
     statements.append(f"""let mut out = core::mem::MaybeUninit::uninit();
         // SAFETY: output is aligned and writable; null detail is permitted.
-        let status = unsafe {{ {name}_f32({", ".join(values)}, out.as_mut_ptr(), core::ptr::null_mut()) }};
+        let status = unsafe {{ {name}_f32({", ".join(values)},
+            out.as_mut_ptr(), core::ptr::null_mut()) }};
         assert!(status == 0 || status == RM_ORBIT_NO_VALUE);""")
     return f"#[test]\nfn {row['function']}_forms() {{\n" + "\n".join(statements) + "\n}\n"
 
 
-def outputs():
+def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
     """Return generated code, header additions, tests and the exclusions page."""
     rows, exports = inventory()
     code, tests, declarations, exclusions = [], [], [], []
@@ -207,20 +208,25 @@ def outputs():
     return code, tests, declarations, exclusions
 
 
-def main():
+def main() -> None:
     """Write generated artifacts or check them without a mutation."""
     code, tests, declarations, exclusions = outputs()
     source = BANNER + "\n" + "\n".join(code)
     ran = subprocess.run(
-        ["rustfmt", "--edition", "2024"], input=source, text=True, capture_output=True, check=True
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        input=source,
+        text=True,
+        capture_output=True,
+        check=True,
     ).stdout
     test_source = (
         BANNER
-        + "//! Indexed examples and boundary inputs for the C number forms.\nuse ricemath_orbit_capi::*;\n\n"
+        + "//! Indexed examples and boundary inputs for the C number forms.\n"
+        + "use ricemath_orbit_capi::*;\n\n"
         + "\n".join(tests)
     )
     test_source = subprocess.run(
-        ["rustfmt", "--edition", "2024"],
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
         input=test_source,
         text=True,
         capture_output=True,

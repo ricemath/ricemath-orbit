@@ -22,10 +22,10 @@ fn true_from_eccentric_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -39,10 +39,10 @@ fn true_from_eccentric_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -169,10 +169,10 @@ fn eccentric_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -186,10 +186,10 @@ fn eccentric_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -314,10 +314,10 @@ fn mean_from_eccentric_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -331,10 +331,10 @@ fn mean_from_eccentric_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -461,10 +461,10 @@ fn true_from_hyperbolic_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -478,10 +478,10 @@ fn true_from_hyperbolic_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -606,10 +606,10 @@ fn hyperbolic_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -623,10 +623,10 @@ fn hyperbolic_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -753,10 +753,10 @@ fn mean_from_hyperbolic_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -770,10 +770,10 @@ fn mean_from_hyperbolic_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -898,10 +898,10 @@ fn flight_path_angle_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -915,10 +915,10 @@ fn flight_path_angle_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -1038,10 +1038,10 @@ fn radius_at_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -1055,10 +1055,10 @@ fn radius_at_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -1238,10 +1238,10 @@ fn speed_at_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -1262,10 +1262,10 @@ fn speed_at_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -1495,10 +1495,10 @@ fn true_at_radius_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -1512,10 +1512,10 @@ fn true_at_radius_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -1693,10 +1693,10 @@ fn mean_longitude_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -1717,10 +1717,10 @@ fn mean_longitude_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -1898,10 +1898,10 @@ fn eccentric_longitude_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -1922,10 +1922,10 @@ fn eccentric_longitude_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -2103,10 +2103,10 @@ fn true_longitude_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -2127,10 +2127,10 @@ fn true_longitude_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -2314,10 +2314,10 @@ fn j2_rates_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -2340,10 +2340,10 @@ fn j2_rates_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -2719,10 +2719,10 @@ fn sun_synchronous_inclination_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -2755,10 +2755,10 @@ fn sun_synchronous_inclination_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -3134,10 +3134,10 @@ fn nodal_period_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -3161,10 +3161,10 @@ fn nodal_period_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -3540,10 +3540,10 @@ fn apsidal_period_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -3567,10 +3567,10 @@ fn apsidal_period_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -3946,10 +3946,10 @@ fn sun_synchronous_semi_major_axis_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -3982,10 +3982,10 @@ fn sun_synchronous_semi_major_axis_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -4348,10 +4348,10 @@ fn eccentric_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -4365,10 +4365,10 @@ fn eccentric_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -4487,10 +4487,10 @@ fn hyperbolic_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -4504,10 +4504,10 @@ fn hyperbolic_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -4625,10 +4625,10 @@ fn true_from_parabolic_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -4643,10 +4643,10 @@ fn true_from_parabolic_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -4718,10 +4718,10 @@ fn parabolic_mean_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -4736,10 +4736,10 @@ fn parabolic_mean_from_true_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -4811,10 +4811,10 @@ fn true_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -4827,10 +4827,10 @@ fn true_from_mean_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -4963,10 +4963,10 @@ fn time_of_flight_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -4997,10 +4997,10 @@ fn time_of_flight_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -5331,10 +5331,10 @@ fn true_at_time_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -5365,10 +5365,10 @@ fn true_at_time_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -5686,10 +5686,10 @@ fn edelbaum_delta_v_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -5703,10 +5703,10 @@ fn edelbaum_delta_v_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -5878,10 +5878,10 @@ fn edelbaum_start_yaw_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -5896,10 +5896,10 @@ fn edelbaum_start_yaw_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -6169,10 +6169,10 @@ fn oberth_excess_speed_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -6201,10 +6201,10 @@ fn oberth_excess_speed_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -6567,10 +6567,10 @@ fn repeat_ground_track_semi_major_axis_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -6599,10 +6599,10 @@ fn repeat_ground_track_semi_major_axis_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -6747,10 +6747,10 @@ fn hohmann_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -6762,10 +6762,10 @@ fn hohmann_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -6945,10 +6945,10 @@ fn bielliptic_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -6969,10 +6969,10 @@ fn bielliptic_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -7200,10 +7200,10 @@ fn plane_change_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -7216,10 +7216,10 @@ fn plane_change_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -7339,10 +7339,10 @@ fn combined_plane_change_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -7357,10 +7357,10 @@ fn combined_plane_change_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -7532,10 +7532,10 @@ fn departure_delta_v_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -7549,10 +7549,10 @@ fn departure_delta_v_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -7732,10 +7732,10 @@ fn phasing_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -7756,10 +7756,10 @@ fn phasing_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -7941,10 +7941,10 @@ fn rendezvous_phase_angle_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -7959,10 +7959,10 @@ fn rendezvous_phase_angle_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -8144,10 +8144,10 @@ fn universal_anomaly_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -8170,10 +8170,10 @@ fn universal_anomaly_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -8469,10 +8469,10 @@ fn cw_state_transition_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -8486,10 +8486,10 @@ fn cw_state_transition_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -8612,10 +8612,10 @@ fn hill_drift_per_orbit_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -8628,10 +8628,10 @@ fn hill_drift_per_orbit_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -8788,10 +8788,10 @@ fn stumpff_c2_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -8803,10 +8803,10 @@ fn stumpff_c2_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -8873,10 +8873,10 @@ fn stumpff_c3_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -8888,10 +8888,10 @@ fn stumpff_c3_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -9052,10 +9052,10 @@ fn lagrange_points_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitLagrange<f64>>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -9068,10 +9068,10 @@ fn lagrange_points_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<RmOrbitLagrange<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
@@ -9150,10 +9150,10 @@ fn cr3bp_angular_rate_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
@@ -9178,10 +9178,10 @@ fn cr3bp_angular_rate_forms() {
     assert_eq!(status, expected_status);
     if status == 0 {
         // SAFETY: both calls succeeded and initialized their outputs.
-        assert_eq!(
-            format!("{:?}", unsafe { out.assume_init() }),
-            format!("{:?}", unsafe { expected.assume_init() })
-        );
+        let actual = unsafe { out.assume_init() };
+        // SAFETY: the expected call succeeded.
+        let expected = unsafe { expected.assume_init() };
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
     }
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
