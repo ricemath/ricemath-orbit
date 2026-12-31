@@ -47,6 +47,11 @@ fn join<const M: usize>(
 /// let r = ricemath_orbit::uncertain_vectors::scale_u(m(10.0, 0.1), a).unwrap();
 /// assert!(r[1].std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as [`scale`]; see its references.
+/// - Status: complete.
 pub fn scale_u(
     s: Measured<f64>,
     a: [Measured<f64>; 3],
@@ -78,6 +83,11 @@ pub fn scale_u(
 /// let c = ricemath_orbit::uncertain_vectors::jacobi_constant_u(r, v, m(0.01215, 1e-5)).unwrap();
 /// assert!(c.std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as [`jacobi_constant`]; see its references.
+/// - Status: complete.
 pub fn jacobi_constant_u(
     r: [Measured<f64>; 3],
     v: [Measured<f64>; 3],
@@ -116,6 +126,11 @@ pub fn jacobi_constant_u(
 /// let a = ricemath_orbit::uncertain_vectors::cr3bp_acceleration_u(r, v, m(0.01215, 1e-5)).unwrap();
 /// assert!(a[0].std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as [`cr3bp_acceleration`]; see its references.
+/// - Status: complete.
 pub fn cr3bp_acceleration_u(
     r: [Measured<f64>; 3],
     v: [Measured<f64>; 3],
@@ -188,6 +203,11 @@ fn relative_pair(
 /// let s = ricemath_orbit::uncertain_vectors::cw_propagate_u(r0, v0, m(0.00113, 1e-6), m(1700.0, 1.0)).unwrap();
 /// assert!(s[0].std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as [`cw_propagate`]; see its references.
+/// - Status: complete.
 pub fn cw_propagate_u(
     r0: [Measured<f64>; 3],
     v0: [Measured<f64>; 3],
@@ -219,6 +239,11 @@ pub fn cw_propagate_u(
 /// let s = ricemath_orbit::uncertain_vectors::cw_two_impulse_u(r0, v0, m(0.0011, 1e-6), m(2000.0, 1.0)).unwrap();
 /// assert!(s[0].std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as [`cw_two_impulse`]; see its references.
+/// - Status: complete.
 pub fn cw_two_impulse_u(
     r0: [Measured<f64>; 3],
     v0: [Measured<f64>; 3],

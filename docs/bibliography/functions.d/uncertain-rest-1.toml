@@ -1,0 +1,19 @@
+["cr3bp_acceleration_u"]
+kind = "same-as"
+of = "cr3bp_acceleration"
+
+["cw_propagate_u"]
+kind = "same-as"
+of = "cw_propagate"
+
+["cw_two_impulse_u"]
+kind = "same-as"
+of = "cw_two_impulse"
+
+["jacobi_constant_u"]
+kind = "same-as"
+of = "jacobi_constant"
+
+["scale_u"]
+kind = "same-as"
+of = "scale"
