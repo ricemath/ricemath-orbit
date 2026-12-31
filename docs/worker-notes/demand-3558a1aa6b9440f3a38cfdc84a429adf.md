@@ -3,3 +3,4 @@ Read repository rules and the three verification documents before changing the r
 Run focused evidence commands, preserve source and scope limits, and record unresolved limits.
 Update the report, follow-ups and changelog without changing implementation code.
 The factory runs the full gate; this session runs only focused checks.
+Read current report and repair ledger; F1/F2 retain B limits, F3-F7 have executable witnesses. Focused Rust/core/C replay checks started with mw-test.
