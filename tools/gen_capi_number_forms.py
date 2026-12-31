@@ -19,6 +19,18 @@ REASON = (
 )
 
 
+def separated(text: str) -> str:
+    """Group long integral and fractional decimal parts of Rust literals."""
+
+    def group(match: re.Match[str]) -> str:
+        whole, dot, tail = match[0].partition(".")
+        whole = f"{int(whole):_}"
+        tail = "_".join(tail[i : i + 3] for i in range(0, len(tail), 3))
+        return whole + dot + tail
+
+    return re.sub(r"(?<![\w.])\d+(?:\.\d+)?", group, text)
+
+
 def inventory() -> tuple[list[dict[str, str]], dict[str, tuple[str, str, str, str]]]:
     """Read the indexed forms and match their existing C declarations."""
     source = (ROOT / "capi/src/lib.rs").read_text()
@@ -89,6 +101,7 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     params = [x.split(": ", 1) for x in capi.split(args)][:-2]
     examples = forms.split_top(row["example"])
     plain = [re.sub(r"_f64\b", "", x) for x in examples]
+    plain = [separated(x) for x in plain]
     exact_args = []
     integer_args = []
     for (_, t), x in zip(params, examples, strict=True):
@@ -113,7 +126,7 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
             plain
             if suffix == "ratio"
             else [
-                f"{x}.0" if t == "f64" else x
+                separated(f"{x}.0") if t == "f64" else x
                 for (_, t), x in zip(params, integer_args, strict=True)
             ]
         )

@@ -6477,11 +6477,11 @@ fn time_of_flight_ratio_example() {
     // SAFETY: output is aligned, writable, and detail is null.
     let expected_status = unsafe {
         rm_orbit_time_of_flight(
-            7000.0,
+            7_000.0,
             0.1,
             0.0,
             1.0,
-            398600.4418,
+            398_600.441_8,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -6515,11 +6515,11 @@ fn time_of_flight_i64_example() {
     // SAFETY: output is aligned, writable, and detail is null.
     let expected_status = unsafe {
         rm_orbit_time_of_flight(
-            7000.0,
+            7_000.0,
             0.0,
             0.0,
             1.0,
-            398600.0,
+            398_600.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -6942,11 +6942,11 @@ fn true_at_time_ratio_example() {
     // SAFETY: output is aligned, writable, and detail is null.
     let expected_status = unsafe {
         rm_orbit_true_at_time(
-            7000.0,
+            7_000.0,
             0.1,
             0.0,
             100.0,
-            398600.4418,
+            398_600.441_8,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -6980,11 +6980,11 @@ fn true_at_time_i64_example() {
     // SAFETY: output is aligned, writable, and detail is null.
     let expected_status = unsafe {
         rm_orbit_true_at_time(
-            7000.0,
+            7_000.0,
             0.0,
             0.0,
             100.0,
-            398600.0,
+            398_600.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -8039,8 +8039,8 @@ fn oberth_excess_speed_ratio_example() {
         rm_orbit_oberth_excess_speed(
             0.0,
             1.0,
-            7000.0,
-            398600.4418,
+            7_000.0,
+            398_600.441_8,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -8075,8 +8075,8 @@ fn oberth_excess_speed_i64_example() {
         rm_orbit_oberth_excess_speed(
             0.0,
             1.0,
-            7000.0,
-            398600.0,
+            7_000.0,
+            398_600.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -8547,8 +8547,8 @@ fn repeat_ground_track_semi_major_axis_ratio_example() {
         rm_orbit_repeat_ground_track_semi_major_axis(
             15,
             1,
-            7.2921159e-5,
-            398600.4418,
+            7.292_115_9e-5,
+            398_600.441_8,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -8584,7 +8584,7 @@ fn repeat_ground_track_semi_major_axis_i64_example() {
             15,
             1,
             0.0,
-            398600.0,
+            398_600.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -11060,7 +11060,7 @@ fn cw_state_transition_ratio_example() {
     let mut expected = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned, writable, and detail is null.
     let expected_status = unsafe {
-        rm_orbit_cw_state_transition(0.00113, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
+        rm_orbit_cw_state_transition(0.001_13, 0.0, expected.as_mut_ptr(), core::ptr::null_mut())
     };
     assert_eq!(status, expected_status);
     if status == 0 {
@@ -11842,7 +11842,7 @@ fn lagrange_points_ratio_example() {
     // SAFETY: output is aligned, writable, and detail is null.
     let expected_status = unsafe {
         rm_orbit_lagrange_points(
-            0.01215058560962404,
+            0.012_150_585_609_624_04,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -12003,8 +12003,8 @@ fn cr3bp_angular_rate_i64_example() {
     // SAFETY: output is aligned, writable, and detail is null.
     let expected_status = unsafe {
         rm_orbit_cr3bp_angular_rate(
-            400000000000000.0,
-            384000000.0,
+            400_000_000_000_000.0,
+            384_000_000.0,
             expected.as_mut_ptr(),
             core::ptr::null_mut(),
         )
