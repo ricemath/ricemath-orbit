@@ -59,6 +59,8 @@ def wrapper(row, export, suffix):
         value = f'{core}({", ".join(call)})'
         if result.startswith('RmOrbitPair'):
             value += '.map(|(axis, time)| RmOrbitPair { axis, time })'
+        elif result == '[f64; 36]':
+            value += '.map(|m| RmOrbitMatrix6::from(m).m)'
         elif result != 'f64':
             value += '.map(Into::into)'
     names = ', '.join(f'"{p}"' for p, _ in inputs)
@@ -177,7 +179,7 @@ def outputs():
 def main():
     """Write generated artifacts or check them without a mutation."""
     code, tests, declarations, exclusions = outputs()
-    source = BANNER + 'use super::*;\n\n' + '\n'.join(code)
+    source = BANNER + '\n' + '\n'.join(code)
     ran = subprocess.run(['rustfmt', '--edition', '2024'], input=source, text=True,
                          capture_output=True, check=True).stdout
     test_source = BANNER + 'use ricemath_orbit_capi::*;\n\n' + '\n'.join(tests)
