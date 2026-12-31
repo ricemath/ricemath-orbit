@@ -2,9 +2,9 @@
 
 This ledger repairs missing dispositions. It does not declare every verification claim proved. Entries marked verification open retain work for the next independent check. The original task blocks below remain unchanged.
 
-F1: repaired evidence for covariance, Lagrange coefficients, phase volume, body positions, drift extremes and representative uncertainty propagation is linked below. Full extreme/crossing and semantic audits remain open; no grade is assigned.
+F1: repaired evidence for the named crossing samples, independent conic Lagrange coefficients, covariance, phase volume, body positions, drift extremes and uncertainty seams is linked below. The unresolved-collinear-separation defect is repaired with a regression that failed on the base. Full semantic/coefficient audits and exhaustive extreme combinations remain open; no grade is assigned.
 
-F2: repaired shared binding precision/provenance guidance is checked by `tests/sverif.rs::closure::binding_guides_state_precision_and_provenance`. Existing wasm named-wrapper/fresh/transport checks, Go vector replay and Python fresh replay contradict the older omission list; see the report addendum. Unreachable panic/fallback statuses and remaining binding execution limits are stated there. F2 is not represented as a complete fresh binding audit.
+F2: repaired C unresolved-separation output/detail/recovery and wasm public convergence witnesses are listed below. Repaired shared binding precision/provenance guidance is checked by `tests/sverif.rs::closure::binding_guides_state_precision_and_provenance`. Existing wasm named-wrapper/fresh/transport checks, Go vector replay and Python fresh replay contradict the older omission list; see the report addendum. Unreachable panic/fallback statuses and remaining binding execution limits are stated there. F2 is not represented as a complete fresh binding audit.
 
 F3: repaired core precision/provenance witness remains enabled. F4: repaired finite-range witness remains enabled. F5: repaired near-parabolic time witness remains enabled. F6 and F7: repaired witnesses already run without ignore at the task base; no ignore is removed by this change.
 
@@ -55,6 +55,18 @@ F3: repaired core precision/provenance witness remains enabled. F4: repaired fin
 | D6.7 | repaired evidence: `python3 -I tools/bibliography.py --check`. Limit: register and method anchors only; this command cannot supply unread source text. |
 
 Focused execution results are recorded in the report addendum. Full gate execution belongs to the factory. A missing tool or an unrun suite is never counted as a pass.
+
+## Focused execution for this repair
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test three_body_covariance --test uncertain_part3 --test uncertain_part3_propagate`: 64 + 10 + 5 + 3 passed; zero ignored. The added tests each finish below one second.
+- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orbit-capi --test sverif`: the output/detail/recovery regression passes. The base failed the corresponding core regression for f32 MIN_POSITIVE before the source repair.
+- `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`: 14575 equal-bit rows and 1888 independent fresh component/precision checks pass, including the new public convergence witnesses.
+- `node wasm/tests/three_body.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`: 827 rows pass.
+- Python replay with the freshly built C library and native R rows: `python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py`: 11 pass. This includes fresh independent O and synthetic error-translation fallback/snapshot checks.
+- `go -C go test -p 2 -run 'TestVectorReplayBothPrecisions|TestThreeBody' ./...` with offline module lookup and a workspace build cache: pass. The cgo package was excluded by its normal build tags and is not counted as a cgo pass.
+- Parts, specs, fixture MANIFEST, bibliography, rustdoc section, lint-baseline, complete number-form, rustfmt and Ruff checks pass. No fixture MANIFEST or original fixture value was changed.
+
+Remaining independent work is explicitly retained in the table: complete semantic/coefficient audits (D1.23/D2.20), permitted upstream inventory (D1.24), complete current cross-binding inventory (D5.14), all added-family suite runs (D5.15), and per-function added-family rustdoc audit (D6.6). The new finite tests are proof of their samples, not a replacement for those audits. No new grade is assigned. Full-gate execution is deferred to factory validation as the work packet requires.
 
 ## Original continuation packets
 KEY_TAIL: SVERIF-FIX-R4-2-CORE-CROSSING-MATRICES
