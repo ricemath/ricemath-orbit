@@ -293,6 +293,13 @@ def plain_exports(
     number: int, line: str, sigs: dict[int, tuple[str, str, str]]
 ) -> list[tuple[str, str, str, str]]:
     """Return the exports of a line that belong to the plain header."""
+    if match := re.fullmatch(r"batch_export!\((.*)\);", line):
+        name, _core, *columns = split(match[1])
+        args = []
+        for column, length in zip(columns[::2], columns[1::2], strict=True):
+            args.extend([f"const double *{column}", f"uint64_t {length}"])
+        args.extend(["double *out", "uint64_t out_len", "rm_orbit_error_detail *detail"])
+        return [(name, "int32_t", ", ".join(args), "")]
     return [e for e in line_exports(number, line, sigs) if e[0] not in OPTIONAL_HEADER]
 
 

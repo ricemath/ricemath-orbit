@@ -1357,6 +1357,8 @@ pub unsafe extern "C" fn rm_orbit_sgp4_propagate(model: *const RmOrbitSgp4, minu
     ricemath_orbit::sgp4_propagate(&core, minutes).map(Into::into).map_err(|e| sgp4_fault(e, "minutes", 1))
 }), detail) }
 
+mod batch_c;
+
 pub mod measured_c;
 pub mod propagate_c;
 #[cfg(test)]
@@ -1774,3 +1776,46 @@ mod tests {
     struct_tests!(structs_f64, f64, rm_orbit_classical_to_state, rm_orbit_state_to_classical, rm_orbit_equinoctial_to_state, rm_orbit_state_to_equinoctial, rm_orbit_classical_to_equinoctial, rm_orbit_equinoctial_to_classical, rm_orbit_j2_rates, rm_orbit_sun_synchronous_inclination, rm_orbit_lambert, rm_orbit_hohmann, rm_orbit_bielliptic, rm_orbit_plane_change, rm_orbit_combined_plane_change, rm_orbit_universal_anomaly, rm_orbit_propagate);
     struct_tests!(structs_f32, f32, rm_orbit_classical_to_state_f32, rm_orbit_state_to_classical_f32, rm_orbit_equinoctial_to_state_f32, rm_orbit_state_to_equinoctial_f32, rm_orbit_classical_to_equinoctial_f32, rm_orbit_equinoctial_to_classical_f32, rm_orbit_j2_rates_f32, rm_orbit_sun_synchronous_inclination_f32, rm_orbit_lambert_f32, rm_orbit_hohmann_f32, rm_orbit_bielliptic_f32, rm_orbit_plane_change_f32, rm_orbit_combined_plane_change_f32, rm_orbit_universal_anomaly_f32, rm_orbit_propagate_f32);
 }
+
+macro_rules! batch_export {
+    ($name:ident, $core:path, $a:ident, $alen:ident $(, $b:ident, $blen:ident)?) => {
+        /// Evaluate f64 rows using the scalar definition. Length errors leave output untouched;
+        /// scalar failures write NaN, continue, and report the first row in detail.index.
+        ///
+        /// # Safety
+        /// Each nonempty input is aligned and readable for its stated length. Output is aligned,
+        /// writable for out_len doubles, and disjoint from every input and detail. Empty buffers
+        /// may be null. detail is null or aligned, writable, disjoint storage for one struct.
+        #[must_use]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $a: *const f64, $alen: u64, $($b: *const f64, $blen: u64,)?
+            out: *mut f64, out_len: u64, detail: *mut RmOrbitErrorDetail,
+        ) -> i32 {
+            let names = [stringify!($a), $(stringify!($b),)? "out"];
+            let positions: [(&str, i32); 1 $(+ { let _ = stringify!($b); 1 })?] =
+                [(stringify!($a), 0), $((stringify!($b), 2),)?];
+            batch_c::run(detail, &positions, || {
+                let out_position = i32::try_from(names.len() - 1).unwrap_or(0) * 2;
+                batch_c::pointer($a, $alen, 0, stringify!($a))?;
+                $(batch_c::pointer($b, $blen, 2, stringify!($b))?;)?
+                batch_c::pointer(out, out_len, out_position, "out")?;
+                let na = batch_c::count($alen, 1, stringify!($alen))?;
+                $(let nb = batch_c::count($blen, 3, stringify!($blen))?;)?
+                let no = batch_c::count(out_len, out_position + 1, "out_len")?;
+                // SAFETY: pointers were checked; the caller guarantees readable buffers.
+                let a = unsafe { batch_c::input($a, na) };
+                $(// SAFETY: pointers were checked; the caller guarantees readable buffers.
+                let b = unsafe { batch_c::input($b, nb) };)?
+                // SAFETY: the caller guarantees exclusive output disjoint from all inputs.
+                let dest = unsafe { batch_c::output(out, no) };
+                Ok($core(a, $( { let _ = stringify!($b); b },)? dest))
+            })
+        }
+    };
+}
+
+batch_export!(rm_orbit_eccentric_from_mean_batch, ricemath_orbit::batch::eccentric_from_mean_batch, mean_anomaly, mean_anomaly_len, e, e_len);
+batch_export!(rm_orbit_true_from_mean_batch, ricemath_orbit::batch::true_from_mean_batch, mean_anomaly, mean_anomaly_len, e, e_len);
+batch_export!(rm_orbit_stumpff_c2_batch, ricemath_orbit::batch::stumpff_c2_batch, psi, psi_len);
+batch_export!(rm_orbit_cr3bp_angular_rate_batch, ricemath_orbit::batch::cr3bp_angular_rate_batch, mu_total, mu_total_len, a, a_len);
