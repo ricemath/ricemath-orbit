@@ -1357,6 +1357,9 @@ pub unsafe extern "C" fn rm_orbit_sgp4_propagate(model: *const RmOrbitSgp4, minu
     ricemath_orbit::sgp4_propagate(&core, minutes).map(Into::into).map_err(|e| sgp4_fault(e, "minutes", 1))
 }), detail) }
 
+mod number_forms;
+pub use number_forms::*;
+
 pub mod measured_c;
 pub mod propagate_c;
 #[cfg(test)]
