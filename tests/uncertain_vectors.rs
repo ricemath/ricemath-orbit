@@ -116,3 +116,20 @@ fn cw_forms_agree_with_differences() {
         close(s[j].std_dev, forward(f2, x2, u2, j));
     }
 }
+
+#[test]
+fn parabolic_time_u_agrees_with_analytic_mass_derivative() {
+    use ricemath_orbit::{lambert::lambert_parabolic_time, Direction};
+    use ricemath_orbit::uncertain_vectors::lambert_parabolic_time_u;
+    let r1 = [7000.0, 0.0, 0.0];
+    let r2 = [0.0, 7000.0, 0.0];
+    let mu = 398_600.441_8;
+    for direction in [Direction::Prograde, Direction::Retrograde] {
+        let exact = |v| m(v, 0.0);
+        let plain = lambert_parabolic_time(r1, r2, mu, direction).unwrap();
+        let result = lambert_parabolic_time_u(r1.map(exact), r2.map(exact), m(mu, 400.0), direction).unwrap();
+        assert_eq!(result.value.to_bits(), plain.to_bits());
+        let want = 0.5 * plain / mu * 400.0;
+        assert!((result.std_dev - want).abs() <= 1e-6 * want);
+    }
+}
