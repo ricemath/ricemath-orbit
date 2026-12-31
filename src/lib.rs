@@ -58,6 +58,7 @@ mod stumpff_u;
 mod types;
 
 pub mod anomaly;
+pub mod batch;
 pub mod classical;
 pub mod covariance;
 pub mod equinoctial;

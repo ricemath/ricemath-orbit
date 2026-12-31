@@ -13,7 +13,7 @@ fn binaries() -> [(Binary, Scalar); 3] {
 }
 
 #[test]
-fn scalar_bits_all_lengths() -> Result<(), BatchError> {
+fn scalar_bits_all_lengths() -> Result<(), Box<dyn std::error::Error>> {
     for n in [0, 1, 63, 64, 65, 200] {
         let a: Vec<f64> = (0..n).map(|i| 0.25 + f64::from(i) / 256.0).collect();
         let b = vec![0.4; a.len()];
@@ -75,13 +75,13 @@ fn failures_are_local_and_first_error_is_returned() -> Result<(), Error> {
 fn each_length_error_leaves_output_untouched() {
     for (batch, _) in binaries() {
         for (a, b, out_len) in [(1, 2, 2), (2, 1, 2), (2, 2, 1), (0, 0, 1), (1, 1, 0)] {
-            let mut out = vec![42.0; out_len];
+            let mut out = vec![42.0_f64; out_len];
             assert!(matches!(batch(&vec![0.25; a], &vec![0.4; b], &mut out), Err(BatchError::Length { .. })));
             assert!(out.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
         }
     }
     for (a, out_len) in [(1, 2), (2, 1), (0, 1), (1, 0)] {
-        let mut out = vec![42.0; out_len];
+        let mut out = vec![42.0_f64; out_len];
         assert!(matches!(stumpff_c2_batch(&vec![0.25; a], &mut out), Err(BatchError::Length { .. })));
         assert!(out.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
     }
