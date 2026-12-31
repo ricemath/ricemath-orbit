@@ -7,7 +7,9 @@
 
 use crate::numeric_slope::std_devs;
 use crate::uncertain::{Measured, Uncertain, UncertainError};
-use crate::{relative, three_body, vector};
+use crate::relative::{cw_propagate, cw_two_impulse};
+use crate::three_body::{cr3bp_acceleration, jacobi_constant};
+use crate::vector::scale;
 
 /// Splits 3-vectors of measured values into values and standard deviations.
 fn split<const N: usize>(parts: [Measured<f64>; N]) -> ([f64; N], [f64; N]) {
@@ -56,7 +58,7 @@ pub fn scale_u(
     s: Measured<f64>,
     a: [Measured<f64>; 3],
 ) -> Result<[Uncertain<f64>; 3], UncertainError> {
-    let plain = vector::scale(s.value(), a.map(|p| p.value()));
+    let plain = scale(s.value(), a.map(|p| p.value()));
     let mut out = [Uncertain {
         value: 0.0,
         std_dev: 0.0,
@@ -95,12 +97,12 @@ pub fn jacobi_constant_u(
 ) -> Result<Uncertain<f64>, UncertainError> {
     let (rv, rs) = split(r);
     let (vv, vs) = split(v);
-    let plain = three_body::jacobi_constant(rv, vv, m.value())?;
+    let plain = jacobi_constant(rv, vv, m.value())?;
     let x = [rv[0], rv[1], rv[2], vv[0], vv[1], vv[2], m.value()];
     let u = [rs[0], rs[1], rs[2], vs[0], vs[1], vs[2], m.std_dev()];
     let names = ["r", "r", "r", "v", "v", "v", "m"];
     let f = |y: &[f64; 7]| {
-        three_body::jacobi_constant([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6])
+        jacobi_constant([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6])
             .ok()
             .map(|c| [c])
     };
@@ -138,12 +140,12 @@ pub fn cr3bp_acceleration_u(
 ) -> Result<[Uncertain<f64>; 3], UncertainError> {
     let (rv, rs) = split(r);
     let (vv, vs) = split(v);
-    let plain = three_body::cr3bp_acceleration(rv, vv, m.value())?;
+    let plain = cr3bp_acceleration(rv, vv, m.value())?;
     let x = [rv[0], rv[1], rv[2], vv[0], vv[1], vv[2], m.value()];
     let u = [rs[0], rs[1], rs[2], vs[0], vs[1], vs[2], m.std_dev()];
     let names = ["r", "r", "r", "v", "v", "v", "m"];
     let f = |y: &[f64; 7]| {
-        three_body::cr3bp_acceleration([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6]).ok()
+        cr3bp_acceleration([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6]).ok()
     };
     let (spread, warning) = std_devs(f, &names, &x, &u)?;
     Ok(join(plain, spread, warning))
@@ -214,14 +216,14 @@ pub fn cw_propagate_u(
     n: Measured<f64>,
     t: Measured<f64>,
 ) -> Result<[Uncertain<f64>; 6], UncertainError> {
-    let plain = relative::cw_propagate(
+    let plain = cw_propagate(
         r0.map(|p| p.value()),
         v0.map(|p| p.value()),
         n.value(),
         t.value(),
     )?;
     relative_pair(plain, r0, v0, n, t, |y| {
-        relative::cw_propagate([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).ok()
+        cw_propagate([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).ok()
     })
 }
 
@@ -250,13 +252,13 @@ pub fn cw_two_impulse_u(
     n: Measured<f64>,
     tof: Measured<f64>,
 ) -> Result<[Uncertain<f64>; 6], UncertainError> {
-    let plain = relative::cw_two_impulse(
+    let plain = cw_two_impulse(
         r0.map(|p| p.value()),
         v0.map(|p| p.value()),
         n.value(),
         tof.value(),
     )?;
     relative_pair(plain, r0, v0, n, tof, |y| {
-        relative::cw_two_impulse([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).ok()
+        cw_two_impulse([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).ok()
     })
 }
