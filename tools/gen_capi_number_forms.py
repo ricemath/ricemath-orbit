@@ -246,6 +246,9 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
     """Call an existing aggregate float binding with the indexed example."""
     function = next(f for f in forms.read_module(row["module"]) if f.name == row["function"])
     params = [x.split(": ", 1) for x in capi.split(export[1])][:-2]
+    combined_state = row["function"] in {"cw_propagate", "cw_two_impulse"}
+    if combined_state:
+        params = [["r0", "*const [f32; 3]"], ["v0", "*const [f32; 3]"]] + params[1:]
     examples = forms.split_top(row["example"])
     declarations, call, core_call = [], [], []
     for i, (parameter, (_, abi), original) in enumerate(
@@ -270,6 +273,9 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
             call.append(f"i32::from({name})")
         else:
             call.append(name)
+    if combined_state:
+        declarations.append("let state = RmOrbitState { r: input0, v: input1 };")
+        call = ["&raw const state", "input2", "input3"]
     result = capi.split(export[1])[-2].split(": *mut ")[1]
     value = f"ricemath_orbit::{row['module']}::{row['function']}({', '.join(core_call)})"
     value = (
