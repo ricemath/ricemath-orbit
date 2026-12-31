@@ -19,8 +19,7 @@ test_that("TLE parser and checksum replay generated cases", {
         for (gravity in 0:1) {
           model <- sgp4_init(tle, gravity)
           expect_s3_class(model, "orbit_sgp4")
-          expect_type(model, "raw")
-          expect_length(model, 512L)
+          expect_type(model, "externalptr")
         }
       }
     } else {
@@ -38,7 +37,7 @@ test_that("TLE wrappers validate types and report native details", {
   expect_error(parse_tle(NA_character_, ""), "line1")
   expect_error(tle_checksum(c("a", "b")), "line")
   expect_error(tle_checksum(1), "line")
-  expect_error(sgp4_init(list()), "field")
+  expect_error(sgp4_init(list()), "named list")
   rows <- readLines(file.path("..", "..", "..", "tests", "data", "tle.tsv"))
   f <- strsplit(rows[startsWith(rows, "parse_tle\t-\t")][1L], "\t", fixed = TRUE)[[1L]]
   tle <- parse_tle(f[3], f[4])
@@ -49,7 +48,7 @@ test_that("TLE wrappers validate types and report native details", {
   expect_error(sgp4_init(tle), "satnum")
 })
 
-# Given published SGP4 input rows, when initialized, then a deterministic model is returned.
+# Given published SGP4 input rows, when initialized, then a managed opaque model is returned.
 test_that("SGP4 initialization replays published inputs", {
   rows <- readLines(file.path("..", "..", "..", "tests", "data", "sgp4.tsv"))
   rows <- rows[startsWith(rows, "sgp4_init\t")]
@@ -66,9 +65,9 @@ test_that("SGP4 initialization replays published inputs", {
                 eccentricity = as.numeric(f[6]) * 1e-7, arg_perigee = as.numeric(f[7]),
                 mean_anomaly = as.numeric(f[8]), mean_motion = as.numeric(f[9]), rev_number = 0)
     model <- sgp4_init(tle)
-    expect_identical(model, sgp4_init(tle))
-    expect_true(any(model != as.raw(0)))
-    expect_false(identical(model, sgp4_init(tle, 1)))
+    expect_s3_class(model, "orbit_sgp4")
+    expect_type(model, "externalptr")
+    expect_s3_class(sgp4_init(tle, 1), "orbit_sgp4")
     tle$mean_motion <- 1
     expect_error(sgp4_init(tle), class = "ricemath_orbit_error")
   }

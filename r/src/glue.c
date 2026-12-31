@@ -332,6 +332,15 @@ SEXP rmo_parse_tle(SEXP line1, SEXP line2)
     return reply;
 }
 
+static void rmo_sgp4_finalize(SEXP pointer)
+{
+    rm_orbit_sgp4 *model = R_ExternalPtrAddr(pointer);
+    if (model != NULL) {
+        R_Free(model);
+        R_ClearExternalPtr(pointer);
+    }
+}
+
 SEXP rmo_sgp4_init(SEXP values, SEXP classification, SEXP designator, SEXP gravity)
 {
     const char *cl = rmo_string(classification), *des = rmo_string(designator);
@@ -357,8 +366,13 @@ SEXP rmo_sgp4_init(SEXP values, SEXP classification, SEXP designator, SEXP gravi
     rm_orbit_sgp4 model = {0};
     rm_orbit_error_detail detail = {0};
     int32_t status = rm_orbit_sgp4_init(&tle, (int32_t)REAL(gravity)[0], &model, &detail);
-    SEXP value = PROTECT(Rf_allocVector(RAWSXP, sizeof(model)));
-    if (status == 0) memcpy(RAW(value), &model, sizeof(model));
+    SEXP value = PROTECT(R_MakeExternalPtr(NULL, R_NilValue, R_NilValue));
+    if (status == 0) {
+        rm_orbit_sgp4 *owned = R_Calloc(1, rm_orbit_sgp4);
+        R_SetExternalPtrAddr(value, owned);
+        R_RegisterCFinalizerEx(value, rmo_sgp4_finalize, TRUE);
+        memcpy(owned, &model, sizeof(model));
+    }
     SEXP reply = rmo_tle_result(status, detail, value);
     UNPROTECT(1);
     return reply;

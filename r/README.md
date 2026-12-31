@@ -129,7 +129,8 @@ Invalid lines raise `ricemath_orbit_error` with the native field and reason.
 
 `sgp4_init(tle, gravity = 0)` initializes a near-Earth model from that named list.
 Use gravity 0 for WGS-72 or 1 for WGS-84. The result has class `orbit_sgp4` and
-contains the opaque 512-byte C model in a raw vector. Do not edit its bytes.
+holds the opaque C model in an external pointer. R frees the model when it is no
+longer used. Use this object only in the R session that created it.
 The initializer rejects deep-space orbits (recovered periods of 225 minutes or more)
 and invalid gravity codes with `ricemath_orbit_error`.
 The R package does not expose propagation of this model.

@@ -18,8 +18,8 @@ sgp4_init(tle, gravity = 0)
 \value{The checksum is an integer from 0 to 9. The parser returns a named list
 with numeric fields and text classification and eight-byte designator fields.
 Angles are in degrees; mean motion is in revolutions per day.
-The initializer returns an opaque 512-byte raw vector of class \code{orbit_sgp4}.
-Do not modify these bytes. The R package does not expose model propagation.}
+The initializer returns a managed external pointer of class \code{orbit_sgp4}.
+Use it only in the R session that created it. The R package does not expose model propagation.}
 \details{Invalid native inputs raise \code{ricemath_orbit_error}, including its
 field and reason. Invalid R types or integer ranges raise ordinary R errors.
 Only recovered periods below 225 minutes are supported.}
