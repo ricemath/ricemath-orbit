@@ -163,3 +163,56 @@ fn circular_lagrange_coefficients_match_analytic_rotation() {
         assert!((f * gdot - fdot * g - 1.0).abs() <= 64.0 * f64::EPSILON);
     }
 }
+
+fn uncertainty_check<const N: usize>(
+    values: [f64; N],
+    plain: impl Fn([f64; N]) -> f64,
+    form: impl Fn([f64; N], [f64; N]) -> Result<ricemath_orbit::uncertain::Propagated<f64, N>, ricemath_orbit::uncertain::UncertainError>,
+) {
+    let deviations = [0.001; N];
+    let result = form(values, deviations).unwrap();
+    assert_eq!(result.output.value.to_bits(), plain(values).to_bits());
+    let mut variance = 0.0;
+    for i in 0..N {
+        // Central differences balance O(h^2) truncation against O(eps/h) rounding.
+        let step = f64::EPSILON.cbrt() * values[i].abs().max(1.0);
+        let mut up = values;
+        let mut down = values;
+        up[i] += step;
+        down[i] -= step;
+        let slope = (plain(up) - plain(down)) / (2.0 * step);
+        let bound = 128.0 * f64::EPSILON.cbrt().powi(2) * (1.0 + slope.abs());
+        assert!((result.gradient[i] - slope).abs() <= bound);
+        variance += (slope * deviations[i]).powi(2);
+    }
+    let expected = variance.sqrt();
+    assert!((result.output.std_dev - expected).abs() <= 128.0 * f64::EPSILON.cbrt().powi(2) * (1.0 + expected));
+    assert_eq!(form(values, [0.0; N]).unwrap().output.std_dev.to_bits(), 0);
+    for bad in [-1.0, f64::NAN, f64::INFINITY] {
+        let mut sd = deviations;
+        sd[0] = bad;
+        assert!(matches!(form(values, sd), Err(ricemath_orbit::uncertain::UncertainError::BadStdDev { .. })));
+    }
+}
+
+/// Given one smooth member per original module, when first-order propagation runs, then values, slopes and deviations match the plain map.
+#[test]
+fn uncertainty_modules_match_differences_and_reject_bad_deviations() {
+    use ricemath_orbit::{anomaly, classical, equinoctial, j2, kepler, maneuver, propagate, stumpff};
+    uncertainty_check([0.7, 0.2], |a| anomaly::mean_from_eccentric(a[0], a[1]).unwrap(),
+        |a, s| anomaly::mean_from_eccentric_propagate(a, s, None));
+    uncertainty_check([0.7, 0.2], |a| kepler::eccentric_from_mean(a[0], a[1]).unwrap(),
+        |a, s| kepler::eccentric_from_mean_propagate(a, s, None));
+    uncertainty_check([0.7, 0.2], |a| classical::flight_path_angle(a[0], a[1]).unwrap(),
+        |a, s| classical::flight_path_angle_propagate(a, s, None));
+    uncertainty_check([0.7, 0.2, 0.1], |a| equinoctial::mean_longitude_from_true(a[0], a[1], a[2]).unwrap(),
+        |a, s| equinoctial::mean_longitude_from_true_propagate(a, s, None));
+    uncertainty_check([0.7], |a| stumpff::stumpff_c2(a[0]).unwrap(),
+        |a, s| stumpff::stumpff_c2_propagate(a, s, None));
+    uncertainty_check([1.0, 0.1, 0.7, 0.2, 1.0], |a| propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]).unwrap(),
+        |a, s| propagate::universal_anomaly_propagate(a, s, None));
+    uncertainty_check([1.2, 0.3], |a| maneuver::plane_change(a[0], a[1]).unwrap(),
+        |a, s| maneuver::plane_change_propagate(a, s, None));
+    uncertainty_check([1.2, 0.1, 0.3, 1.0, 0.001, 0.2], |a| j2::nodal_period(a[0], a[1], a[2], a[3], a[4], a[5]).unwrap(),
+        |a, s| j2::nodal_period_propagate(a, s, None));
+}
