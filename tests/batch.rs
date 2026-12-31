@@ -110,3 +110,38 @@ fn each_length_error_leaves_output_untouched() {
         assert!(out.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
     }
 }
+
+/// Given the implemented batch inventory, when the benchmark page is read,
+/// then every call has its selection reason and an explicit SIMD decision.
+#[test]
+fn benchmark_page_covers_each_batch_decision() {
+    let page = include_str!("../docs/benchmarks.md");
+    let source = include_str!("../src/batch.rs");
+    let mut count = 0;
+    for line in source.lines() {
+        let Some(signature) = line.strip_prefix("pub fn ") else {
+            continue;
+        };
+        let name = signature.split('(').next().unwrap();
+        let scalar = name.strip_suffix("_batch").unwrap();
+        let prefix = format!("| `{scalar}` / `{name}` |");
+        let row = page
+            .lines()
+            .find(|row| row.starts_with(&prefix))
+            .unwrap_or_else(|| panic!("missing benchmark decision: {name}"));
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 5, "selection reason and SIMD decision: {row}");
+        assert!(!cells[2].is_empty(), "missing selection reason: {name}");
+        let decision = if scalar == "cr3bp_angular_rate" {
+            "Yes: "
+        } else {
+            "No: "
+        };
+        let reason = cells[3]
+            .strip_prefix(decision)
+            .unwrap_or_else(|| panic!("incorrect SIMD decision: {name}"));
+        assert!(!reason.is_empty(), "missing SIMD reason: {name}");
+        count += 1;
+    }
+    assert_eq!(count, 4);
+}
