@@ -1,0 +1,4597 @@
+{
+ "library": "ricemath-orbit",
+ "groups": [
+  {
+   "id": "anomalies",
+   "title": "Anomalies and Kepler equation"
+  },
+  {
+   "id": "propagation",
+   "title": "Propagation in time"
+  },
+  {
+   "id": "conversions",
+   "title": "Element and state conversions"
+  },
+  {
+   "id": "orbit-geometry",
+   "title": "Orbit geometry at a point"
+  },
+  {
+   "id": "lambert",
+   "title": "Lambert transfers"
+  },
+  {
+   "id": "maneuvers",
+   "title": "Orbit maneuvers"
+  },
+  {
+   "id": "relative-motion",
+   "title": "Relative motion near a circular orbit"
+  },
+  {
+   "id": "low-thrust",
+   "title": "Low-thrust transfers"
+  },
+  {
+   "id": "ground-track",
+   "title": "Ground tracks"
+  },
+  {
+   "id": "three-body",
+   "title": "Circular restricted three-body problem"
+  },
+  {
+   "id": "uncertainty",
+   "title": "State transition and covariance"
+  },
+  {
+   "id": "tle",
+   "title": "Two-line element sets and SGP4"
+  },
+  {
+   "id": "perturbations",
+   "title": "J2 perturbations"
+  },
+  {
+   "id": "helpers",
+   "title": "Helper functions"
+  },
+  {
+   "id": "vectors",
+   "title": "Vector helpers"
+  }
+ ],
+ "functions": [
+  {
+   "function": "add",
+   "summary": "Sum of two three-part vectors",
+   "other_names": [
+    "vector addition",
+    "add vectors",
+    "vector sum"
+   ],
+   "group": "vectors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "common unit",
+     "meaning": "First vector."
+    },
+    {
+     "name": "b",
+     "unit": "same unit as `a`",
+     "meaning": "Second vector."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as the inputs",
+     "meaning": "A tuple of 3 floats `(x, y, z)`, the sum, in the unit of the inputs."
+    }
+   ],
+   "forms": [
+    "add_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "b": [
+      4.0,
+      5.0,
+      6.0
+     ]
+    },
+    "result": [
+     5.0,
+     7.0,
+     9.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "apsidal_period",
+   "summary": "Time for the closest point of an orbit to turn once around, due to the J2 bulge",
+   "other_names": [
+    "apsidal precession period",
+    "perigee rotation period",
+    "argument of perigee drift period"
+   ],
+   "group": "perturbations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "L",
+     "meaning": "Semi-major axis."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "i",
+     "unit": "rad",
+     "meaning": "Inclination."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "Bulge coefficient."
+    },
+    {
+     "name": "r_eq",
+     "unit": "L",
+     "meaning": "Equatorial radius of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "t",
+     "meaning": "Periapsis rotation period in `t`, using the magnitude of its rate."
+    }
+   ],
+   "forms": [
+    "apsidal_period_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 7000.0,
+     "e": 0.01,
+     "i": 0.9,
+     "mu": 398600.4418,
+     "j2": 0.00108263,
+     "r_eq": 6378.137
+    },
+    "result": 9275231.916422378
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bielliptic",
+   "summary": "Burns and flight time of a three-burn transfer through a far intermediate radius",
+   "other_names": [
+    "bi-elliptic transfer",
+    "three-burn transfer",
+    "bielliptic transfer"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting circular radius."
+    },
+    {
+     "name": "rb",
+     "unit": "L",
+     "meaning": "Intermediate apoapsis radius."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending circular radius."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t for dv1 dv2 dv3, t for tof",
+     "meaning": "A `BiElliptic` object with four `float` fields: `dv1` (outward burn), `dv2` (burn at the far point), `dv3` (braking burn), all in `L/t`, and `tof` (total time, `t`)."
+    }
+   ],
+   "forms": [
+    "bielliptic_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": 7000.0,
+     "rb": 100000.0,
+     "r2": 42164.0,
+     "mu": 398600.4418
+    },
+    "result": "BiElliptic"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "classical_to_delaunay",
+   "summary": "Delaunay action-angle variables from classical orbital elements",
+   "other_names": [
+    "Keplerian to Delaunay",
+    "Delaunay variables"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "elements",
+     "unit": "p in L; e none; i, raan, argp, nu in rad",
+     "meaning": "Classical orbit elements of an ellipse."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L^2/t for the first three, rad for the last three",
+     "meaning": "A tuple of 6 floats `(big_l, big_g, big_h, l, g, h)`: `big_l`, `big_g`, `big_h` in `L^2/t`, and `l` (mean anomaly), `g` (argument of periapsis), `h` (node longitude) in rad. Full turns of the input angles stay."
+    }
+   ],
+   "forms": [
+    "classical_to_delaunay_f32"
+   ],
+   "example": {
+    "arguments": {
+     "elements": [
+      7000.0,
+      0.01,
+      0.9,
+      0.5,
+      1.0,
+      0.3
+     ],
+     "mu": 398600.4418
+    },
+    "result": [
+     52825.01434750473,
+     52822.37303075279,
+     32834.913623627435,
+     0.29413168508829746,
+     1.0,
+     0.5
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "classical_to_equinoctial",
+   "summary": "Modified equinoctial elements from classical orbital elements",
+   "other_names": [
+    "Keplerian to equinoctial elements",
+    "COE to MEE"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "elements",
+     "unit": "p in L; e none; i, raan, argp, nu in rad",
+     "meaning": "Classical orbit elements."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for p, 1 for f g h k, rad for l",
+     "meaning": "A tuple of 6 floats `(p, f, g, h, k, l)`: `p` in `L`, `f`, `g`, `h`, `k` none, `l` in rad (full turns stay)."
+    }
+   ],
+   "forms": [
+    "classical_to_equinoctial_f32"
+   ],
+   "example": {
+    "arguments": {
+     "elements": [
+      7000.0,
+      0.01,
+      0.9,
+      0.5,
+      1.0,
+      0.3
+     ]
+    },
+    "result": [
+     7000.0,
+     0.0007073720166770291,
+     0.009974949866040545,
+     0.423920702017919,
+     0.23158893500871672,
+     1.8
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "classical_to_state",
+   "summary": "Position and velocity from classical orbital elements",
+   "other_names": [
+    "Keplerian elements to Cartesian",
+    "elements to state vector",
+    "COE to RV",
+    "orbital elements to position velocity"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "elements",
+     "unit": "p in L; e none; i, raan, argp, nu in rad",
+     "meaning": "Classical orbit elements."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for position, L/t for velocity",
+     "meaning": "A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`."
+    }
+   ],
+   "forms": [
+    "classical_to_state_f32"
+   ],
+   "example": {
+    "arguments": {
+     "elements": [
+      7000.0,
+      0.01,
+      0.9,
+      0.5,
+      1.0,
+      0.3
+     ],
+     "mu": 398600.4418
+    },
+    "result": [
+     -363.3508536973764,
+     4533.848700346367,
+     5233.470139513543,
+     -7.0503945391489555,
+     -2.3929804940048434,
+     1.613130105478119
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "combined_plane_change",
+   "summary": "Speed change of one burn that turns the plane and changes speed together",
+   "other_names": [
+    "combined maneuver",
+    "inclination and altitude change in one burn",
+    "combined inclination change"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v1",
+     "unit": "L/t",
+     "meaning": "Speed before the burn."
+    },
+    {
+     "name": "v2",
+     "unit": "L/t",
+     "meaning": "Speed after the burn."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Angle between the old and new velocity directions."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "Nonnegative delta-v magnitude in `L/t`."
+    }
+   ],
+   "forms": [
+    "combined_plane_change_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v1": 7.5,
+     "v2": 3.07,
+     "angle": 0.5
+    },
+    "result": 5.026153899847112
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "constant_acceleration_time",
+   "summary": "Burn time of a steady push that gives a speed change",
+   "other_names": [
+    "constant thrust burn time",
+    "finite burn duration",
+    "time to apply delta-v",
+    "low-thrust duration"
+   ],
+   "group": "low-thrust",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "dv",
+     "unit": "L/t",
+     "meaning": "Speed change in `L/t`."
+    },
+    {
+     "name": "a",
+     "unit": "L/t^2",
+     "meaning": "Acceleration in `L/t^2`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "s",
+     "meaning": "The time in s when `dv` is in `L/s`."
+    }
+   ],
+   "forms": [
+    "constant_acceleration_time_f32"
+   ],
+   "example": {
+    "arguments": {
+     "dv": 5.95097410826,
+     "a": 0.0002
+    },
+    "result": 29754.870541299995
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cr3bp_acceleration",
+   "summary": "Acceleration of a small body in the rotating frame of two large bodies",
+   "other_names": [
+    "CR3BP equations of motion",
+    "three-body acceleration",
+    "restricted three-body dynamics"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "three-body distance units",
+     "meaning": "position in distance units"
+    },
+    {
+     "name": "v",
+     "unit": "three-body velocity units (rotating frame)",
+     "meaning": "velocity in the rotating frame"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "mass ratio"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "three-body acceleration units",
+     "meaning": "The acceleration `[ax, ay, az]` in the same units."
+    }
+   ],
+   "forms": [
+    "cr3bp_acceleration_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": [
+      0.5,
+      0.3,
+      0.1
+     ],
+     "v": [
+      0.2,
+      -0.1,
+      0.05
+     ],
+     "m": 0.01215058560962404
+    },
+    "result": [
+     -1.9898403252160144,
+     -1.4775290681978155,
+     -0.45917635606593854
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cr3bp_angular_rate",
+   "summary": "Angular rate of two bodies in a circular orbit around each other",
+   "other_names": [
+    "mean motion of two bodies",
+    "rotating frame rate",
+    "three-body angular velocity"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mu_total",
+     "unit": "m^3/s^2",
+     "meaning": "summed gravity strength in `m^3/s^2`"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "distance between the bodies in m"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad/s",
+     "meaning": "The angular rate in rad/s. A float."
+    }
+   ],
+   "forms": [
+    "cr3bp_angular_rate_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mu_total": 398600.4418,
+     "a": 384400.0
+    },
+    "result": 2.6490723481625844e-06
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cr3bp_from_si",
+   "summary": "State of a small body in three-body units from metres and metres per second",
+   "other_names": [
+    "SI to CR3BP units",
+    "nondimensionalise state",
+    "normalised three-body state"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "m, m/s",
+     "meaning": "position in m and velocity in m/s"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "distance between the bodies in m"
+    },
+    {
+     "name": "n",
+     "unit": "rad/s",
+     "meaning": "angular rate in rad/s"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "three-body units",
+     "meaning": "The state in three-body units."
+    }
+   ],
+   "forms": [
+    "cr3bp_from_si_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      0.5,
+      0.3,
+      0.1,
+      0.2,
+      -0.1,
+      0.05
+     ],
+     "a": 384400.0,
+     "n": 2.6617e-06
+    },
+    "result": [
+     1.3007284079084288e-06,
+     7.804370447450572e-07,
+     2.6014568158168575e-07,
+     0.19547333026388083,
+     -0.09773666513194042,
+     0.04886833256597021
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cr3bp_mass_ratio",
+   "summary": "Mass ratio mu of a two-body system for the circular restricted three-body problem",
+   "other_names": [
+    "CR3BP mass parameter",
+    "three-body mass ratio",
+    "Earth-Moon mass ratio"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m1",
+     "unit": "any one mass unit",
+     "meaning": "mass of the larger body in any one unit"
+    },
+    {
+     "name": "m2",
+     "unit": "same mass unit as m1",
+     "meaning": "mass of the smaller body in the same unit"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. A float."
+    }
+   ],
+   "forms": [
+    "cr3bp_mass_ratio_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m1": 1.0,
+     "m2": 0.0123
+    },
+    "result": 0.012150548256445718
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cr3bp_time_from_si",
+   "summary": "Time in three-body units from a time in seconds",
+   "other_names": [
+    "seconds to CR3BP time",
+    "nondimensional time"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "s",
+     "meaning": "time in s"
+    },
+    {
+     "name": "n",
+     "unit": "rad/s",
+     "meaning": "angular rate in rad/s"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "three-body units",
+     "meaning": "The time in three-body units. A float."
+    }
+   ],
+   "forms": [
+    "cr3bp_time_from_si_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t": 375700.0,
+     "n": 2.6617e-06
+    },
+    "result": 1.00000069
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cr3bp_time_to_si",
+   "summary": "Time in seconds from a time in three-body units",
+   "other_names": [
+    "CR3BP time to seconds",
+    "dimensional time"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "three-body time units",
+     "meaning": "time in three-body units"
+    },
+    {
+     "name": "n",
+     "unit": "rad/s",
+     "meaning": "angular rate in rad/s"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "s",
+     "meaning": "The time in s. A float."
+    }
+   ],
+   "forms": [
+    "cr3bp_time_to_si_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t": 1.0,
+     "n": 2.6617e-06
+    },
+    "result": 375699.7407671789
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cr3bp_to_si",
+   "summary": "State of a small body in metres and metres per second from three-body units",
+   "other_names": [
+    "CR3BP to SI units",
+    "dimensional state",
+    "nondimensional to SI state"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "three-body units",
+     "meaning": "position and velocity in three-body units"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "distance between the bodies in m"
+    },
+    {
+     "name": "n",
+     "unit": "rad/s",
+     "meaning": "angular rate in rad/s"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "m, m/s",
+     "meaning": "The state in m and m/s."
+    }
+   ],
+   "forms": [
+    "cr3bp_to_si_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      0.5,
+      0.3,
+      0.1,
+      0.2,
+      -0.1,
+      0.05
+     ],
+     "a": 384400.0,
+     "n": 2.6617e-06
+    },
+    "result": [
+     192200.0,
+     115320.0,
+     38440.0,
+     0.20463149599999997,
+     -0.10231574799999998,
+     0.05115787399999999
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cross",
+   "summary": "Cross product of two three-part vectors",
+   "other_names": [
+    "vector product",
+    "angular momentum from r and v",
+    "perpendicular vector"
+   ],
+   "group": "vectors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "common unit",
+     "meaning": "First vector."
+    },
+    {
+     "name": "b",
+     "unit": "same unit as `a`",
+     "meaning": "Second vector."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "product of the input units",
+     "meaning": "A tuple of 3 floats `(x, y, z)`, perpendicular to both inputs, in the product of the input units."
+    }
+   ],
+   "forms": [
+    "cross_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "b": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "result": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cw_propagate",
+   "summary": "Relative position and velocity of a chaser after a time near a circular orbit",
+   "other_names": [
+    "Clohessy-Wiltshire propagation",
+    "Hill equations",
+    "relative orbit propagation",
+    "proximity operations"
+   ],
+   "group": "relative-motion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "L, L/t",
+     "meaning": "Start position r (three numbers, `L`) then velocity v (three numbers, `L/t`) in the frame of the target."
+    },
+    {
+     "name": "n",
+     "unit": "rad/t",
+     "meaning": "Mean motion of the target in rad/s."
+    },
+    {
+     "name": "t",
+     "unit": "t",
+     "meaning": "Elapsed time in s."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for position, L/t for velocity",
+     "meaning": "The position in `L` and the velocity in `L/t` at time `t`."
+    }
+   ],
+   "forms": [
+    "cw_propagate_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      100.0,
+      -250.0,
+      40.0,
+      0.2,
+      -0.1,
+      0.05
+     ],
+     "n": 0.00113,
+     "t": 1700.0
+    },
+    "result": [
+     431.4601409587169,
+     -1136.9446519209048,
+     27.838508181994726,
+     0.06194527166468877,
+     -0.8490999185667003,
+     -0.05961094528259449
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cw_state_transition",
+   "summary": "Matrix that moves a relative state forward in time near a circular orbit",
+   "other_names": [
+    "Clohessy-Wiltshire matrix",
+    "Hill equations matrix",
+    "relative motion transition matrix"
+   ],
+   "group": "relative-motion",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "rad/t",
+     "meaning": "Mean motion of the target in rad/s."
+    },
+    {
+     "name": "t",
+     "unit": "t",
+     "meaning": "Elapsed time in s."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed by block of the matrix",
+     "meaning": "A 6 by 6 matrix of numbers, row by row."
+    }
+   ],
+   "forms": [
+    "cw_state_transition_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 0.00113,
+     "t": 1700.0
+    },
+    "result": [
+     5.029267376179494,
+     0.0,
+     0.0,
+     831.2414639544261,
+     2377.148894501176,
+     0.0,
+     -5.890182874388991,
+     1.0,
+     0.0,
+     -2377.148894501176,
+     -1775.0341441822957,
+     0.0,
+     0.0,
+     0.0,
+     -0.3430891253931645,
+     0.0,
+     0.0,
+     831.2414639544261,
+     0.0031842366759702195,
+     0.0,
+     0.0,
+     -0.3430891253931645,
+     1.8786057085370027,
+     0.0,
+     -0.009106144270165656,
+     0.0,
+     0.0,
+     -1.8786057085370027,
+     -4.372356501572658,
+     0.0,
+     0.0,
+     0.0,
+     -0.0010614122253234065,
+     0.0,
+     0.0,
+     -0.3430891253931645
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cw_two_impulse",
+   "summary": "Two burns that take a chaser to a target and stop it there",
+   "other_names": [
+    "rendezvous burns",
+    "Clohessy-Wiltshire targeting",
+    "two-impulse rendezvous",
+    "docking approach"
+   ],
+   "group": "relative-motion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "L, L/t",
+     "meaning": "Start position r (three numbers, `L`) then velocity v (three numbers, `L/t`) in the frame of the target."
+    },
+    {
+     "name": "n",
+     "unit": "rad/t",
+     "meaning": "Mean motion of the target in rad/s."
+    },
+    {
+     "name": "tof",
+     "unit": "t",
+     "meaning": "Flight time in s."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "Two burns, each three numbers in `L/t`: the first at the start and the second at arrival."
+    }
+   ],
+   "forms": [
+    "cw_two_impulse_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      100.0,
+      -250.0,
+      40.0,
+      0.2,
+      -0.1,
+      0.05
+     ],
+     "n": 0.00113,
+     "tof": 2000.0
+    },
+    "result": [
+     -0.42410655984108625,
+     -0.05117553092194255,
+     -0.012755280642881256,
+     -0.1707983903335285,
+     -0.07482446907805784,
+     0.058567987160141805
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "delaunay_to_classical",
+   "summary": "Classical orbital elements from Delaunay action-angle variables",
+   "other_names": [
+    "Delaunay to Keplerian",
+    "inverse Delaunay variables"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "big_l, big_g, big_h in L^2/t; l, g, h in rad",
+     "meaning": "Delaunay actions and angles."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for p, 1 for e, rad for the angles",
+     "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)` of an ellipse: `p` in `L`, `e` none, angles in rad. Full turns of the input angles stay."
+    }
+   ],
+   "forms": [
+    "delaunay_to_classical_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": [
+      52000.0,
+      50000.0,
+      30000.0,
+      0.3,
+      1.0,
+      0.5
+     ],
+     "mu": 398600.4418
+    },
+    "result": [
+     6271.944879715888,
+     0.27467032417472503,
+     0.9272952180016123,
+     0.5,
+     1.0,
+     0.5370238928009389
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "departure_delta_v",
+   "summary": "Burn from a circular orbit that leaves it with a given excess speed",
+   "other_names": [
+    "escape burn",
+    "hyperbolic departure delta-v",
+    "interplanetary departure burn",
+    "trans-planetary injection"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Starting circular radius."
+    },
+    {
+     "name": "v_inf",
+     "unit": "L/t",
+     "meaning": "Speed remaining far from the central body."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "Departure delta-v magnitude in `L/t`."
+    }
+   ],
+   "forms": [
+    "departure_delta_v_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": 7000.0,
+     "v_inf": 2.5,
+     "mu": 398600.4418
+    },
+    "result": 3.4145963491376476
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "dot",
+   "summary": "Dot product of two three-part vectors",
+   "other_names": [
+    "scalar product",
+    "inner product",
+    "SUMPRODUCT",
+    "vector dot product"
+   ],
+   "group": "vectors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "common unit",
+     "meaning": "First vector."
+    },
+    {
+     "name": "b",
+     "unit": "same unit as `a`",
+     "meaning": "Second vector."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "product of the input units",
+     "meaning": "One number with the product of the input units."
+    }
+   ],
+   "forms": [
+    "dot_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "b": [
+      4.0,
+      5.0,
+      6.0
+     ]
+    },
+    "result": 32.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "eccentric_from_mean",
+   "summary": "Eccentric anomaly of an elliptic orbit from the mean anomaly",
+   "other_names": [
+    "solve Kepler equation",
+    "E from M",
+    "Kepler solver",
+    "eccentric anomaly from mean anomaly"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mean_anomaly",
+     "unit": "rad",
+     "meaning": "Elliptic mean anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Eccentric anomaly in rad, with full turns retained."
+    }
+   ],
+   "forms": [
+    "eccentric_from_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean_anomaly": 1.0,
+     "e": 0.1
+    },
+    "result": 1.0885977523978936
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "eccentric_from_true",
+   "summary": "Helper-circle angle of a body on an elliptic orbit from its true anomaly",
+   "other_names": [
+    "eccentric anomaly from true anomaly",
+    "E from nu",
+    "true to eccentric anomaly"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "true_anomaly",
+     "unit": "rad",
+     "meaning": "True anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Eccentric anomaly in rad, with full turns retained."
+    }
+   ],
+   "forms": [
+    "eccentric_from_true_f32"
+   ],
+   "example": {
+    "arguments": {
+     "true_anomaly": 1.0,
+     "e": 0.1
+    },
+    "result": 0.9179120386667741
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "eccentric_longitude_from_mean",
+   "summary": "Eccentric longitude from mean longitude in equinoctial form",
+   "other_names": [
+    "solve equinoctial Kepler equation",
+    "mean longitude to eccentric longitude"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "Equinoctial shape coordinates."
+    },
+    {
+     "name": "g",
+     "unit": "1",
+     "meaning": "Equinoctial shape coordinates."
+    },
+    {
+     "name": "mean_longitude",
+     "unit": "rad",
+     "meaning": "Mean longitude."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Eccentric longitude in `[0, 2 pi)` rad."
+    }
+   ],
+   "forms": [
+    "eccentric_longitude_from_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "f": 0.05,
+     "g": 0.02,
+     "mean_longitude": 1.0
+    },
+    "result": 1.032683544098694
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "edelbaum_delta_v",
+   "summary": "Total speed change of a low-thrust transfer between circular orbits with a plane change",
+   "other_names": [
+    "Edelbaum transfer",
+    "low-thrust delta-v",
+    "electric propulsion transfer",
+    "continuous thrust inclination change"
+   ],
+   "group": "low-thrust",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v0",
+     "unit": "L/t",
+     "meaning": "Speed on the start circular orbit in `L/t`."
+    },
+    {
+     "name": "vf",
+     "unit": "L/t",
+     "meaning": "Speed on the final circular orbit in `L/t`."
+    },
+    {
+     "name": "di",
+     "unit": "rad",
+     "meaning": "Inclination change in rad."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "The total speed change in `L/t`."
+    }
+   ],
+   "forms": [
+    "edelbaum_delta_v_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v0": 7.726,
+     "vf": 3.0747,
+     "di": 0.497418836818384
+    },
+    "result": 5.950974108260178
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "edelbaum_start_yaw",
+   "summary": "Starting thrust yaw angle of a low-thrust transfer with a plane change",
+   "other_names": [
+    "Edelbaum steering",
+    "low-thrust yaw angle",
+    "thrust pointing angle"
+   ],
+   "group": "low-thrust",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v0",
+     "unit": "L/t",
+     "meaning": "Speed on the start circular orbit in `L/t`."
+    },
+    {
+     "name": "vf",
+     "unit": "L/t",
+     "meaning": "Speed on the final circular orbit in `L/t`."
+    },
+    {
+     "name": "di",
+     "unit": "rad",
+     "meaning": "Inclination change in rad."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "The yaw angle in rad."
+    }
+   ],
+   "forms": [
+    "edelbaum_start_yaw_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v0": 7.726,
+     "vf": 3.0747,
+     "di": 0.497418836818384
+    },
+    "result": 0.3724062568199167
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "equinoctial_to_classical",
+   "summary": "Classical orbital elements from modified equinoctial elements",
+   "other_names": [
+    "equinoctial to Keplerian elements",
+    "MEE to COE"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "elements",
+     "unit": "p in L; f, g, h, k none; l in rad",
+     "meaning": "Modified equinoctial elements."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for p, 1 for e, rad for the angles",
+     "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)`: `p` in `L`, `e` none, angles in rad. `i` is in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`. Zero tilt or zero eccentricity gives a zero node or periapsis angle."
+    }
+   ],
+   "forms": [
+    "equinoctial_to_classical_f32"
+   ],
+   "example": {
+    "arguments": {
+     "elements": [
+      7000.0,
+      0.01,
+      0.02,
+      0.1,
+      0.2,
+      0.5
+     ]
+    },
+    "result": [
+     7000.0,
+     0.022360679774997897,
+     0.4399759547909189,
+     1.1071487177940904,
+     0.0,
+     -0.6071487177940903
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "equinoctial_to_state",
+   "summary": "Position and velocity from modified equinoctial elements",
+   "other_names": [
+    "equinoctial elements to Cartesian",
+    "MEE to state vector"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "elements",
+     "unit": "p in L; f, g, h, k none; l in rad",
+     "meaning": "Modified equinoctial elements."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for position, L/t for velocity",
+     "meaning": "A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`."
+    }
+   ],
+   "forms": [
+    "equinoctial_to_state_f32"
+   ],
+   "example": {
+    "arguments": {
+     "elements": [
+      7000.0,
+      0.01,
+      0.02,
+      0.1,
+      0.2,
+      0.5
+     ],
+     "mu": 398600.4418
+    },
+    "result": [
+     5698.236380786732,
+     3462.4910315324532,
+     -1670.3119431665289,
+     -3.226401108980705,
+     6.426600001511292,
+     2.7114530988363583
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "flight_path_angle",
+   "summary": "Angle of the velocity above the local horizontal at a true anomaly",
+   "other_names": [
+    "gamma",
+    "path angle",
+    "climb angle of orbit"
+   ],
+   "group": "orbit-geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "nu",
+     "unit": "rad",
+     "meaning": "True anomaly."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Flight-path angle in rad; positive for motion away from the centre."
+    }
+   ],
+   "forms": [
+    "flight_path_angle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": 0.1,
+     "nu": 1.0
+    },
+    "result": 0.07966470833162534
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "ground_track_shift",
+   "summary": "Westward shift of the ground track per orbit",
+   "other_names": [
+    "longitude shift per orbit",
+    "ground track drift",
+    "nodal regression of ground track"
+   ],
+   "group": "ground-track",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "period",
+     "unit": "t",
+     "meaning": "Orbit period in s."
+    },
+    {
+     "name": "omega",
+     "unit": "rad/t",
+     "meaning": "Rotation rate of the planet in rad/s."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "The shift in rad; west is negative."
+    }
+   ],
+   "forms": [
+    "ground_track_shift_f32"
+   ],
+   "example": {
+    "arguments": {
+     "period": 5400.0,
+     "omega": 7.292115e-05
+    },
+    "result": -0.39377421
+   },
+   "source": "definition"
+  },
+  {
+   "function": "hill_drift_per_orbit",
+   "summary": "Along-track slip of a chaser per orbit caused by a small orbit size difference",
+   "other_names": [
+    "relative drift per revolution",
+    "along-track drift",
+    "coelliptic drift"
+   ],
+   "group": "relative-motion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "da",
+     "unit": "L",
+     "meaning": "Difference in semi-major axis in `L`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L",
+     "meaning": "The along-track drift per orbit in `L`; negative means the chaser falls behind."
+    }
+   ],
+   "forms": [
+    "hill_drift_per_orbit_f32"
+   ],
+   "example": {
+    "arguments": {
+     "da": 1.0
+    },
+    "result": -9.42477796076938
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "hill_drift_rate",
+   "summary": "Speed of the along-track slip of a chaser with a slightly different orbit size",
+   "other_names": [
+    "relative drift rate",
+    "along-track drift rate"
+   ],
+   "group": "relative-motion",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "rad/t",
+     "meaning": "Mean motion of the target in rad/s."
+    },
+    {
+     "name": "da",
+     "unit": "L",
+     "meaning": "Difference in semi-major axis in `L`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "The along-track speed in `L/t`."
+    }
+   ],
+   "forms": [
+    "hill_drift_rate_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 0.00113,
+     "da": 1.0
+    },
+    "result": -0.001695
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "hohmann",
+   "summary": "Burns and flight time of a two-burn transfer between circular coplanar orbits",
+   "other_names": [
+    "Hohmann transfer",
+    "orbit raising",
+    "change orbit altitude",
+    "two-impulse transfer",
+    "delta-v to change orbit"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting circular radius."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending circular radius."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t for dv1 and dv2, t for tof",
+     "meaning": "A `Hohmann` object with three `float` fields: `dv1` (first burn, `L/t`), `dv2` (second burn, `L/t`) and `tof` (transfer time, `t`). A change to an inner orbit gives negative burns."
+    }
+   ],
+   "forms": [
+    "hohmann_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": 7000.0,
+     "r2": 42164.0,
+     "mu": 398600.4418
+    },
+    "result": "Hohmann"
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "hyperbolic_from_mean",
+   "summary": "Hyperbolic anomaly of an escape path from the hyperbolic mean anomaly",
+   "other_names": [
+    "solve hyperbolic Kepler equation",
+    "H from M",
+    "hyperbolic Kepler solver"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mean_anomaly",
+     "unit": "1",
+     "meaning": "Hyperbolic mean anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Dimensionless hyperbolic anomaly."
+    }
+   ],
+   "forms": [
+    "hyperbolic_from_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean_anomaly": 1.0,
+     "e": 1.5
+    },
+    "result": 1.1616354445046073
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "hyperbolic_from_true",
+   "summary": "Hyperbolic anomaly of a body on an escape path from its true anomaly",
+   "other_names": [
+    "hyperbolic anomaly from true anomaly",
+    "H from nu",
+    "true to hyperbolic anomaly"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "true_anomaly",
+     "unit": "rad",
+     "meaning": "True anomaly; it must lie strictly between the hyperbola's asymptotes."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Dimensionless hyperbolic anomaly."
+    }
+   ],
+   "forms": [
+    "hyperbolic_from_true_f32"
+   ],
+   "example": {
+    "arguments": {
+     "true_anomaly": 1.0,
+     "e": 1.5
+    },
+    "result": 0.49871349586141556
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "j2_rates",
+   "summary": "Slow drift rates of the node, periapsis and mean anomaly caused by the J2 bulge",
+   "other_names": [
+    "J2 perturbation rates",
+    "nodal regression rate",
+    "precession rate",
+    "oblateness effect"
+   ],
+   "group": "perturbations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "L",
+     "meaning": "Semi-major axis."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "i",
+     "unit": "rad",
+     "meaning": "Inclination."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "Bulge coefficient."
+    },
+    {
+     "name": "r_eq",
+     "unit": "L",
+     "meaning": "Equatorial radius of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad/t",
+     "meaning": "A `J2Rates` object with three `float` fields in `rad/t`: `raan_dot` (node rate), `argp_dot` (periapsis rate) and `mean_anomaly_dot` (mean anomaly rate, which includes the normal mean motion)."
+    }
+   ],
+   "forms": [
+    "j2_rates_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 7000.0,
+     "e": 0.01,
+     "i": 0.9,
+     "mu": 398600.4418,
+     "j2": 0.00108263,
+     "r_eq": 6378.137
+    },
+    "result": "J2Rates"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "jacobi_constant",
+   "summary": "Jacobi constant of a small body near two large bodies",
+   "other_names": [
+    "Jacobi integral",
+    "CR3BP energy",
+    "zero velocity curve constant"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "three-body distance units",
+     "meaning": "position in distance units"
+    },
+    {
+     "name": "v",
+     "unit": "three-body velocity units (rotating frame)",
+     "meaning": "velocity in the rotating frame"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "mass ratio"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "The Jacobi constant, a number without unit. A float."
+    }
+   ],
+   "forms": [
+    "jacobi_constant_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": [
+      0.5,
+      0.3,
+      0.1
+     ],
+     "v": [
+      0.2,
+      -0.1,
+      0.05
+     ],
+     "m": 0.01215058560962404
+    },
+    "result": 3.6116702701571057
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lagrange_points",
+   "summary": "Positions of the five Lagrange points of two large bodies",
+   "other_names": [
+    "libration points",
+    "L1 L2 L3 L4 L5",
+    "equilibrium points",
+    "halo orbit centre points"
+   ],
+   "group": "three-body",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "mass ratio"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "distance units of the system",
+     "meaning": "The five points `l1` to `l5`, each as `[x, y, z]` in distance units."
+    }
+   ],
+   "forms": [
+    "lagrange_points_f32"
+   ],
+   "example": {
+    "arguments": {
+     "m": 0.01215058560962404
+    },
+    "result": [
+     0.8369151257723573,
+     0.0,
+     0.0,
+     1.1556821654448841,
+     0.0,
+     0.0,
+     -1.0050626458102783,
+     0.0,
+     0.0,
+     0.48784941439037594,
+     0.8660254037844386,
+     0.0,
+     0.48784941439037594,
+     -0.8660254037844386,
+     0.0
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lambert",
+   "summary": "Departure and arrival velocities to fly between two positions in a given time",
+   "other_names": [
+    "Lambert problem",
+    "Lambert solver",
+    "orbit determination from two positions",
+    "intercept trajectory",
+    "porkchop transfer"
+   ],
+   "group": "lambert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting position."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending position."
+    },
+    {
+     "name": "tof",
+     "unit": "t",
+     "meaning": "Travel time."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "direction",
+     "unit": "1",
+     "meaning": "Travel direction."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`."
+    }
+   ],
+   "forms": [
+    "lambert_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": [
+      7000.0,
+      0.0,
+      0.0
+     ],
+     "r2": [
+      0.0,
+      8000.0,
+      0.0
+     ],
+     "tof": 3000.0,
+     "mu": 398600.4418,
+     "direction": 0
+    },
+    "result": [
+     3.8695123514564136,
+     6.153466459716373,
+     0.0,
+     -5.384283152251826,
+     -3.1003290439918674,
+     -0.0
+    ]
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "lambert_izzo",
+   "summary": "Lambert velocities between two positions by the Izzo method",
+   "other_names": [
+    "Izzo Lambert solver",
+    "Lambert problem Izzo",
+    "fast Lambert solver"
+   ],
+   "group": "lambert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting position."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending position."
+    },
+    {
+     "name": "tof",
+     "unit": "t",
+     "meaning": "Travel time."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "direction",
+     "unit": "1",
+     "meaning": "Travel direction."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`."
+    }
+   ],
+   "forms": [
+    "lambert_izzo_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": [
+      7000.0,
+      0.0,
+      0.0
+     ],
+     "r2": [
+      0.0,
+      8000.0,
+      0.0
+     ],
+     "tof": 2000.0,
+     "mu": 398600.4418,
+     "direction": 0
+    },
+    "result": [
+     1.832590959850453,
+     7.087560243354079,
+     0.0,
+     -6.201615212934819,
+     -0.9466459294311933,
+     0.0
+    ]
+   },
+   "source": "izzo2015"
+  },
+  {
+   "function": "lambert_izzo_multi",
+   "summary": "Izzo-method Lambert velocities for a transfer with full revolutions",
+   "other_names": [
+    "Izzo multi-revolution Lambert",
+    "multi-rev Lambert Izzo"
+   ],
+   "group": "lambert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting position."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending position."
+    },
+    {
+     "name": "tof",
+     "unit": "t",
+     "meaning": "Travel time."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "direction",
+     "unit": "1",
+     "meaning": "Travel direction."
+    },
+    {
+     "name": "revs",
+     "unit": "1",
+     "meaning": "Number of full revolutions."
+    },
+    {
+     "name": "right_branch",
+     "unit": "1",
+     "meaning": "Choice of solution when `revs` > 0: 1 is the root with the larger `x`, 0 the other. This is the opposite of `lambert_multi`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`."
+    }
+   ],
+   "forms": [
+    "lambert_izzo_multi_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": [
+      7000.0,
+      0.0,
+      0.0
+     ],
+     "r2": [
+      0.0,
+      8000.0,
+      0.0
+     ],
+     "tof": 10000.0,
+     "mu": 398600.4418,
+     "direction": 0,
+     "revs": 1,
+     "right_branch": 1
+    },
+    "result": [
+     -0.48393143915953496,
+     8.348340799026914,
+     0.0,
+     -7.304798199148551,
+     1.5274740390378994,
+     0.0
+    ]
+   },
+   "source": "izzo2015"
+  },
+  {
+   "function": "lambert_min_energy",
+   "summary": "Semi-major axis and time of the least-energy transfer between two positions",
+   "other_names": [
+    "minimum energy transfer",
+    "minimum energy Lambert",
+    "least energy orbit"
+   ],
+   "group": "lambert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting position."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending position."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "direction",
+     "unit": "1",
+     "meaning": "Travel direction."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for the axis, t for the time",
+     "meaning": "A tuple of 2 floats `(axis, time)`: the semi-major axis in `L` and the transfer time in `t`."
+    }
+   ],
+   "forms": [
+    "lambert_min_energy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": [
+      7000.0,
+      0.0,
+      0.0
+     ],
+     "r2": [
+      0.0,
+      8000.0,
+      0.0
+     ],
+     "mu": 398600.4418,
+     "direction": 0
+    },
+    "result": [
+     6407.536453183662,
+     2471.658365112909
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lambert_multi",
+   "summary": "Lambert velocities for a transfer that makes full revolutions before arrival",
+   "other_names": [
+    "multi-revolution Lambert",
+    "Lambert with revolutions",
+    "long duration transfer"
+   ],
+   "group": "lambert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting position."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending position."
+    },
+    {
+     "name": "tof",
+     "unit": "t",
+     "meaning": "Travel time."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "direction",
+     "unit": "1",
+     "meaning": "Travel direction."
+    },
+    {
+     "name": "revs",
+     "unit": "1",
+     "meaning": "Number of full revolutions."
+    },
+    {
+     "name": "right_branch",
+     "unit": "1",
+     "meaning": "Choice of solution when `revs` > 0: 1 is the higher universal-variable solution, 0 the lower."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "A tuple of 6 floats `(v1x, v1y, v1z, v2x, v2y, v2z)`: the departure velocity `v1` and the arrival velocity `v2`, in `L/t`."
+    }
+   ],
+   "forms": [
+    "lambert_multi_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": [
+      7000.0,
+      0.0,
+      0.0
+     ],
+     "r2": [
+      0.0,
+      8000.0,
+      0.0
+     ],
+     "tof": 20000.0,
+     "mu": 398600.4418,
+     "direction": 0,
+     "revs": 1,
+     "right_branch": 0
+    },
+    "result": [
+     -1.8422587772848542,
+     9.18818739345385,
+     0.0,
+     -8.03966396927212,
+     2.9907822014665855,
+     0.0
+    ]
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "lambert_parabolic_time",
+   "summary": "Flight time of the parabolic transfer between two positions",
+   "other_names": [
+    "parabolic transfer time",
+    "Lambert parabolic limit",
+    "minimum time to escape between points"
+   ],
+   "group": "lambert",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting position."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Ending position."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "direction",
+     "unit": "1",
+     "meaning": "Travel direction."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "t",
+     "meaning": "Parabolic transfer time in `t`."
+    }
+   ],
+   "forms": [
+    "lambert_parabolic_time_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": [
+      7000.0,
+      0.0,
+      0.0
+     ],
+     "r2": [
+      0.0,
+      8000.0,
+      0.0
+     ],
+     "mu": 398600.4418,
+     "direction": 0
+    },
+    "result": 1006.9374781471275
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mean_from_eccentric",
+   "summary": "Elliptic mean anomaly (time coordinate) from the eccentric anomaly",
+   "other_names": [
+    "Kepler equation",
+    "mean anomaly from eccentric anomaly",
+    "M from E"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "eccentric_anomaly",
+     "unit": "rad",
+     "meaning": "Eccentric anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Elliptic mean anomaly in rad, with full turns retained."
+    }
+   ],
+   "forms": [
+    "mean_from_eccentric_f32"
+   ],
+   "example": {
+    "arguments": {
+     "eccentric_anomaly": 1.0,
+     "e": 0.1
+    },
+    "result": 0.9158529015192104
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "mean_from_hyperbolic",
+   "summary": "Hyperbolic mean anomaly (time coordinate) from the hyperbolic anomaly",
+   "other_names": [
+    "hyperbolic Kepler equation",
+    "mean anomaly from hyperbolic anomaly",
+    "M from H"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "hyperbolic_anomaly",
+     "unit": "1",
+     "meaning": "Hyperbolic anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Dimensionless hyperbolic mean anomaly."
+    }
+   ],
+   "forms": [
+    "mean_from_hyperbolic_f32"
+   ],
+   "example": {
+    "arguments": {
+     "hyperbolic_anomaly": 1.0,
+     "e": 1.5
+    },
+    "result": 0.7628017904657022
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "mean_longitude_from_true",
+   "summary": "Mean longitude from true longitude in equinoctial form",
+   "other_names": [
+    "true longitude to mean longitude",
+    "equinoctial mean longitude"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "Equinoctial shape coordinates."
+    },
+    {
+     "name": "g",
+     "unit": "1",
+     "meaning": "Equinoctial shape coordinates."
+    },
+    {
+     "name": "true_longitude",
+     "unit": "rad",
+     "meaning": "True longitude."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Mean longitude in `[0, 2 pi)` rad."
+    }
+   ],
+   "forms": [
+    "mean_longitude_from_true_f32"
+   ],
+   "example": {
+    "arguments": {
+     "f": 0.05,
+     "g": 0.02,
+     "true_longitude": 1.0
+    },
+    "result": 0.9394731897082959
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "nodal_period",
+   "summary": "Time between two upward crossings of the equator with the J2 bulge",
+   "other_names": [
+    "draconic period",
+    "nodal period with J2",
+    "node to node period"
+   ],
+   "group": "perturbations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "L",
+     "meaning": "Semi-major axis."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "i",
+     "unit": "rad",
+     "meaning": "Inclination."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "Bulge coefficient."
+    },
+    {
+     "name": "r_eq",
+     "unit": "L",
+     "meaning": "Equatorial radius of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "t",
+     "meaning": "Node-to-node period in `t`."
+    }
+   ],
+   "forms": [
+    "nodal_period_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 7000.0,
+     "e": 0.01,
+     "i": 0.9,
+     "mu": 398600.4418,
+     "j2": 0.00108263,
+     "r_eq": 6378.137
+    },
+    "result": 5824.231583870788
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "norm",
+   "summary": "Length of a three-part vector",
+   "other_names": [
+    "vector magnitude",
+    "distance from position vector",
+    "speed from velocity",
+    "Euclidean length"
+   ],
+   "group": "vectors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "common unit",
+     "meaning": "The vector."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as the input",
+     "meaning": "Nonnegative vector length in the input unit for finite inputs."
+    }
+   ],
+   "forms": [
+    "norm_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      3.0,
+      4.0,
+      12.0
+     ]
+    },
+    "result": 13.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "oberth_excess_speed",
+   "summary": "Speed far from a planet after a burn at the lowest point of a flyby",
+   "other_names": [
+    "Oberth effect",
+    "burn at periapsis gain",
+    "excess speed after periapsis burn"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v_inf",
+     "unit": "L/t",
+     "meaning": "Speed far away before the burn in `L/t`."
+    },
+    {
+     "name": "dv",
+     "unit": "L/t",
+     "meaning": "Burn along the velocity in `L/t`."
+    },
+    {
+     "name": "rp",
+     "unit": "L",
+     "meaning": "Radius of the lowest point in `L`."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength in `L^3/t^2`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "The speed far away after the burn in `L/t`."
+    }
+   ],
+   "forms": [
+    "oberth_excess_speed_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v_inf": 3.0,
+     "dv": 1.0,
+     "rp": 6678.0,
+     "mu": 398600.4418
+    },
+    "result": 5.714956849357342
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "parabolic_mean_from_true",
+   "summary": "Parabolic mean anomaly of a body from its direction on a parabolic path",
+   "other_names": [
+    "Barker equation inverse",
+    "parabolic anomaly from true anomaly"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "true_anomaly",
+     "unit": "rad",
+     "meaning": "True anomaly, with magnitude less than mathematical pi."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Dimensionless parabolic mean anomaly."
+    }
+   ],
+   "forms": [
+    "parabolic_mean_from_true_f32"
+   ],
+   "example": {
+    "arguments": {
+     "true_anomaly": 1.0
+    },
+    "result": 0.6006498288743455
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "parse_tle",
+   "summary": "Named numbers read from the two lines of a two-line element set",
+   "other_names": [
+    "read TLE",
+    "TLE parser",
+    "two-line element set fields",
+    "decode TLE"
+   ],
+   "group": "tle",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "line1",
+     "unit": "1",
+     "meaning": "Line 1 of the element set."
+    },
+    {
+     "name": "line2",
+     "unit": "1",
+     "meaning": "Line 2 of the element set."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "degrees, rev/day and 1/earth radii as in the file",
+     "meaning": "A frozen `Tle` data class. Its fields are `satnum`, `classification`, `designator`, `epoch_year` (4 digits), `epoch_day` (day of the year with fraction), `ndot`, `nddot`, `bstar` (1/earth radii), `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`, `arg_perigee`, `mean_anomaly` (angles in degrees), `mean_motion` (rev/day) and `rev_number`."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "line1": "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4731",
+     "line2": "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 41305"
+    },
+    "result": "Tle"
+   },
+   "source": "vallado2006"
+  },
+  {
+   "function": "phasing",
+   "summary": "Burns and time of a phasing orbit that shifts a satellite along its orbit",
+   "other_names": [
+    "phasing maneuver",
+    "catch up with a target",
+    "change position along orbit",
+    "rendezvous phasing orbit"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Circular radius."
+    },
+    {
+     "name": "phase",
+     "unit": "rad",
+     "meaning": "Target angular lead; finite with magnitude less than mathematical `2 pi`."
+    },
+    {
+     "name": "revs",
+     "unit": "1",
+     "meaning": "Number of full revolutions."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t for dv1 and dv2, t for tof",
+     "meaning": "A `Hohmann` object (fields `dv1`, `dv2`, `tof`; see `hohmann`). `dv1` and `dv2` are equal burn sizes in `L/t`. `tof` is the total time in `t`."
+    }
+   ],
+   "forms": [
+    "phasing_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": 42164.0,
+     "phase": 0.5,
+     "revs": 2,
+     "mu": 398600.4418
+    },
+    "result": "Hohmann"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "plane_change",
+   "summary": "Speed change needed to turn the orbit plane by an angle at a given speed",
+   "other_names": [
+    "inclination change delta-v",
+    "simple plane change",
+    "change orbital inclination",
+    "orbit plane rotation"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "L/t",
+     "meaning": "Speed before and after the turn."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Angle between the old and new velocity directions."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "Nonnegative delta-v magnitude in `L/t`."
+    }
+   ],
+   "forms": [
+    "plane_change_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 7.5,
+     "angle": 0.1
+    },
+    "result": 0.7496875390601749
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "propagate",
+   "summary": "Position and velocity of a body after a time step in a two-body orbit",
+   "other_names": [
+    "Kepler propagator",
+    "orbit propagator",
+    "two-body propagation",
+    "predict satellite position",
+    "advance state"
+   ],
+   "group": "propagation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "position in L, velocity in L/t",
+     "meaning": "Position and velocity in one inertial frame."
+    },
+    {
+     "name": "dt",
+     "unit": "t",
+     "meaning": "Time step."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for position, L/t for velocity",
+     "meaning": "A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`, in the input frame."
+    }
+   ],
+   "forms": [
+    "propagate_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      7000.0,
+      0.0,
+      0.0,
+      0.0,
+      7.5,
+      1.0
+     ],
+     "dt": 600.0,
+     "mu": 398600.4418
+    },
+    "result": [
+     5586.831196684403,
+     4193.030828648108,
+     559.070777153081,
+     -4.542928791198423,
+     5.9875371831538775,
+     0.7983382910871837
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "propagate_covariance",
+   "summary": "Covariance of an orbit state after a time step",
+   "other_names": [
+    "error propagation",
+    "uncertainty propagation",
+    "covariance prediction",
+    "position error growth"
+   ],
+   "group": "uncertainty",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "L, L/t",
+     "meaning": "position in `L` and velocity in `L/t`"
+    },
+    {
+     "name": "cov",
+     "unit": "state units squared",
+     "meaning": "6 by 6 covariance of the state"
+    },
+    {
+     "name": "dt",
+     "unit": "t",
+     "meaning": "time step in `t`"
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "gravity strength in `L^3/t^2`"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "state units squared",
+     "meaning": "The 6 by 6 covariance after `dt`, symmetric to the last bit."
+    }
+   ],
+   "forms": [
+    "propagate_covariance_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      7000.0,
+      0.0,
+      0.0,
+      0.0,
+      7.5,
+      1.0
+     ],
+     "cov": [
+      1e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1.5e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1e-12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3e-12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2e-12
+     ],
+     "dt": 600.0,
+     "mu": 398600.4418
+    },
+    "result": [
+     2.4498624012262018e-06,
+     4.812878325911086e-07,
+     5.506633576105014e-08,
+     2.842946766405608e-09,
+     1.1336312035265362e-09,
+     1.5255299975270855e-10,
+     4.812878325911086e-07,
+     2.413096514558646e-06,
+     2.3627804348551697e-08,
+     1.5526179890865011e-09,
+     1.0271001660298038e-09,
+     9.672534129639537e-11,
+     5.506633576105014e-08,
+     2.3627804348551697e-08,
+     1.5833303449249188e-06,
+     1.603986727171911e-10,
+     7.393860687934401e-11,
+     1.2558182948160372e-10,
+     2.842946766405608e-09,
+     1.5526179890865011e-09,
+     1.603986727171911e-10,
+     4.173532493865142e-12,
+     1.3875977874685815e-12,
+     1.8526986823177554e-13,
+     1.1336312035265362e-09,
+     1.0271001660298038e-09,
+     7.393860687934401e-11,
+     1.3875977874685815e-12,
+     3.363710457830992e-12,
+     7.978067677818454e-14,
+     1.5255299975270855e-10,
+     9.672534129639537e-11,
+     1.2558182948160372e-10,
+     1.8526986823177554e-13,
+     7.978067677818454e-14,
+     1.916912545599783e-12
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "propagate_covariance_with_noise",
+   "summary": "Covariance of an orbit state after a time step with process noise added",
+   "other_names": [
+    "Kalman filter prediction",
+    "covariance with process noise",
+    "filter time update"
+   ],
+   "group": "uncertainty",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "L, L/t",
+     "meaning": "position in `L` and velocity in `L/t`"
+    },
+    {
+     "name": "cov",
+     "unit": "state units squared",
+     "meaning": "6 by 6 covariance of the state"
+    },
+    {
+     "name": "noise",
+     "unit": "state units squared",
+     "meaning": "6 by 6 process noise to add"
+    },
+    {
+     "name": "dt",
+     "unit": "t",
+     "meaning": "time step in `t`"
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "gravity strength in `L^3/t^2`"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "state units squared",
+     "meaning": "The 6 by 6 covariance after `dt`, symmetric to the last bit."
+    }
+   ],
+   "forms": [
+    "propagate_covariance_with_noise_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      7000.0,
+      0.0,
+      0.0,
+      0.0,
+      7.5,
+      1.0
+     ],
+     "cov": [
+      1e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1.5e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1e-12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3e-12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2e-12
+     ],
+     "noise": [
+      1e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1.5e-06,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1e-12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3e-12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2e-12
+     ],
+     "dt": 600.0,
+     "mu": 398600.4418
+    },
+    "result": [
+     3.449862401226202e-06,
+     4.812878325911086e-07,
+     5.506633576105014e-08,
+     2.842946766405608e-09,
+     1.1336312035265362e-09,
+     1.5255299975270855e-10,
+     4.812878325911086e-07,
+     4.413096514558645e-06,
+     2.3627804348551697e-08,
+     1.5526179890865011e-09,
+     1.0271001660298038e-09,
+     9.672534129639537e-11,
+     5.506633576105014e-08,
+     2.3627804348551697e-08,
+     3.083330344924919e-06,
+     1.603986727171911e-10,
+     7.393860687934401e-11,
+     1.2558182948160372e-10,
+     2.842946766405608e-09,
+     1.5526179890865011e-09,
+     1.603986727171911e-10,
+     5.173532493865142e-12,
+     1.3875977874685815e-12,
+     1.8526986823177554e-13,
+     1.1336312035265362e-09,
+     1.0271001660298038e-09,
+     7.393860687934401e-11,
+     1.3875977874685815e-12,
+     6.363710457830992e-12,
+     7.978067677818454e-14,
+     1.5255299975270855e-10,
+     9.672534129639537e-11,
+     1.2558182948160372e-10,
+     1.8526986823177554e-13,
+     7.978067677818454e-14,
+     3.916912545599783e-12
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "propagate_j2_secular",
+   "summary": "Mean orbital elements after a time step with the J2 bulge drift of the node and periapsis",
+   "other_names": [
+    "J2 propagation",
+    "secular J2 propagator",
+    "oblateness propagator",
+    "orbit drift over time"
+   ],
+   "group": "perturbations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "elements",
+     "unit": "p in L; e none; i, raan, argp, nu in rad",
+     "meaning": "Classical orbit elements of an ellipse."
+    },
+    {
+     "name": "dt",
+     "unit": "t",
+     "meaning": "Time step."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "Bulge coefficient."
+    },
+    {
+     "name": "r_eq",
+     "unit": "L",
+     "meaning": "Central body equatorial radius."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for p, 1 for e, rad for the angles",
+     "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)` of mean elements. `p`, `e` and `i` do not change. `raan` and `argp` are in `[0, 2 pi)` rad and `nu` is in `(-pi, pi]` rad."
+    }
+   ],
+   "forms": [
+    "propagate_j2_secular_f32"
+   ],
+   "example": {
+    "arguments": {
+     "elements": [
+      7000.0,
+      0.01,
+      0.9,
+      0.5,
+      1.0,
+      0.3
+     ],
+     "dt": 3600.0,
+     "mu": 398600.4418,
+     "j2": 0.00108263,
+     "r_eq": 6378.137
+    },
+    "result": [
+     7000.0,
+     0.01,
+     0.9,
+     0.49674807833929363,
+     1.0024378421462299,
+     -2.125460662161393
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "radius_at_true",
+   "summary": "Distance from the central body at a true anomaly on a conic",
+   "other_names": [
+    "orbit equation",
+    "radius from true anomaly",
+    "altitude at point on orbit",
+    "conic radius"
+   ],
+   "group": "orbit-geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "L",
+     "meaning": "Semi-latus rectum."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "nu",
+     "unit": "rad",
+     "meaning": "True anomaly."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L",
+     "meaning": "Radius in `L`, measured from the centre rather than the surface."
+    }
+   ],
+   "forms": [
+    "radius_at_true_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 7000.0,
+     "e": 0.1,
+     "nu": 1.0
+    },
+    "result": 6641.175743225947
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "rendezvous_phase_angle",
+   "summary": "Lead angle of a target ahead of the chaser at the start of a Hohmann transfer",
+   "other_names": [
+    "phase angle for rendezvous",
+    "launch window phase angle",
+    "synodic phase angle"
+   ],
+   "group": "maneuvers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Starting circular radius."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Target circular radius."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Target lead angle in rad, without wrapping; a negative value means the target is behind."
+    }
+   ],
+   "forms": [
+    "rendezvous_phase_angle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": 7000.0,
+     "r2": 42164.0,
+     "mu": 398600.4418
+    },
+    "result": 1.7430909903677287
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "repeat_ground_track_semi_major_axis",
+   "summary": "Orbit size whose ground track repeats after a set number of revolutions and days",
+   "other_names": [
+    "repeating ground track orbit",
+    "repeat orbit altitude",
+    "revisit orbit design"
+   ],
+   "group": "ground-track",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "revs",
+     "unit": "count",
+     "meaning": "Orbits in one repeat cycle."
+    },
+    {
+     "name": "days",
+     "unit": "count",
+     "meaning": "Planet turns in one repeat cycle."
+    },
+    {
+     "name": "omega",
+     "unit": "rad/t",
+     "meaning": "Rotation rate of the planet in rad/s."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength in `L^3/t^2`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L",
+     "meaning": "The semi-major axis in `L`."
+    }
+   ],
+   "forms": [
+    "repeat_ground_track_semi_major_axis_f32"
+   ],
+   "example": {
+    "arguments": {
+     "revs": 15,
+     "days": 1,
+     "omega": 7.292115e-05,
+     "mu": 398600.4418
+    },
+    "result": 6932.38615913187
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "scale",
+   "summary": "Three-part vector multiplied by a number",
+   "other_names": [
+    "scalar multiplication",
+    "multiply vector by number",
+    "scale vector"
+   ],
+   "group": "vectors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s",
+     "unit": "1",
+     "meaning": "Multiplier."
+    },
+    {
+     "name": "a",
+     "unit": "common unit",
+     "meaning": "The vector."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "product of the units of s and a",
+     "meaning": "A tuple of 3 floats `(x, y, z)`: each part of `a` times `s`."
+    }
+   ],
+   "forms": [
+    "scale_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s": 2.0,
+     "a": [
+      1.0,
+      2.0,
+      3.0
+     ]
+    },
+    "result": [
+     2.0,
+     4.0,
+     6.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "sgp4_init",
+   "summary": "Prepared Earth satellite model from a parsed two-line element set",
+   "other_names": [
+    "SGP4 initialisation",
+    "satellite model from TLE",
+    "SGP4 setup"
+   ],
+   "group": "tle",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "tle",
+     "unit": "degrees; rev/day",
+     "meaning": "The parsed element set from `parse_tle`."
+    },
+    {
+     "name": "gravity",
+     "unit": "1",
+     "meaning": "The gravity model."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "km for position, km/s for velocity of the model",
+     "meaning": "An immutable `Sgp4` model object. It holds its own copy of the state. You cannot read its fields. The model gives TEME position in km and velocity in km/s."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "tle": {
+      "satnum": 5,
+      "classification": "U",
+      "designator": "58002B",
+      "epoch_year": 2000,
+      "epoch_day": 179.78495062,
+      "ndot": 2.3e-07,
+      "nddot": 0.0,
+      "bstar": 2.8098e-05,
+      "ephemeris_type": 0,
+      "element_number": 473,
+      "inclination": 34.2682,
+      "raan": 348.7242,
+      "eccentricity": 0.1859667,
+      "arg_perigee": 331.7664,
+      "mean_anomaly": 19.3264,
+      "mean_motion": 10.82419157,
+      "rev_number": 4130
+     }
+    },
+    "result": "Sgp4"
+   },
+   "source": "hoots1980"
+  },
+  {
+   "function": "speed_at_true",
+   "summary": "Orbital speed at a true anomaly on a conic",
+   "other_names": [
+    "vis-viva equation",
+    "velocity magnitude on orbit",
+    "speed at point on orbit",
+    "orbital velocity"
+   ],
+   "group": "orbit-geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "L",
+     "meaning": "Semi-latus rectum."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "nu",
+     "unit": "rad",
+     "meaning": "True anomaly."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/t",
+     "meaning": "Speed in `L/t`."
+    }
+   ],
+   "forms": [
+    "speed_at_true_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 7000.0,
+     "e": 0.1,
+     "nu": 1.0,
+     "mu": 398600.4418
+    },
+    "result": 7.979074362560751
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "state_to_classical",
+   "summary": "Classical orbital elements from position and velocity",
+   "other_names": [
+    "state vector to Keplerian elements",
+    "RV to COE",
+    "position velocity to orbital elements"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "position in L, velocity in L/t",
+     "meaning": "Position and velocity in one inertial frame."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for p, 1 for e, rad for the angles",
+     "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)`: `p` in `L`, `e` none, angles in rad. `i` is in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`."
+    }
+   ],
+   "forms": [
+    "state_to_classical_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      7000.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      3.0
+     ],
+     "mu": 398600.4418
+    },
+    "result": [
+     5531.855383909413,
+     0.20973494515579827,
+     0.4636476090008061,
+     0.0,
+     3.141592653589793,
+     3.141592653589793
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "state_to_equinoctial",
+   "summary": "Modified equinoctial elements from position and velocity",
+   "other_names": [
+    "state vector to equinoctial elements",
+    "Cartesian to MEE"
+   ],
+   "group": "conversions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "position in L, velocity in L/t",
+     "meaning": "Position and velocity in one inertial frame."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L for p, 1 for f g h k, rad for l",
+     "meaning": "A tuple of 6 floats `(p, f, g, h, k, l)`: `p` in `L`, `f`, `g`, `h`, `k` none, `l` in `[0, 2 pi)` rad."
+    }
+   ],
+   "forms": [
+    "state_to_equinoctial_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      7000.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      3.0
+     ],
+     "mu": 398600.4418
+    },
+    "result": [
+     5531.855383909413,
+     -0.20973494515579838,
+     0.0,
+     0.2360679774997897,
+     0.0,
+     0.0
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "state_transition_matrix",
+   "summary": "Matrix that maps a small change of the start state to the state after a time",
+   "other_names": [
+    "STM",
+    "state transition matrix",
+    "sensitivity matrix",
+    "Jacobian of propagation"
+   ],
+   "group": "uncertainty",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "state",
+     "unit": "L, L/t",
+     "meaning": "position in `L` and velocity in `L/t`"
+    },
+    {
+     "name": "dt",
+     "unit": "t",
+     "meaning": "time step in `t`"
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "gravity strength in `L^3/t^2`"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed by block of the matrix",
+     "meaning": "A 6 by 6 matrix of numbers, row by row."
+    }
+   ],
+   "forms": [
+    "state_transition_matrix_f32"
+   ],
+   "example": {
+    "arguments": {
+     "state": [
+      7000.0,
+      0.0,
+      0.0,
+      0.0,
+      7.5,
+      1.0
+     ],
+     "dt": 600.0,
+     "mu": 398600.4418
+    },
+    "result": [
+     1.4017980656761773,
+     0.12079625177561423,
+     0.016106166903415233,
+     671.8139454769877,
+     35.92646750312419,
+     4.790195667083227,
+     0.13665003770635775,
+     0.8383350538473519,
+     0.005362174861848774,
+     37.53522403294134,
+     573.6875856624695,
+     1.9489078012517924,
+     0.018220005027514367,
+     0.005362174861848768,
+     0.7988336990317326,
+     5.004696537725512,
+     1.9489078012517949,
+     559.3306315265813,
+     0.0012793982065025262,
+     0.0005603965415905564,
+     7.471953887874088e-05,
+     1.3213750632383698,
+     0.22536762311923522,
+     0.03004901641589803,
+     0.000689200470589383,
+     -0.0003905628163643262,
+     3.445693479329791e-05,
+     0.24119854355308537,
+     0.917092409103991,
+     0.015833882402240984,
+     9.18933960785844e-05,
+     3.44569347932979e-05,
+     -0.0006443955693416207,
+     0.03215980580707805,
+     0.01583388240224098,
+     0.8004494754074825
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stumpff_c2",
+   "summary": "Stumpff helper function c2 for universal-variable orbit calculations",
+   "other_names": [
+    "Stumpff function",
+    "C(z) universal variable",
+    "c2 of psi"
+   ],
+   "group": "helpers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "psi",
+     "unit": "1",
+     "meaning": "Universal-variable argument `alpha * chi^2`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Dimensionless helper value; at zero the value is one half."
+    }
+   ],
+   "forms": [
+    "stumpff_c2_f32"
+   ],
+   "example": {
+    "arguments": {
+     "psi": 1.0
+    },
+    "result": 0.4596976941318603
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "stumpff_c3",
+   "summary": "Stumpff helper function c3 for universal-variable orbit calculations",
+   "other_names": [
+    "Stumpff function S(z)",
+    "S(z) universal variable",
+    "c3 of psi"
+   ],
+   "group": "helpers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "psi",
+     "unit": "1",
+     "meaning": "Universal-variable argument `alpha * chi^2`."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Dimensionless helper value; at zero the value is one sixth."
+    }
+   ],
+   "forms": [
+    "stumpff_c3_f32"
+   ],
+   "example": {
+    "arguments": {
+     "psi": 1.0
+    },
+    "result": 0.1585290151921035
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "sub",
+   "summary": "Difference of two three-part vectors",
+   "other_names": [
+    "vector subtraction",
+    "subtract vectors",
+    "vector difference"
+   ],
+   "group": "vectors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "common unit",
+     "meaning": "First vector."
+    },
+    {
+     "name": "b",
+     "unit": "same unit as `a`",
+     "meaning": "Second vector."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as the inputs",
+     "meaning": "A tuple of 3 floats `(x, y, z)`, the difference `a - b`, in the unit of the inputs."
+    }
+   ],
+   "forms": [
+    "sub_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": [
+      4.0,
+      5.0,
+      6.0
+     ],
+     "b": [
+      1.0,
+      2.0,
+      3.0
+     ]
+    },
+    "result": [
+     3.0,
+     3.0,
+     3.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "sun_synchronous_inclination",
+   "summary": "Inclination of an orbit whose plane turns once a year with the Sun",
+   "other_names": [
+    "sun-synchronous orbit",
+    "heliosynchronous inclination",
+    "SSO inclination",
+    "dawn dusk orbit"
+   ],
+   "group": "perturbations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "L",
+     "meaning": "Semi-major axis."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "raan_dot",
+     "unit": "rad/t",
+     "meaning": "Desired node longitude rate."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "Bulge coefficient."
+    },
+    {
+     "name": "r_eq",
+     "unit": "L",
+     "meaning": "Equatorial radius of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Inclination in `[0, pi]` rad."
+    }
+   ],
+   "forms": [
+    "sun_synchronous_inclination_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 7000.0,
+     "e": 0.01,
+     "raan_dot": 1.99e-07,
+     "mu": 398600.4418,
+     "j2": 0.00108263,
+     "r_eq": 6378.137
+    },
+    "result": 1.7081205987974637
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "sun_synchronous_semi_major_axis",
+   "summary": "Orbit size for a chosen plane turn rate, shape and tilt",
+   "other_names": [
+    "sun-synchronous altitude",
+    "SSO semi-major axis",
+    "node regression orbit size"
+   ],
+   "group": "perturbations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "i",
+     "unit": "rad",
+     "meaning": "Inclination."
+    },
+    {
+     "name": "raan_dot",
+     "unit": "rad/t",
+     "meaning": "Desired node longitude rate."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "Bulge coefficient."
+    },
+    {
+     "name": "r_eq",
+     "unit": "L",
+     "meaning": "Equatorial radius of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L",
+     "meaning": "Semi-major axis in `L`."
+    }
+   ],
+   "forms": [
+    "sun_synchronous_semi_major_axis_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": 0.01,
+     "i": 1.7,
+     "raan_dot": 1.99e-07,
+     "mu": 398600.4418,
+     "j2": 0.00108263,
+     "r_eq": 6378.137
+    },
+    "result": 6879.855205491075
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "time_of_flight",
+   "summary": "Time to fly between two true anomalies on the same orbit",
+   "other_names": [
+    "time between two points on an orbit",
+    "transit time",
+    "time since periapsis",
+    "flight time on conic"
+   ],
+   "group": "propagation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "L",
+     "meaning": "Semi-latus rectum."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "nu1",
+     "unit": "rad",
+     "meaning": "Starting true anomaly."
+    },
+    {
+     "name": "nu2",
+     "unit": "rad",
+     "meaning": "Ending true anomaly."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "t",
+     "meaning": "Time in `t`; in `[0, period)` for an ellipse, and signed for an open path."
+    }
+   ],
+   "forms": [
+    "time_of_flight_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 7000.0,
+     "e": 0.1,
+     "nu1": 0.0,
+     "nu2": 1.0,
+     "mu": 398600.4418
+    },
+    "result": 789.6185338986204
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "tle_checksum",
+   "summary": "Check digit of one line of a two-line element set",
+   "other_names": [
+    "TLE checksum",
+    "TLE check digit",
+    "two-line element checksum"
+   ],
+   "group": "tle",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "line",
+     "unit": "1",
+     "meaning": "The first 68 characters of one TLE line."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "An `int` from 0 to 9: the sum of all digits plus 1 for each minus sign, modulo 10. Letters, spaces, periods and plus signs count 0."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "line": "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473"
+    },
+    "result": 1
+   },
+   "source": "vallado2006"
+  },
+  {
+   "function": "true_at_radius",
+   "summary": "True anomaly where an orbit reaches a given distance from the central body",
+   "other_names": [
+    "angle at given radius",
+    "where orbit crosses a radius",
+    "true anomaly at altitude"
+   ],
+   "group": "orbit-geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "L",
+     "meaning": "Semi-latus rectum."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Required radius."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing."
+    }
+   ],
+   "forms": [
+    "true_at_radius_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 7000.0,
+     "e": 0.1,
+     "r": 7200.0
+    },
+    "result": 1.8522764000257417
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "true_at_time",
+   "summary": "True anomaly after a time step from a known starting true anomaly",
+   "other_names": [
+    "position angle after time",
+    "advance true anomaly",
+    "orbit angle at later time"
+   ],
+   "group": "propagation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "L",
+     "meaning": "Semi-latus rectum."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    },
+    {
+     "name": "nu0",
+     "unit": "rad",
+     "meaning": "Starting true anomaly."
+    },
+    {
+     "name": "dt",
+     "unit": "t",
+     "meaning": "Time step."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "True anomaly in `(-pi, pi]` rad."
+    }
+   ],
+   "forms": [
+    "true_at_time_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 7000.0,
+     "e": 0.1,
+     "nu0": 0.0,
+     "dt": 1000.0,
+     "mu": 398600.4418
+    },
+    "result": 1.2467612250255646
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "true_from_eccentric",
+   "summary": "Direction of a body on an elliptic orbit from its eccentric anomaly",
+   "other_names": [
+    "true anomaly from eccentric anomaly",
+    "nu from E",
+    "eccentric to true anomaly"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "eccentric_anomaly",
+     "unit": "rad",
+     "meaning": "Eccentric anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "True anomaly in rad, with full turns retained."
+    }
+   ],
+   "forms": [
+    "true_from_eccentric_f32"
+   ],
+   "example": {
+    "arguments": {
+     "eccentric_anomaly": 1.0,
+     "e": 0.1
+    },
+    "result": 1.0866525433145642
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "true_from_hyperbolic",
+   "summary": "Direction of a body on an escape path from its hyperbolic anomaly",
+   "other_names": [
+    "true anomaly from hyperbolic anomaly",
+    "nu from H",
+    "hyperbolic to true anomaly"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "hyperbolic_anomaly",
+     "unit": "1",
+     "meaning": "Hyperbolic anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "True anomaly in rad."
+    }
+   ],
+   "forms": [
+    "true_from_hyperbolic_f32"
+   ],
+   "example": {
+    "arguments": {
+     "hyperbolic_anomaly": 1.0,
+     "e": 1.5
+    },
+    "result": 1.6035725800359886
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "true_from_mean",
+   "summary": "Direction of a body on any conic from its mean anomaly",
+   "other_names": [
+    "true anomaly from mean anomaly",
+    "nu from M",
+    "solve Kepler problem"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mean_anomaly",
+     "unit": "rad (ellipse); none (hyperbola, parabola)",
+     "meaning": "Mean anomaly. For a hyperbola use the hyperbolic mean anomaly; for a parabola use Barker's mean anomaly."
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Eccentricity."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "True anomaly in rad; full turns are retained for an ellipse."
+    }
+   ],
+   "forms": [
+    "true_from_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean_anomaly": 1.0,
+     "e": 0.1
+    },
+    "result": 1.1794692626997687
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "true_from_parabolic_mean",
+   "summary": "Direction of a body on a parabolic path from its parabolic mean anomaly",
+   "other_names": [
+    "Barker equation",
+    "true anomaly from parabolic anomaly",
+    "parabolic Kepler solver"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mean_anomaly",
+     "unit": "1",
+     "meaning": "Parabolic mean anomaly from Barker's equation."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "True anomaly in rad."
+    }
+   ],
+   "forms": [
+    "true_from_parabolic_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean_anomaly": 1.0
+    },
+    "result": 1.3709196210464487
+   },
+   "source": "vallado2013"
+  },
+  {
+   "function": "true_longitude_from_mean",
+   "summary": "True longitude from mean longitude in equinoctial form",
+   "other_names": [
+    "mean longitude to true longitude",
+    "equinoctial Kepler solver"
+   ],
+   "group": "anomalies",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "Equinoctial shape coordinates."
+    },
+    {
+     "name": "g",
+     "unit": "1",
+     "meaning": "Equinoctial shape coordinates."
+    },
+    {
+     "name": "mean_longitude",
+     "unit": "rad",
+     "meaning": "Mean longitude."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad",
+     "meaning": "True longitude in `[0, 2 pi)` rad."
+    }
+   ],
+   "forms": [
+    "true_longitude_from_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "f": 0.05,
+     "g": 0.02,
+     "mean_longitude": 1.0
+    },
+    "result": 1.0661034690220432
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "universal_anomaly",
+   "summary": "Universal variable chi for a time step along any conic",
+   "other_names": [
+    "universal variable",
+    "chi",
+    "universal Kepler equation"
+   ],
+   "group": "propagation",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "r0",
+     "unit": "L",
+     "meaning": "Starting radius."
+    },
+    {
+     "name": "rv0",
+     "unit": "L^2/t",
+     "meaning": "Starting position dot velocity."
+    },
+    {
+     "name": "alpha",
+     "unit": "1/L",
+     "meaning": "Reciprocal semi-major axis, calculated as `2/r0 - speed^2/mu`."
+    },
+    {
+     "name": "dt",
+     "unit": "t",
+     "meaning": "Time step."
+    },
+    {
+     "name": "mu",
+     "unit": "L^3/t^2",
+     "meaning": "Gravity strength of the central body."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "sqrt(L)",
+     "meaning": "Universal anomaly `chi` in `sqrt(L)`."
+    }
+   ],
+   "forms": [
+    "universal_anomaly_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r0": 7000.0,
+     "rv0": 0.0,
+     "alpha": 0.00014285714285714287,
+     "dt": 1000.0,
+     "mu": 398600.4418
+    },
+    "result": 90.19258779898462
+   },
+   "source": "derivation"
+  }
+ ]
+}

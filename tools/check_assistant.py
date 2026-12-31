@@ -47,7 +47,7 @@ Function = Callable[..., object]
 
 def words(value: object) -> list[str]:
     """Return the words of a text or of a list of texts in lower case."""
-    text = " ".join(map(str, value)) if isinstance(value, list) else str(value)
+    text = " ".join(map(str, value)) if isinstance(value, list) else type(value).__name__
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
@@ -78,7 +78,7 @@ def simple(value: object) -> object:
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
-    return value if isinstance(value, bool | int | float | str | None) else str(value)
+    return value if isinstance(value, bool | int | float | str | None) else type(value).__name__
 
 
 def same(a: object, b: object) -> bool:

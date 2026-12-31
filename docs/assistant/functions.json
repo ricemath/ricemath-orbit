@@ -108,7 +108,11 @@
       6.0
      ]
     },
-    "result": null
+    "result": [
+     5.0,
+     7.0,
+     9.0
+    ]
    },
    "source": "definition"
   },
@@ -173,7 +177,7 @@
      "j2": 0.00108263,
      "r_eq": 6378.137
     },
-    "result": null
+    "result": 9275231.916422378
    },
    "source": "derivation"
   },
@@ -212,7 +216,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L/t",
+     "unit": "L/t for dv1 dv2 dv3, t for tof",
      "meaning": "A `BiElliptic` object with four `float` fields: `dv1` (outward burn), `dv2` (burn at the far point), `dv3` (braking burn), all in `L/t`, and `tof` (total time, `t`)."
     }
    ],
@@ -226,7 +230,7 @@
      "r2": 42164.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": "BiElliptic"
    },
    "source": "derivation"
   },
@@ -254,7 +258,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L^2/t, rad",
+     "unit": "L^2/t for the first three, rad for the last three",
      "meaning": "A tuple of 6 floats `(big_l, big_g, big_h, l, g, h)`: `big_l`, `big_g`, `big_h` in `L^2/t`, and `l` (mean anomaly), `g` (argument of periapsis), `h` (node longitude) in rad. Full turns of the input angles stay."
     }
    ],
@@ -273,7 +277,14 @@
      ],
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     52825.01434750473,
+     52822.37303075279,
+     32834.913623627435,
+     0.29413168508829746,
+     1.0,
+     0.5
+    ]
    },
    "source": "derivation"
   },
@@ -296,7 +307,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, rad",
+     "unit": "L for p, 1 for f g h k, rad for l",
      "meaning": "A tuple of 6 floats `(p, f, g, h, k, l)`: `p` in `L`, `f`, `g`, `h`, `k` none, `l` in rad (full turns stay)."
     }
    ],
@@ -314,7 +325,14 @@
       0.3
      ]
     },
-    "result": null
+    "result": [
+     7000.0,
+     0.0007073720166770291,
+     0.009974949866040545,
+     0.423920702017919,
+     0.23158893500871672,
+     1.8
+    ]
    },
    "source": "derivation"
   },
@@ -344,7 +362,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, L/t",
+     "unit": "L for position, L/t for velocity",
      "meaning": "A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`."
     }
    ],
@@ -363,7 +381,14 @@
      ],
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     -363.3508536973764,
+     4533.848700346367,
+     5233.470139513543,
+     -7.0503945391489555,
+     -2.3929804940048434,
+     1.613130105478119
+    ]
    },
    "source": "derivation"
   },
@@ -410,7 +435,7 @@
      "v2": 3.07,
      "angle": 0.5
     },
-    "result": null
+    "result": 5.026153899847112
    },
    "source": "vallado2013"
   },
@@ -440,7 +465,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "s, L/s",
+     "unit": "s",
      "meaning": "The time in s when `dv` is in `L/s`."
     }
    ],
@@ -452,7 +477,7 @@
      "dv": 5.95097410826,
      "a": 0.0002
     },
-    "result": null
+    "result": 29754.870541299995
    },
    "source": "definition"
   },
@@ -486,7 +511,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "1",
+     "unit": "three-body acceleration units",
      "meaning": "The acceleration `[ax, ay, az]` in the same units."
     }
    ],
@@ -507,7 +532,11 @@
      ],
      "m": 0.01215058560962404
     },
-    "result": null
+    "result": [
+     -1.9898403252160144,
+     -1.4775290681978155,
+     -0.45917635606593854
+    ]
    },
    "source": "derivation"
   },
@@ -548,7 +577,7 @@
      "mu_total": 398600.4418,
      "a": 384400.0
     },
-    "result": null
+    "result": 2.6490723481625844e-06
    },
    "source": "definition"
   },
@@ -602,7 +631,14 @@
      "a": 384400.0,
      "n": 2.6617e-06
     },
-    "result": null
+    "result": [
+     1.3007284079084288e-06,
+     7.804370447450572e-07,
+     2.6014568158168575e-07,
+     0.19547333026388083,
+     -0.09773666513194042,
+     0.04886833256597021
+    ]
    },
    "source": "definition"
   },
@@ -631,7 +667,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "(0, 1/2]",
+     "unit": "1",
      "meaning": "The ratio `m2/(m1+m2)`, a number in `(0, 1/2]`. A float."
     }
    ],
@@ -643,7 +679,7 @@
      "m1": 1.0,
      "m2": 0.0123
     },
-    "result": null
+    "result": 0.012150548256445718
    },
    "source": "definition"
   },
@@ -683,7 +719,7 @@
      "t": 375700.0,
      "n": 2.6617e-06
     },
-    "result": null
+    "result": 1.00000069
    },
    "source": "definition"
   },
@@ -723,7 +759,7 @@
      "t": 1.0,
      "n": 2.6617e-06
     },
-    "result": null
+    "result": 375699.7407671789
    },
    "source": "definition"
   },
@@ -757,7 +793,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "m",
+     "unit": "m, m/s",
      "meaning": "The state in m and m/s."
     }
    ],
@@ -777,7 +813,14 @@
      "a": 384400.0,
      "n": 2.6617e-06
     },
-    "result": null
+    "result": [
+     192200.0,
+     115320.0,
+     38440.0,
+     0.20463149599999997,
+     -0.10231574799999998,
+     0.05115787399999999
+    ]
    },
    "source": "definition"
   },
@@ -826,7 +869,11 @@
       0.0
      ]
     },
-    "result": null
+    "result": [
+     0.0,
+     0.0,
+     1.0
+    ]
    },
    "source": "definition"
   },
@@ -861,7 +908,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, L/t",
+     "unit": "L for position, L/t for velocity",
      "meaning": "The position in `L` and the velocity in `L/t` at time `t`."
     }
    ],
@@ -881,7 +928,14 @@
      "n": 0.00113,
      "t": 1700.0
     },
-    "result": null
+    "result": [
+     431.4601409587169,
+     -1136.9446519209048,
+     27.838508181994726,
+     0.06194527166468877,
+     -0.8490999185667003,
+     -0.05961094528259449
+    ]
    },
    "source": "definition"
   },
@@ -922,7 +976,44 @@
      "n": 0.00113,
      "t": 1700.0
     },
-    "result": null
+    "result": [
+     5.029267376179494,
+     0.0,
+     0.0,
+     831.2414639544261,
+     2377.148894501176,
+     0.0,
+     -5.890182874388991,
+     1.0,
+     0.0,
+     -2377.148894501176,
+     -1775.0341441822957,
+     0.0,
+     0.0,
+     0.0,
+     -0.3430891253931645,
+     0.0,
+     0.0,
+     831.2414639544261,
+     0.0031842366759702195,
+     0.0,
+     0.0,
+     -0.3430891253931645,
+     1.8786057085370027,
+     0.0,
+     -0.009106144270165656,
+     0.0,
+     0.0,
+     -1.8786057085370027,
+     -4.372356501572658,
+     0.0,
+     0.0,
+     0.0,
+     -0.0010614122253234065,
+     0.0,
+     0.0,
+     -0.3430891253931645
+    ]
    },
    "source": "derivation"
   },
@@ -977,7 +1068,14 @@
      "n": 0.00113,
      "tof": 2000.0
     },
-    "result": null
+    "result": [
+     -0.42410655984108625,
+     -0.05117553092194255,
+     -0.012755280642881256,
+     -0.1707983903335285,
+     -0.07482446907805784,
+     0.058567987160141805
+    ]
    },
    "source": "derivation"
   },
@@ -1005,7 +1103,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, rad",
+     "unit": "L for p, 1 for e, rad for the angles",
      "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)` of an ellipse: `p` in `L`, `e` none, angles in rad. Full turns of the input angles stay."
     }
    ],
@@ -1024,7 +1122,14 @@
      ],
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     6271.944879715888,
+     0.27467032417472503,
+     0.9272952180016123,
+     0.5,
+     1.0,
+     0.5370238928009389
+    ]
    },
    "source": "derivation"
   },
@@ -1072,7 +1177,7 @@
      "v_inf": 2.5,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 3.4145963491376476
    },
    "source": "derivation"
   },
@@ -1122,7 +1227,7 @@
       6.0
      ]
     },
-    "result": null
+    "result": 32.0
    },
    "source": "definition"
   },
@@ -1164,7 +1269,7 @@
      "mean_anomaly": 1.0,
      "e": 0.1
     },
-    "result": null
+    "result": 1.0885977523978936
    },
    "source": "derivation"
   },
@@ -1205,7 +1310,7 @@
      "true_anomaly": 1.0,
      "e": 0.1
     },
-    "result": null
+    "result": 0.9179120386667741
    },
    "source": "derivation"
   },
@@ -1238,7 +1343,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "[0, 2 pi)",
+     "unit": "rad",
      "meaning": "Eccentric longitude in `[0, 2 pi)` rad."
     }
    ],
@@ -1251,7 +1356,7 @@
      "g": 0.02,
      "mean_longitude": 1.0
     },
-    "result": null
+    "result": 1.032683544098694
    },
    "source": "derivation"
   },
@@ -1299,7 +1404,7 @@
      "vf": 3.0747,
      "di": 0.497418836818384
     },
-    "result": null
+    "result": 5.950974108260178
    },
    "source": "derivation"
   },
@@ -1346,7 +1451,7 @@
      "vf": 3.0747,
      "di": 0.497418836818384
     },
-    "result": null
+    "result": 0.3724062568199167
    },
    "source": "derivation"
   },
@@ -1369,7 +1474,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, rad, [0, pi], [0, 2 pi), (-pi, pi]",
+     "unit": "L for p, 1 for e, rad for the angles",
      "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)`: `p` in `L`, `e` none, angles in rad. `i` is in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`. Zero tilt or zero eccentricity gives a zero node or periapsis angle."
     }
    ],
@@ -1387,7 +1492,14 @@
       0.5
      ]
     },
-    "result": null
+    "result": [
+     7000.0,
+     0.022360679774997897,
+     0.4399759547909189,
+     1.1071487177940904,
+     0.0,
+     -0.6071487177940903
+    ]
    },
    "source": "derivation"
   },
@@ -1415,7 +1527,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, L/t",
+     "unit": "L for position, L/t for velocity",
      "meaning": "A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`."
     }
    ],
@@ -1434,7 +1546,14 @@
      ],
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     5698.236380786732,
+     3462.4910315324532,
+     -1670.3119431665289,
+     -3.226401108980705,
+     6.426600001511292,
+     2.7114530988363583
+    ]
    },
    "source": "derivation"
   },
@@ -1475,7 +1594,7 @@
      "e": 0.1,
      "nu": 1.0
     },
-    "result": null
+    "result": 0.07966470833162534
    },
    "source": "vallado2013"
   },
@@ -1516,7 +1635,7 @@
      "period": 5400.0,
      "omega": 7.292115e-05
     },
-    "result": null
+    "result": -0.39377421
    },
    "source": "definition"
   },
@@ -1551,7 +1670,7 @@
     "arguments": {
      "da": 1.0
     },
-    "result": null
+    "result": -9.42477796076938
    },
    "source": "derivation"
   },
@@ -1591,7 +1710,7 @@
      "n": 0.00113,
      "da": 1.0
     },
-    "result": null
+    "result": -0.001695
    },
    "source": "derivation"
   },
@@ -1627,7 +1746,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L/t, L/t, t",
+     "unit": "L/t for dv1 and dv2, t for tof",
      "meaning": "A `Hohmann` object with three `float` fields: `dv1` (first burn, `L/t`), `dv2` (second burn, `L/t`) and `tof` (transfer time, `t`). A change to an inner orbit gives negative burns."
     }
    ],
@@ -1640,7 +1759,7 @@
      "r2": 42164.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": "Hohmann"
    },
    "source": "vallado2013"
   },
@@ -1681,7 +1800,7 @@
      "mean_anomaly": 1.0,
      "e": 1.5
     },
-    "result": null
+    "result": 1.1616354445046073
    },
    "source": "derivation"
   },
@@ -1722,7 +1841,7 @@
      "true_anomaly": 1.0,
      "e": 1.5
     },
-    "result": null
+    "result": 0.49871349586141556
    },
    "source": "derivation"
   },
@@ -1788,7 +1907,7 @@
      "j2": 0.00108263,
      "r_eq": 6378.137
     },
-    "result": null
+    "result": "J2Rates"
    },
    "source": "derivation"
   },
@@ -1843,7 +1962,7 @@
      ],
      "m": 0.01215058560962404
     },
-    "result": null
+    "result": 3.6116702701571057
    },
    "source": "derivation"
   },
@@ -1879,7 +1998,23 @@
     "arguments": {
      "m": 0.01215058560962404
     },
-    "result": null
+    "result": [
+     0.8369151257723573,
+     0.0,
+     0.0,
+     1.1556821654448841,
+     0.0,
+     0.0,
+     -1.0050626458102783,
+     0.0,
+     0.0,
+     0.48784941439037594,
+     0.8660254037844386,
+     0.0,
+     0.48784941439037594,
+     -0.8660254037844386,
+     0.0
+    ]
    },
    "source": "derivation"
   },
@@ -1948,7 +2083,14 @@
      "mu": 398600.4418,
      "direction": 0
     },
-    "result": null
+    "result": [
+     3.8695123514564136,
+     6.153466459716373,
+     0.0,
+     -5.384283152251826,
+     -3.1003290439918674,
+     -0.0
+    ]
    },
    "source": "vallado2013"
   },
@@ -2015,7 +2157,14 @@
      "mu": 398600.4418,
      "direction": 0
     },
-    "result": null
+    "result": [
+     1.832590959850453,
+     7.087560243354079,
+     0.0,
+     -6.201615212934819,
+     -0.9466459294311933,
+     0.0
+    ]
    },
    "source": "izzo2015"
   },
@@ -2093,7 +2242,14 @@
      "revs": 1,
      "right_branch": 1
     },
-    "result": null
+    "result": [
+     -0.48393143915953496,
+     8.348340799026914,
+     0.0,
+     -7.304798199148551,
+     1.5274740390378994,
+     0.0
+    ]
    },
    "source": "izzo2015"
   },
@@ -2132,7 +2288,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, t",
+     "unit": "L for the axis, t for the time",
      "meaning": "A tuple of 2 floats `(axis, time)`: the semi-major axis in `L` and the transfer time in `t`."
     }
    ],
@@ -2154,7 +2310,10 @@
      "mu": 398600.4418,
      "direction": 0
     },
-    "result": null
+    "result": [
+     6407.536453183662,
+     2471.658365112909
+    ]
    },
    "source": "derivation"
   },
@@ -2233,7 +2392,14 @@
      "revs": 1,
      "right_branch": 0
     },
-    "result": null
+    "result": [
+     -1.8422587772848542,
+     9.18818739345385,
+     0.0,
+     -8.03966396927212,
+     2.9907822014665855,
+     0.0
+    ]
    },
    "source": "vallado2013"
   },
@@ -2294,7 +2460,7 @@
      "mu": 398600.4418,
      "direction": 0
     },
-    "result": null
+    "result": 1006.9374781471275
    },
    "source": "derivation"
   },
@@ -2335,7 +2501,7 @@
      "eccentric_anomaly": 1.0,
      "e": 0.1
     },
-    "result": null
+    "result": 0.9158529015192104
    },
    "source": "vallado2013"
   },
@@ -2376,7 +2542,7 @@
      "hyperbolic_anomaly": 1.0,
      "e": 1.5
     },
-    "result": null
+    "result": 0.7628017904657022
    },
    "source": "vallado2013"
   },
@@ -2409,7 +2575,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "[0, 2 pi)",
+     "unit": "rad",
      "meaning": "Mean longitude in `[0, 2 pi)` rad."
     }
    ],
@@ -2422,7 +2588,7 @@
      "g": 0.02,
      "true_longitude": 1.0
     },
-    "result": null
+    "result": 0.9394731897082959
    },
    "source": "derivation"
   },
@@ -2487,7 +2653,7 @@
      "j2": 0.00108263,
      "r_eq": 6378.137
     },
-    "result": null
+    "result": 5824.231583870788
    },
    "source": "derivation"
   },
@@ -2527,7 +2693,7 @@
       12.0
      ]
     },
-    "result": null
+    "result": 13.0
    },
    "source": "definition"
   },
@@ -2580,7 +2746,7 @@
      "rp": 6678.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 5.714956849357342
    },
    "source": "derivation"
   },
@@ -2614,7 +2780,7 @@
     "arguments": {
      "true_anomaly": 1.0
     },
-    "result": null
+    "result": 0.6006498288743455
    },
    "source": "vallado2013"
   },
@@ -2644,7 +2810,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "1",
+     "unit": "degrees, rev/day and 1/earth radii as in the file",
      "meaning": "A frozen `Tle` data class. Its fields are `satnum`, `classification`, `designator`, `epoch_year` (4 digits), `epoch_day` (day of the year with fraction), `ndot`, `nddot`, `bstar` (1/earth radii), `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`, `arg_perigee`, `mean_anomaly` (angles in degrees), `mean_motion` (rev/day) and `rev_number`."
     }
    ],
@@ -2654,7 +2820,7 @@
      "line1": "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4731",
      "line2": "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157 41305"
     },
-    "result": null
+    "result": "Tle"
    },
    "source": "vallado2006"
   },
@@ -2694,7 +2860,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L/t, t",
+     "unit": "L/t for dv1 and dv2, t for tof",
      "meaning": "A `Hohmann` object (fields `dv1`, `dv2`, `tof`; see `hohmann`). `dv1` and `dv2` are equal burn sizes in `L/t`. `tof` is the total time in `t`."
     }
    ],
@@ -2708,7 +2874,7 @@
      "revs": 2,
      "mu": 398600.4418
     },
-    "result": null
+    "result": "Hohmann"
    },
    "source": "derivation"
   },
@@ -2750,7 +2916,7 @@
      "v": 7.5,
      "angle": 0.1
     },
-    "result": null
+    "result": 0.7496875390601749
    },
    "source": "vallado2013"
   },
@@ -2786,7 +2952,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, L/t",
+     "unit": "L for position, L/t for velocity",
      "meaning": "A tuple of 6 floats `(x, y, z, vx, vy, vz)`: position in `L`, velocity in `L/t`, in the input frame."
     }
    ],
@@ -2806,7 +2972,14 @@
      "dt": 600.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     5586.831196684403,
+     4193.030828648108,
+     559.070777153081,
+     -4.542928791198423,
+     5.9875371831538775,
+     0.7983382910871837
+    ]
    },
    "source": "derivation"
   },
@@ -2904,7 +3077,44 @@
      "dt": 600.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     2.4498624012262018e-06,
+     4.812878325911086e-07,
+     5.506633576105014e-08,
+     2.842946766405608e-09,
+     1.1336312035265362e-09,
+     1.5255299975270855e-10,
+     4.812878325911086e-07,
+     2.413096514558646e-06,
+     2.3627804348551697e-08,
+     1.5526179890865011e-09,
+     1.0271001660298038e-09,
+     9.672534129639537e-11,
+     5.506633576105014e-08,
+     2.3627804348551697e-08,
+     1.5833303449249188e-06,
+     1.603986727171911e-10,
+     7.393860687934401e-11,
+     1.2558182948160372e-10,
+     2.842946766405608e-09,
+     1.5526179890865011e-09,
+     1.603986727171911e-10,
+     4.173532493865142e-12,
+     1.3875977874685815e-12,
+     1.8526986823177554e-13,
+     1.1336312035265362e-09,
+     1.0271001660298038e-09,
+     7.393860687934401e-11,
+     1.3875977874685815e-12,
+     3.363710457830992e-12,
+     7.978067677818454e-14,
+     1.5255299975270855e-10,
+     9.672534129639537e-11,
+     1.2558182948160372e-10,
+     1.8526986823177554e-13,
+     7.978067677818454e-14,
+     1.916912545599783e-12
+    ]
    },
    "source": "derivation"
   },
@@ -3044,7 +3254,44 @@
      "dt": 600.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     3.449862401226202e-06,
+     4.812878325911086e-07,
+     5.506633576105014e-08,
+     2.842946766405608e-09,
+     1.1336312035265362e-09,
+     1.5255299975270855e-10,
+     4.812878325911086e-07,
+     4.413096514558645e-06,
+     2.3627804348551697e-08,
+     1.5526179890865011e-09,
+     1.0271001660298038e-09,
+     9.672534129639537e-11,
+     5.506633576105014e-08,
+     2.3627804348551697e-08,
+     3.083330344924919e-06,
+     1.603986727171911e-10,
+     7.393860687934401e-11,
+     1.2558182948160372e-10,
+     2.842946766405608e-09,
+     1.5526179890865011e-09,
+     1.603986727171911e-10,
+     5.173532493865142e-12,
+     1.3875977874685815e-12,
+     1.8526986823177554e-13,
+     1.1336312035265362e-09,
+     1.0271001660298038e-09,
+     7.393860687934401e-11,
+     1.3875977874685815e-12,
+     6.363710457830992e-12,
+     7.978067677818454e-14,
+     1.5255299975270855e-10,
+     9.672534129639537e-11,
+     1.2558182948160372e-10,
+     1.8526986823177554e-13,
+     7.978067677818454e-14,
+     3.916912545599783e-12
+    ]
    },
    "source": "derivation"
   },
@@ -3089,7 +3336,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "[0, 2 pi), (-pi, pi]",
+     "unit": "L for p, 1 for e, rad for the angles",
      "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)` of mean elements. `p`, `e` and `i` do not change. `raan` and `argp` are in `[0, 2 pi)` rad and `nu` is in `(-pi, pi]` rad."
     }
    ],
@@ -3111,7 +3358,14 @@
      "j2": 0.00108263,
      "r_eq": 6378.137
     },
-    "result": null
+    "result": [
+     7000.0,
+     0.01,
+     0.9,
+     0.49674807833929363,
+     1.0024378421462299,
+     -2.125460662161393
+    ]
    },
    "source": "derivation"
   },
@@ -3159,7 +3413,7 @@
      "e": 0.1,
      "nu": 1.0
     },
-    "result": null
+    "result": 6641.175743225947
    },
    "source": "vallado2013"
   },
@@ -3206,7 +3460,7 @@
      "r2": 42164.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 1.7430909903677287
    },
    "source": "derivation"
   },
@@ -3259,7 +3513,7 @@
      "omega": 7.292115e-05,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 6932.38615913187
    },
    "source": "derivation"
   },
@@ -3304,7 +3558,11 @@
       3.0
      ]
     },
-    "result": null
+    "result": [
+     2.0,
+     4.0,
+     6.0
+    ]
    },
    "source": "definition"
   },
@@ -3333,7 +3591,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "km, km/s",
+     "unit": "km for position, km/s for velocity of the model",
      "meaning": "An immutable `Sgp4` model object. It holds its own copy of the state. You cannot read its fields. The model gives TEME position in km and velocity in km/s."
     }
    ],
@@ -3360,7 +3618,7 @@
       "rev_number": 4130
      }
     },
-    "result": null
+    "result": "Sgp4"
    },
    "source": "hoots1980"
   },
@@ -3414,7 +3672,7 @@
      "nu": 1.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 7.979074362560751
    },
    "source": "vallado2013"
   },
@@ -3443,7 +3701,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, rad, [0, pi], [0, 2 pi), (-pi, pi]",
+     "unit": "L for p, 1 for e, rad for the angles",
      "meaning": "A tuple of 6 floats `(p, e, i, raan, argp, nu)`: `p` in `L`, `e` none, angles in rad. `i` is in `[0, pi]`, `raan` and `argp` in `[0, 2 pi)`, `nu` in `(-pi, pi]`."
     }
    ],
@@ -3462,7 +3720,14 @@
      ],
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     5531.855383909413,
+     0.20973494515579827,
+     0.4636476090008061,
+     0.0,
+     3.141592653589793,
+     3.141592653589793
+    ]
    },
    "source": "derivation"
   },
@@ -3490,7 +3755,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "L, [0, 2 pi)",
+     "unit": "L for p, 1 for f g h k, rad for l",
      "meaning": "A tuple of 6 floats `(p, f, g, h, k, l)`: `p` in `L`, `f`, `g`, `h`, `k` none, `l` in `[0, 2 pi)` rad."
     }
    ],
@@ -3509,7 +3774,14 @@
      ],
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     5531.855383909413,
+     -0.20973494515579838,
+     0.0,
+     0.2360679774997897,
+     0.0,
+     0.0
+    ]
    },
    "source": "derivation"
   },
@@ -3564,7 +3836,44 @@
      "dt": 600.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": [
+     1.4017980656761773,
+     0.12079625177561423,
+     0.016106166903415233,
+     671.8139454769877,
+     35.92646750312419,
+     4.790195667083227,
+     0.13665003770635775,
+     0.8383350538473519,
+     0.005362174861848774,
+     37.53522403294134,
+     573.6875856624695,
+     1.9489078012517924,
+     0.018220005027514367,
+     0.005362174861848768,
+     0.7988336990317326,
+     5.004696537725512,
+     1.9489078012517949,
+     559.3306315265813,
+     0.0012793982065025262,
+     0.0005603965415905564,
+     7.471953887874088e-05,
+     1.3213750632383698,
+     0.22536762311923522,
+     0.03004901641589803,
+     0.000689200470589383,
+     -0.0003905628163643262,
+     3.445693479329791e-05,
+     0.24119854355308537,
+     0.917092409103991,
+     0.015833882402240984,
+     9.18933960785844e-05,
+     3.44569347932979e-05,
+     -0.0006443955693416207,
+     0.03215980580707805,
+     0.01583388240224098,
+     0.8004494754074825
+    ]
    },
    "source": "derivation"
   },
@@ -3599,7 +3908,7 @@
     "arguments": {
      "psi": 1.0
     },
-    "result": null
+    "result": 0.4596976941318603
    },
    "source": "vallado2013"
   },
@@ -3634,7 +3943,7 @@
     "arguments": {
      "psi": 1.0
     },
-    "result": null
+    "result": 0.1585290151921035
    },
    "source": "vallado2013"
   },
@@ -3683,7 +3992,11 @@
       3.0
      ]
     },
-    "result": null
+    "result": [
+     3.0,
+     3.0,
+     3.0
+    ]
    },
    "source": "definition"
   },
@@ -3733,7 +4046,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "[0, pi]",
+     "unit": "rad",
      "meaning": "Inclination in `[0, pi]` rad."
     }
    ],
@@ -3749,7 +4062,7 @@
      "j2": 0.00108263,
      "r_eq": 6378.137
     },
-    "result": null
+    "result": 1.7081205987974637
    },
    "source": "derivation"
   },
@@ -3814,7 +4127,7 @@
      "j2": 0.00108263,
      "r_eq": 6378.137
     },
-    "result": null
+    "result": 6879.855205491075
    },
    "source": "derivation"
   },
@@ -3859,7 +4172,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "t, [0, period)",
+     "unit": "t",
      "meaning": "Time in `t`; in `[0, period)` for an ellipse, and signed for an open path."
     }
    ],
@@ -3874,7 +4187,7 @@
      "nu2": 1.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 789.6185338986204
    },
    "source": "derivation"
   },
@@ -3907,7 +4220,7 @@
     "arguments": {
      "line": "1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  473"
     },
-    "result": null
+    "result": 1
    },
    "source": "vallado2006"
   },
@@ -3941,7 +4254,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "[0, pi]",
+     "unit": "rad",
      "meaning": "Nonnegative true anomaly in `[0, pi]` rad; the negative angle gives the other crossing."
     }
    ],
@@ -3954,7 +4267,7 @@
      "e": 0.1,
      "r": 7200.0
     },
-    "result": null
+    "result": 1.8522764000257417
    },
    "source": "derivation"
   },
@@ -3998,7 +4311,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "(-pi, pi]",
+     "unit": "rad",
      "meaning": "True anomaly in `(-pi, pi]` rad."
     }
    ],
@@ -4013,7 +4326,7 @@
      "dt": 1000.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 1.2467612250255646
    },
    "source": "derivation"
   },
@@ -4054,7 +4367,7 @@
      "eccentric_anomaly": 1.0,
      "e": 0.1
     },
-    "result": null
+    "result": 1.0866525433145642
    },
    "source": "derivation"
   },
@@ -4095,7 +4408,7 @@
      "hyperbolic_anomaly": 1.0,
      "e": 1.5
     },
-    "result": null
+    "result": 1.6035725800359886
    },
    "source": "derivation"
   },
@@ -4136,7 +4449,7 @@
      "mean_anomaly": 1.0,
      "e": 0.1
     },
-    "result": null
+    "result": 1.1794692626997687
    },
    "source": "derivation"
   },
@@ -4171,7 +4484,7 @@
     "arguments": {
      "mean_anomaly": 1.0
     },
-    "result": null
+    "result": 1.3709196210464487
    },
    "source": "vallado2013"
   },
@@ -4204,7 +4517,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "[0, 2 pi)",
+     "unit": "rad",
      "meaning": "True longitude in `[0, 2 pi)` rad."
     }
    ],
@@ -4217,7 +4530,7 @@
      "g": 0.02,
      "mean_longitude": 1.0
     },
-    "result": null
+    "result": 1.0661034690220432
    },
    "source": "derivation"
   },
@@ -4276,7 +4589,7 @@
      "dt": 1000.0,
      "mu": 398600.4418
     },
-    "result": null
+    "result": 90.19258779898462
    },
    "source": "derivation"
   }
