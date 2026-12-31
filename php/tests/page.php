@@ -69,4 +69,4 @@ check(missingPageFunctions(['rm_orbit_probe'], '| `probe` |', []) === [],
     'a documented function must pass');
 $missing = missingPageFunctions($names, $table, $omitted);
 check($missing === [], 'the table of the page has no line or omission reason for: ' . implode(', ', $missing));
-echo "page ok: " . count($names) . " functions in the table check\n";
+printf("page ok: %d functions checked, %d with omission reasons\n", count($names), count($omitted));
