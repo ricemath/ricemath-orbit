@@ -57,6 +57,7 @@ fn cpp_includes_in_both_orders() {
         return;
     }
     let dir = root().join("target");
+    fs::create_dir_all(&dir).unwrap();
     for (n, order) in [
         "#include \"ricemath_orbit.h\"\n#include \"ricemath_orbit_uncertain.h\"\n",
         "#include \"ricemath_orbit_uncertain.h\"\n#include \"ricemath_orbit.h\"\n",

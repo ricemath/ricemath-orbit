@@ -168,5 +168,9 @@ jobs:
           pkg_dir="$RUNNER_TEMP/unpacked"
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          if [ -d vendor/generated/num-core ]; then cp -R vendor/generated/num-core "$pkg_dir"/"$LIB_CRATE"-*/vendor-core; fi
+          if [ -d vendor/generated/num-core ]; then
+            set -- "$pkg_dir"/"$LIB_CRATE"-*/
+            [ -d "$1" ] || { echo "expected one unpacked package directory"; exit 1; }
+            cp -R vendor/generated/num-core "$1vendor-core"
+          fi
           (cd "$pkg_dir"/"$LIB_CRATE"-* && cross test --release --target ${{ matrix.target }} "${inner[@]}")
