@@ -1,7 +1,11 @@
 //! Regression evidence for the independent-check repair ledger.
 
-use ricemath_orbit::covariance::{propagate_covariance, propagate_covariance_with_noise, state_transition_matrix};
-use ricemath_orbit::relative::{cw_state_transition, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate};
+use ricemath_orbit::covariance::{
+    propagate_covariance, propagate_covariance_with_noise, state_transition_matrix,
+};
+use ricemath_orbit::relative::{
+    cw_state_transition, cw_two_impulse, hill_drift_per_orbit, hill_drift_rate,
+};
 use ricemath_orbit::three_body::{cr3bp_acceleration, jacobi_constant};
 use ricemath_orbit::{Error, Float, State};
 
@@ -15,7 +19,9 @@ fn every_unchecked_statement_has_a_repair_disposition() {
         if matches!(fields.get(2), Some(&"SKIPPED" | &"no")) {
             let id = fields[1];
             let prefix = format!("| {id} | repaired");
-            let row = followups.lines().find(|row| row.starts_with(&prefix))
+            let row = followups
+                .lines()
+                .find(|row| row.starts_with(&prefix))
                 .unwrap_or_else(|| panic!("no disposition for {id}"));
             assert!(row.contains('`'), "no evidence for {id}");
             assert!(row.contains("Limit:"), "no limit for {id}");
@@ -29,7 +35,9 @@ fn every_unchecked_statement_has_a_repair_disposition() {
 fn determinant(mut matrix: [[f64; 6]; 6]) -> f64 {
     let mut result = 1.0;
     for col in 0..6 {
-        let pivot = (col..6).max_by(|&a, &b| matrix[a][col].abs().total_cmp(&matrix[b][col].abs())).unwrap();
+        let pivot = (col..6)
+            .max_by(|&a, &b| matrix[a][col].abs().total_cmp(&matrix[b][col].abs()))
+            .unwrap();
         if pivot != col {
             matrix.swap(col, pivot);
             result = -result;
@@ -50,9 +58,15 @@ fn determinant(mut matrix: [[f64; 6]; 6]) -> f64 {
 /// Given nonsingular flow matrices, when volume is computed by elimination, then it is preserved.
 #[test]
 fn cw_and_two_body_preserve_phase_volume() {
-    let state = State { r: [1.0, 0.1, 0.2], v: [0.1, 0.9, 0.05] };
+    let state = State {
+        r: [1.0, 0.1, 0.2],
+        v: [0.1, 0.9, 0.05],
+    };
     for time in [-2.0, -0.1, 0.0, 0.3, 2.0] {
-        for matrix in [cw_state_transition(0.7, time).unwrap(), state_transition_matrix(state, time, 1.0).unwrap()] {
+        for matrix in [
+            cw_state_transition(0.7, time).unwrap(),
+            state_transition_matrix(state, time, 1.0).unwrap(),
+        ] {
             // Six elimination steps plus the evaluated transition matrix: allow 4096 rounding units.
             assert!((determinant(matrix) - 1.0).abs() <= 4096.0 * f64::EPSILON);
         }
@@ -62,13 +76,14 @@ fn cw_and_two_body_preserve_phase_volume() {
 /// Given a correlated positive covariance, when propagated, then an independent double sum gives M P M^T + Q.
 #[test]
 fn covariance_matches_independent_double_sum_and_noise() {
-    let state = State { r: [1.0, 0.1, 0.2], v: [0.1, 0.9, 0.05] };
-    let cov: [[f64; 6]; 6] = core::array::from_fn(|i| core::array::from_fn(|j| {
-        if i == j { 0.02 } else { 0.001 }
-    }));
-    let noise: [[f64; 6]; 6] = core::array::from_fn(|i| core::array::from_fn(|j| {
-        if i == j { 0.0001 } else { 0.0 }
-    }));
+    let state = State {
+        r: [1.0, 0.1, 0.2],
+        v: [0.1, 0.9, 0.05],
+    };
+    let cov: [[f64; 6]; 6] =
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 0.02 } else { 0.001 }));
+    let noise: [[f64; 6]; 6] =
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 0.0001 } else { 0.0 }));
     for time in [-0.8, 0.0, 0.8] {
         let matrix = state_transition_matrix(state, time, 1.0).unwrap();
         let plain = propagate_covariance(state, cov, time, 1.0).unwrap();
@@ -87,7 +102,10 @@ fn covariance_matches_independent_double_sum_and_noise() {
                 // 36 products and sums, with a second accumulation order in the implementation.
                 let bound = 128.0 * f64::EPSILON * scale;
                 assert!((plain[i][j] - expected).abs() <= bound);
-                assert!((with[i][j] - expected - noise[i][j]).abs() <= bound + f64::EPSILON * noise[i][j]);
+                assert!(
+                    (with[i][j] - expected - noise[i][j]).abs()
+                        <= bound + f64::EPSILON * noise[i][j]
+                );
             }
         }
     }
@@ -97,11 +115,20 @@ fn singular_and_body_edges<T: Float>() {
     let half = T::ONE / T::TWO;
     for multiple in 1..=4_u16 {
         let time = T::from(multiple) * T::PI;
-        assert!(matches!(cw_two_impulse([T::ONE; 3], [T::ZERO; 3], T::ONE, time), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            cw_two_impulse([T::ONE; 3], [T::ZERO; 3], T::ONE, time),
+            Err(Error::NoValue { .. })
+        ));
     }
     for body in [[-half, T::ZERO, T::ZERO], [half, T::ZERO, T::ZERO]] {
-        assert!(matches!(cr3bp_acceleration(body, [T::ZERO; 3], half), Err(Error::InvalidInput { name: "r", .. })));
-        assert!(matches!(jacobi_constant(body, [T::ZERO; 3], half), Err(Error::InvalidInput { name: "r", .. })));
+        assert!(matches!(
+            cr3bp_acceleration(body, [T::ZERO; 3], half),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+        assert!(matches!(
+            jacobi_constant(body, [T::ZERO; 3], half),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
     }
     let tiny = T::MIN_POSITIVE * T::EPSILON;
     for da in [tiny, -tiny, T::MIN_POSITIVE, -T::MIN_POSITIVE] {
@@ -110,8 +137,14 @@ fn singular_and_body_edges<T: Float>() {
         assert!(hill_drift_rate(T::ONE, da).unwrap().is_finite());
     }
     for da in [T::MAX, -T::MAX] {
-        assert!(matches!(hill_drift_per_orbit(da), Err(Error::NoValue { .. })));
-        assert!(matches!(hill_drift_rate(T::ONE, da), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            hill_drift_per_orbit(da),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            hill_drift_rate(T::ONE, da),
+            Err(Error::NoValue { .. })
+        ));
     }
 }
 
@@ -142,7 +175,10 @@ fn binding_guides_state_precision_and_provenance() {
 #[test]
 fn circular_lagrange_coefficients_match_analytic_rotation() {
     use ricemath_orbit::{propagate, universal_anomaly};
-    let state = State { r: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+    let state = State {
+        r: [1.0, 0.0, 0.0],
+        v: [0.0, 1.0, 0.0],
+    };
     for time in [-2.0_f64, -0.1, 0.0, 0.1, 2.0] {
         let chi = universal_anomaly(1.0, 0.0, 1.0, time, 1.0).unwrap();
         let psi = chi * chi;
@@ -155,7 +191,11 @@ fn circular_lagrange_coefficients_match_analytic_rotation() {
         let expected = [time.cos(), time.sin(), -time.sin(), time.cos()];
         let actual = [f, g, fdot, gdot];
         let end = propagate(state, time, 1.0).unwrap();
-        for ((got, want), component) in actual.into_iter().zip(expected).zip([end.r[0], end.r[1], end.v[0], end.v[1]]) {
+        for ((got, want), component) in actual
+            .into_iter()
+            .zip(expected)
+            .zip([end.r[0], end.r[1], end.v[0], end.v[1]])
+        {
             // Unit radius and rate give unit scales; 64 rounding units cover series evaluation.
             assert!((got - want).abs() <= 64.0 * f64::EPSILON);
             assert!((component - want).abs() <= 64.0 * f64::EPSILON);
@@ -167,7 +207,13 @@ fn circular_lagrange_coefficients_match_analytic_rotation() {
 fn uncertainty_check<const N: usize>(
     values: [f64; N],
     plain: impl Fn([f64; N]) -> f64,
-    form: impl Fn([f64; N], [f64; N]) -> Result<ricemath_orbit::uncertain::Propagated<f64, N>, ricemath_orbit::uncertain::UncertainError>,
+    form: impl Fn(
+        [f64; N],
+        [f64; N],
+    ) -> Result<
+        ricemath_orbit::uncertain::Propagated<f64, N>,
+        ricemath_orbit::uncertain::UncertainError,
+    >,
 ) {
     let deviations = [0.001; N];
     let result = form(values, deviations).unwrap();
@@ -186,33 +232,65 @@ fn uncertainty_check<const N: usize>(
         variance += (slope * deviations[i]).powi(2);
     }
     let expected = variance.sqrt();
-    assert!((result.output.std_dev - expected).abs() <= 128.0 * f64::EPSILON.cbrt().powi(2) * (1.0 + expected));
+    assert!(
+        (result.output.std_dev - expected).abs()
+            <= 128.0 * f64::EPSILON.cbrt().powi(2) * (1.0 + expected)
+    );
     assert_eq!(form(values, [0.0; N]).unwrap().output.std_dev.to_bits(), 0);
     for bad in [-1.0, f64::NAN, f64::INFINITY] {
         let mut sd = deviations;
         sd[0] = bad;
-        assert!(matches!(form(values, sd), Err(ricemath_orbit::uncertain::UncertainError::BadStdDev { .. })));
+        assert!(matches!(
+            form(values, sd),
+            Err(ricemath_orbit::uncertain::UncertainError::BadStdDev { .. })
+        ));
     }
 }
 
 /// Given one smooth member per original module, when first-order propagation runs, then values, slopes and deviations match the plain map.
 #[test]
 fn uncertainty_modules_match_differences_and_reject_bad_deviations() {
-    use ricemath_orbit::{anomaly, classical, equinoctial, j2, kepler, maneuver, propagate, stumpff};
-    uncertainty_check([0.7, 0.2], |a| anomaly::mean_from_eccentric(a[0], a[1]).unwrap(),
-        |a, s| anomaly::mean_from_eccentric_propagate(a, s, None));
-    uncertainty_check([0.7, 0.2], |a| kepler::eccentric_from_mean(a[0], a[1]).unwrap(),
-        |a, s| kepler::eccentric_from_mean_propagate(a, s, None));
-    uncertainty_check([0.7, 0.2], |a| classical::flight_path_angle(a[0], a[1]).unwrap(),
-        |a, s| classical::flight_path_angle_propagate(a, s, None));
-    uncertainty_check([0.7, 0.2, 0.1], |a| equinoctial::mean_longitude_from_true(a[0], a[1], a[2]).unwrap(),
-        |a, s| equinoctial::mean_longitude_from_true_propagate(a, s, None));
-    uncertainty_check([0.7], |a| stumpff::stumpff_c2(a[0]).unwrap(),
-        |a, s| stumpff::stumpff_c2_propagate(a, s, None));
-    uncertainty_check([1.0, 0.1, 0.7, 0.2, 1.0], |a| propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]).unwrap(),
-        |a, s| propagate::universal_anomaly_propagate(a, s, None));
-    uncertainty_check([1.2, 0.3], |a| maneuver::plane_change(a[0], a[1]).unwrap(),
-        |a, s| maneuver::plane_change_propagate(a, s, None));
-    uncertainty_check([1.2, 0.1, 0.3, 1.0, 0.001, 0.2], |a| j2::nodal_period(a[0], a[1], a[2], a[3], a[4], a[5]).unwrap(),
-        |a, s| j2::nodal_period_propagate(a, s, None));
+    use ricemath_orbit::{
+        anomaly, classical, equinoctial, j2, kepler, maneuver, propagate, stumpff,
+    };
+    uncertainty_check(
+        [0.7, 0.2],
+        |a| anomaly::mean_from_eccentric(a[0], a[1]).unwrap(),
+        |a, s| anomaly::mean_from_eccentric_propagate(a, s, None),
+    );
+    uncertainty_check(
+        [0.7, 0.2],
+        |a| kepler::eccentric_from_mean(a[0], a[1]).unwrap(),
+        |a, s| kepler::eccentric_from_mean_propagate(a, s, None),
+    );
+    uncertainty_check(
+        [0.7, 0.2],
+        |a| classical::flight_path_angle(a[0], a[1]).unwrap(),
+        |a, s| classical::flight_path_angle_propagate(a, s, None),
+    );
+    uncertainty_check(
+        [0.7, 0.2, 0.1],
+        |a| equinoctial::mean_longitude_from_true(a[0], a[1], a[2]).unwrap(),
+        |a, s| equinoctial::mean_longitude_from_true_propagate(a, s, None),
+    );
+    uncertainty_check(
+        [0.7],
+        |a| stumpff::stumpff_c2(a[0]).unwrap(),
+        |a, s| stumpff::stumpff_c2_propagate(a, s, None),
+    );
+    uncertainty_check(
+        [1.0, 0.1, 0.7, 0.2, 1.0],
+        |a| propagate::universal_anomaly(a[0], a[1], a[2], a[3], a[4]).unwrap(),
+        |a, s| propagate::universal_anomaly_propagate(a, s, None),
+    );
+    uncertainty_check(
+        [1.2, 0.3],
+        |a| maneuver::plane_change(a[0], a[1]).unwrap(),
+        |a, s| maneuver::plane_change_propagate(a, s, None),
+    );
+    uncertainty_check(
+        [1.2, 0.1, 0.3, 1.0, 0.001, 0.2],
+        |a| j2::nodal_period(a[0], a[1], a[2], a[3], a[4], a[5]).unwrap(),
+        |a, s| j2::nodal_period_propagate(a, s, None),
+    );
 }
