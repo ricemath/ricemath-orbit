@@ -249,7 +249,125 @@ SEXP rmo_kind(SEXP code, SEXP want_name)
     return Rf_ScalarInteger((int)rm_orbit_error_kind(value));
 }
 
+static SEXP rmo_tle_result(int32_t status, rm_orbit_error_detail detail, SEXP value)
+{
+    detail.field[sizeof(detail.field) - 1] = '\0';
+    detail.reason[sizeof(detail.reason) - 1] = '\0';
+    const char *names[] = {"status", "value", "kind", "kind_name", "position", "field", "reason",
+                           "expected", "found", "index", "expected_value", "found_value"};
+    int count = (int)(sizeof(names) / sizeof(names[0]));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, count));
+    SEXP labels = PROTECT(Rf_allocVector(STRSXP, count));
+    for (int i = 0; i < count; i++) {
+        SET_STRING_ELT(labels, i, Rf_mkChar(names[i]));
+    }
+    Rf_setAttrib(result, R_NamesSymbol, labels);
+    SET_VECTOR_ELT(result, 0, Rf_ScalarInteger((int)status));
+    if (status == 0) {
+        SET_VECTOR_ELT(result, 1, value);
+    } else {
+        SET_VECTOR_ELT(result, 2, Rf_ScalarInteger((int)rm_orbit_error_kind(status)));
+        SET_VECTOR_ELT(result, 3, rmo_text(rm_orbit_error_kind_name(status)));
+        SET_VECTOR_ELT(result, 4,
+                       Rf_ScalarInteger(status >= 256 ? (int)(status / 256 - 1) : NA_INTEGER));
+        SET_VECTOR_ELT(result, 5, rmo_text(detail.field));
+        SET_VECTOR_ELT(result, 6, rmo_text(detail.reason));
+        SET_VECTOR_ELT(result, 7, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_EXPECTED,
+                                                         (double)detail.expected)));
+        SET_VECTOR_ELT(result, 8, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_FOUND,
+                                                         (double)detail.found)));
+        SET_VECTOR_ELT(result, 9, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_INDEX,
+                                                         (double)detail.index)));
+        SET_VECTOR_ELT(result, 10, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_EXPECTED_VALUE,
+                                                          detail.expected_value)));
+        SET_VECTOR_ELT(result, 11, Rf_ScalarReal(rmo_flag(&detail, RM_ORBIT_DETAIL_FOUND_VALUE,
+                                                          detail.found_value)));
+    }
+    UNPROTECT(2);
+    return result;
+}
+
+static const char *rmo_string(SEXP x)
+{
+    if (!Rf_isString(x) || XLENGTH(x) != 1 || STRING_ELT(x, 0) == NA_STRING) {
+        Rf_error("expected one non-missing string");
+    }
+    return CHAR(STRING_ELT(x, 0));
+}
+
+SEXP rmo_tle_checksum(SEXP line)
+{
+    const char *text = rmo_string(line);
+    uint8_t out = 0;
+    rm_orbit_error_detail detail = {0};
+    int32_t status = rm_orbit_tle_checksum(text, (uint64_t)LENGTH(STRING_ELT(line, 0)), &out, &detail);
+    SEXP value = PROTECT(Rf_ScalarInteger(out));
+    SEXP reply = rmo_tle_result(status, detail, value);
+    UNPROTECT(1);
+    return reply;
+}
+
+SEXP rmo_parse_tle(SEXP line1, SEXP line2)
+{
+    const char *a = rmo_string(line1), *b = rmo_string(line2);
+    rm_orbit_tle out = {0};
+    rm_orbit_error_detail detail = {0};
+    int32_t status = rm_orbit_parse_tle(a, (uint64_t)LENGTH(STRING_ELT(line1, 0)),
+                                       b, (uint64_t)LENGTH(STRING_ELT(line2, 0)), &out, &detail);
+    const char *names[] = {"satnum", "epoch_year", "epoch_day", "ndot", "nddot", "bstar",
+        "eccentricity", "inclination", "raan", "arg_perigee", "mean_anomaly", "mean_motion",
+        "rev_number", "element_number", "ephemeris_type", "classification", "designator"};
+    const double numbers[] = {out.satnum, out.epoch_year, out.epoch_day, out.ndot, out.nddot,
+        out.bstar, out.eccentricity, out.inclination, out.raan, out.arg_perigee, out.mean_anomaly,
+        out.mean_motion, out.rev_number, out.element_number, out.ephemeris_type};
+    SEXP value = PROTECT(Rf_allocVector(VECSXP, 17));
+    SEXP labels = PROTECT(Rf_allocVector(STRSXP, 17));
+    for (int k = 0; k < 17; k++) SET_STRING_ELT(labels, k, Rf_mkChar(names[k]));
+    for (int k = 0; k < 15; k++) SET_VECTOR_ELT(value, k, Rf_ScalarReal(numbers[k]));
+    SET_VECTOR_ELT(value, 15, Rf_ScalarString(Rf_mkCharLen((const char *)&out.classification, 1)));
+    SET_VECTOR_ELT(value, 16, Rf_ScalarString(Rf_mkCharLen((const char *)out.designator, 8)));
+    Rf_setAttrib(value, R_NamesSymbol, labels);
+    SEXP reply = rmo_tle_result(status, detail, value);
+    UNPROTECT(2);
+    return reply;
+}
+
+SEXP rmo_sgp4_init(SEXP values, SEXP classification, SEXP designator, SEXP gravity)
+{
+    const char *cl = rmo_string(classification), *des = rmo_string(designator);
+    if (!Rf_isReal(values) || XLENGTH(values) != 15 || !Rf_isReal(gravity) || XLENGTH(gravity) != 1 ||
+        LENGTH(STRING_ELT(classification, 0)) != 1 || LENGTH(STRING_ELT(designator, 0)) != 8) {
+        Rf_error("invalid TLE record");
+    }
+    const double *v = REAL(values);
+    const int positions[] = {0, 1, 12, 13, 14};
+    for (int k = 0; k < 5; k++) {
+        if (!rmo_whole(v[positions[k]], 0, k == 4 ? 255 : 4294967295.0)) {
+            Rf_error("invalid TLE integer field");
+        }
+    }
+    if (!rmo_whole(REAL(gravity)[0], -2147483648.0, 2147483647.0)) Rf_error("invalid gravity");
+    rm_orbit_tle tle = {0};
+    tle.satnum = (uint32_t)v[0]; tle.epoch_year = (uint32_t)v[1]; tle.epoch_day = v[2];
+    tle.ndot = v[3]; tle.nddot = v[4]; tle.bstar = v[5]; tle.eccentricity = v[6];
+    tle.inclination = v[7]; tle.raan = v[8]; tle.arg_perigee = v[9]; tle.mean_anomaly = v[10];
+    tle.mean_motion = v[11]; tle.rev_number = (uint32_t)v[12]; tle.element_number = (uint32_t)v[13];
+    tle.ephemeris_type = (uint8_t)v[14]; tle.classification = (uint8_t)cl[0];
+    memcpy(tle.designator, des, 8);
+    rm_orbit_sgp4 model = {0};
+    rm_orbit_error_detail detail = {0};
+    int32_t status = rm_orbit_sgp4_init(&tle, (int32_t)REAL(gravity)[0], &model, &detail);
+    SEXP value = PROTECT(Rf_allocVector(RAWSXP, sizeof(model)));
+    if (status == 0) memcpy(RAW(value), &model, sizeof(model));
+    SEXP reply = rmo_tle_result(status, detail, value);
+    UNPROTECT(1);
+    return reply;
+}
+
 static const R_CallMethodDef call_methods[] = {
+    {"rmo_tle_checksum", (DL_FUNC)&rmo_tle_checksum, 1},
+    {"rmo_parse_tle", (DL_FUNC)&rmo_parse_tle, 2},
+    {"rmo_sgp4_init", (DL_FUNC)&rmo_sgp4_init, 4},
     {"rmo_call", (DL_FUNC)&rmo_call, 3},
     {"rmo_propagate", (DL_FUNC)&rmo_propagate, 6},
     {"rmo_version", (DL_FUNC)&rmo_version, 0},
