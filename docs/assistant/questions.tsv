@@ -1,0 +1,32 @@
+How much delta-v does it cost to raise a satellite from a low circular orbit to a higher one?	hohmann
+What is the cost of a three-burn transfer through a far intermediate radius?	bielliptic
+How much speed change do I need to change the inclination of my orbit?	plane_change
+Where will my satellite be after 30 minutes if I know its position and velocity?	propagate
+How do I turn orbital elements into a position and velocity vector?	classical_to_state
+How do I get Keplerian elements from a position and velocity vector?	state_to_classical
+How do I solve Kepler's equation for the eccentric anomaly from the mean anomaly?	eccentric_from_mean
+What velocities connect two positions in a given flight time?	lambert
+How long does it take to fly between two points on an orbit?	time_of_flight
+What is the inclination of a sun-synchronous orbit?	sun_synchronous_inclination
+Where are the five Lagrange points of the Earth and Moon system?	lagrange_points
+How do I read the fields of a two-line element set?	parse_tle
+How do I check the check digit of a TLE line?	tle_checksum
+How fast does the node of my orbit drift because of oblateness?	j2_rates
+What orbit size gives a ground track that repeats?	repeat_ground_track_semi_major_axis
+How far does the ground track move west on each orbit?	ground_track_shift
+What is the lead angle of the target before a Hohmann transfer starts?	rendezvous_phase_angle
+How long does a burn last at a constant push to gain a speed change?	constant_acceleration_time
+What is the distance from the planet at a point on an ellipse?	radius_at_true
+What is the orbital speed at a given point of an orbit?	speed_at_true
+How does the error margin of my orbit estimate grow over time?	propagate_covariance
+How do I predict a Kalman filter covariance with process noise?	propagate_covariance_with_noise
+How do I find the burns that bring a chaser to a target and stop it there?	cw_two_impulse
+What is the mass ratio of the Earth and Moon for the restricted three-body problem?	cr3bp_mass_ratio
+What is the Jacobi integral of a spacecraft near two big bodies?	jacobi_constant
+What is the length of a three-part vector?	norm
+What is the vector product of two vectors?	cross
+How much speed do I need to leave a circular orbit towards another planet?	departure_delta_v
+How much does a low-thrust spacecraft need to change both orbit size and plane?	edelbaum_delta_v
+How long between two upward crossings of the equator when the planet is oblate?	nodal_period
+How do I change the position of my satellite along its orbit to catch up with another one?	phasing
+What is the angle of the velocity above the horizon on an orbit?	flight_path_angle

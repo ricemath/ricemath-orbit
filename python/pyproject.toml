@@ -45,6 +45,10 @@ bindings = "pyo3"
 module-name = "pyrmathorbit._native_pyo3"
 python-source = "."
 # The abi3-py311 feature of pyo3 (pyo3/Cargo.toml) gives one cp311-abi3 wheel per platform.
+# assistant.json is the copy of docs/assistant/functions.json (tools/check_assistant.py --write).
 # The C library and header of capi/ are copied to pyrmathorbit/_lib/ before the build (gate, CI).
-include = [{ path = "pyrmathorbit/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathorbit/_lib/*", format = "wheel" },
+    { path = "pyrmathorbit/assistant.json", format = "wheel" },
+]
 exclude = [{ path = "pyrmathorbit/__pycache__/**", format = "wheel" }]

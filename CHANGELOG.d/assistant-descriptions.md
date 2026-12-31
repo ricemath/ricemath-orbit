@@ -1,0 +1,1 @@
+- Assistants: `docs/assistant/functions.json` describes each plain public function of the Python package (summary, other names, units, example, source); `docs/assistant/questions.tsv` holds questions that the word search must answer; `tools/check_assistant.py` checks both (gate step `tools/gate.d/62-assistant.sh`); the file is a copy in the wheel as `pyrmathorbit/assistant.json`.
