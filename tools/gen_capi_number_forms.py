@@ -235,6 +235,69 @@ def float_test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     return case(row["function"] + "_f32_example", "\n".join(statements))
 
 
+def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
+    """Call an existing aggregate float binding with the indexed example."""
+    function = next(f for f in forms.read_module(row["module"]) if f.name == row["function"])
+    params = [x.split(": ", 1) for x in capi.split(export[1])][:-2]
+    examples = forms.split_top(row["example"])
+    declarations, call, core_call = [], [], []
+    for i, (parameter, (_, abi), example) in enumerate(
+        zip(function.params, params, examples, strict=True)
+    ):
+        name = f"input{i}"
+        kind = parameter.type.replace("f64", "f32")
+        example = example.replace("_f64", "_f32")
+        declarations.append(f"let {name}: {kind} = {example};")
+        core_call.append(name)
+        if abi.startswith("*const "):
+            target = abi.removeprefix("*const ")
+            convert = (
+                f"RmOrbitMatrix6::from({name}).m" if target == "[f32; 36]" else f"{name}.into()"
+            )
+            declarations.append(f"let abi{i}: {target} = {convert};")
+            call.append(f"&raw const abi{i}")
+        elif kind == "Direction":
+            call.append(f"if {name} == Direction::Prograde {{ 0 }} else {{ 1 }}")
+        elif kind == "bool":
+            call.append(f"i32::from({name})")
+        else:
+            call.append(name)
+    result = capi.split(export[1])[-2].split(": *mut ")[1]
+    value = f"ricemath_orbit::{row['module']}::{row['function']}({', '.join(core_call)})"
+    value = (
+        value
+        if function.result.startswith("Result<")
+        else f"Ok::<_, ricemath_orbit::Error>({value})"
+    )
+    if result.startswith("RmOrbitVector"):
+        value += f".map(|v| {result} {{ v }})"
+    elif result.startswith("RmOrbitPair"):
+        value += f".map(|(axis, time)| {result} {{ axis, time }})"
+    elif result == "[f32; 36]":
+        value += ".map(|m| RmOrbitMatrix6::from(m).m)"
+    elif result != "f32":
+        value += ".map(Into::into)"
+    body = (
+        "\n".join(declarations)
+        + f"""
+        let mut out = core::mem::MaybeUninit::<{result}>::uninit();
+        // SAFETY: all pointers refer to live, aligned, disjoint storage.
+        let status = unsafe {{ {export[0]}({", ".join(call)},
+            out.as_mut_ptr(), core::ptr::null_mut()) }};
+        let expected: Result<{result}, _> = {value};
+        match expected {{
+            Ok(expected) => {{
+                assert_eq!(status, 0);
+                // SAFETY: success initialized the output.
+                let actual = unsafe {{ out.assume_init() }};
+                assert_eq!(format!("{{actual:?}}"), format!("{{expected:?}}"));
+            }}
+            Err(error) => assert_ne!(status, 0, "{{error}}"),
+        }}"""
+    )
+    return case(row["function"] + "_aggregate_f32_example", body)
+
+
 def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
     """Return generated code, header additions, tests and the exclusions page."""
     rows, exports = inventory()
@@ -245,10 +308,16 @@ def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
         if not export:
             exclusions.append(f"- `{row['function']}`: no current C binding; all forms are absent.")
             continue
+        params = capi.split(export[1])[:-2]
+        aggregate = any("*" in p or "RmOrbit" in p for p in params)
+        if row["f32"] != "-":
+            twin = exports[name + "_f32"]
+            if aggregate or row["ratio"] == "-":
+                tests.append(aggregate_float_test(row, twin))
         if row["ratio"] == "-":
             continue
         params = capi.split(export[1])[:-2]
-        if any("*" in p or "RmOrbit" in p for p in params):
+        if aggregate:
             exclusions.append(f"- `{row['function']}_ratio`, `{row['function']}_i64`: {REASON}.")
             continue
         for suffix in ("ratio", "i64"):
@@ -274,7 +343,9 @@ def main() -> None:
     test_source = (
         BANNER
         + "//! Indexed examples and boundary inputs for the C number forms.\n"
-        + "use ricemath_orbit_capi::*;\n\n"
+        + "use ricemath_orbit_capi::*;\n"
+        + "use ricemath_orbit::{Classical, State, Equinoctial, Direction};\n"
+        + "use ricemath_orbit::classical::Delaunay;\n\n"
         + "\n".join(tests)
     )
     test_source = re.sub(r"(?<![\w.])\d{5,}(?![\w.])", lambda m: f"{int(m[0]):_}", test_source)
