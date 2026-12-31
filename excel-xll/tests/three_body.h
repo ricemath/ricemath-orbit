@@ -21,34 +21,38 @@ static XLOPER12 body_covariance(XLOPER12 cells[36]) {
     p[3] = 3e-10; p[18] = 3e-10; p[10] = -5e-10; p[25] = -5e-10;
     return body_range(cells, p, 6, 6);
 }
-static XLOPER12 *body_call(FARPROC address, size_t id, double a[8]) {
+static XLOPER12 body_call(FARPROC address, size_t id, double a[8]) {
     XLOPER12 cells[6]; XLOPER12 state = body_range(cells, a, 1, 6);
-    if (id == 1 || id == 3 || id == 4) { return rel_call(address, '2', a, &state); }
-    if (id == 7) { return rel_call(address, '1', a, &state); }
+    if (id == 1 || id == 3 || id == 4) { return *rel_call(address, '2', a, &state); }
+    if (id == 7) { return *rel_call(address, '1', a, &state); }
     if (id == 2 || id == 5 || id == 10) {
-        const double scalars[] = {a[6], a[7]}; return rel_call(address, 'P', scalars, &state);
+        const double scalars[] = {a[6], a[7]}; return *rel_call(address, 'P', scalars, &state);
     }
     if (id == 0 || id == 6) {
         BodyPair call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
         XLOPER12 velocity = {.xltype = xltypeMulti, .val.array = {cells + 3, 1, 3}};
-        state.val.array.columns = 3; return call(&state, &velocity, a[6]);
+        state.val.array.columns = 3; return *call(&state, &velocity, a[6]);
     }
     XLOPER12 covariance_cells[36]; XLOPER12 cov = body_covariance(covariance_cells);
     if (id == 8) {
         BodyCov call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
-        return call(&state, &cov, a[6], a[7]);
+        return *call(&state, &cov, a[6], a[7]);
     }
     BodyNoise call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
-    return call(&state, &cov, &cov, a[6], a[7]);
+    return *call(&state, &cov, &cov, a[6], a[7]);
 }
 static int body_value(const XLOPER12 *got, size_t id, const char *variant, double *value) {
     if (id == 1 || id == 3 || id == 4 || id == 6) {
         if (got->xltype != xltypeNum) { return 0; } *value = got->val.num; return 1;
     }
-    const int32_t rows = id == 7 ? 5 : id >= 8 ? 6 : 1;
+    int32_t rows = 1;
+    if (id == 7) { rows = 5; }
+    if (id >= 8) { rows = 6; }
     const int32_t columns = id == 0 || id == 7 ? 3 : 6;
     if (got->xltype != xltypeMulti || got->val.array.rows != rows || got->val.array.columns != columns) { return 0; }
-    const int slot = id == 7 ? (variant[1] - '1') * 3 : id >= 8 ? (variant[0] - '0') * 6 + variant[1] - '0' : variant[0] - '0';
+    int slot = variant[0] - '0';
+    if (id == 7) { slot = (variant[1] - '1') * 3; }
+    if (id >= 8) { slot = (variant[0] - '0') * 6 + variant[1] - '0'; }
     if (slot < 0 || slot >= rows * columns || got->val.array.lparray[slot].xltype != xltypeNum) { return 0; }
     *value = got->val.array.lparray[slot].val.num; return 1;
 }
@@ -63,10 +67,12 @@ static int body_row(HMODULE library, char *line, unsigned hits[11]) {
     double a[8]; for (size_t i = 0; i < 8; ++i) { a[i] = strtod(f[2 + i], NULL); }
     char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", f[0]);
     FARPROC address = GetProcAddress(library, procedure); if (address == NULL) { return 0; }
-    const XLOPER12 *got = body_call(address, id, a); double value = 0;
-    if (got == NULL || !body_value(got, id, f[1], &value)) { return 0; }
+    const XLOPER12 got = body_call(address, id, a); double value = 0;
+    if (!body_value(&got, id, f[1], &value)) { return 0; }
     const double want = strtod(f[10], NULL); const double magnitude = want < 0 ? -want : want;
-    const double scale = id >= 8 ? strtod(f[11], NULL) : (id == 0 || id == 6 || id == 7) && magnitude < 1 ? 1 : magnitude;
+    double scale = magnitude;
+    if ((id == 0 || id == 6 || id == 7) && scale < 1) { scale = 1; }
+    if (id >= 8) { scale = strtod(f[11], NULL); }
     const double difference = value < want ? want - value : value - want;
     ++hits[id]; return difference <= 64 * DBL_EPSILON * scale;
 }
@@ -78,8 +84,8 @@ static int body_edges(HMODULE library) {
         FARPROC address = GetProcAddress(library, procedure); if (address == NULL) { ++wrong; continue; }
         double a[8] = {1, 0, 0, 0, 1, 0, 0, -1};
         if (id == 1 || id == 3 || id == 4 || id == 7) { a[0] = 0; a[1] = 0; }
-        const XLOPER12 *got = body_call(address, id, a);
-        if (got == NULL || got->xltype != xltypeErr || got->val.err != xlerrNum) { ++wrong; }
+        const XLOPER12 got = body_call(address, id, a);
+        if (got.xltype != xltypeErr || got.val.err != xlerrNum) { ++wrong; }
     }
     FARPROC address = GetProcAddress(library, "xll_propagate_covariance_with_noise");
     BodyNoise call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
@@ -91,8 +97,22 @@ static int body_edges(HMODULE library) {
     if (got->xltype != xltypeErr || got->val.err != xlerrValue) { ++wrong; }
     got = call(NULL, &cov, &cov, 0, 1);
     if (got->xltype != xltypeErr || got->val.err != xlerrValue) { ++wrong; }
-    matrix_cells[1].xltype = xltypeMissing; got = call(&state, &cov, &cov, 0, 1);
+    cov.val.array.lparray[1].xltype = xltypeMissing; got = call(&state, &cov, &cov, 0, 1);
     if (got->xltype != xltypeErr || got->val.err != xlerrValue) { ++wrong; }
+    return wrong;
+}
+/* Given the registration list, the folder page documents each function once. */
+static int body_docs(void) {
+    FILE *file = fopen("excel-xll/README.md", "r"); if (file == NULL) { return 1; }
+    unsigned documented[12] = {0}; char line[2048];
+    while (fgets(line, sizeof line, file) != NULL) {
+        for (size_t i = 0; i < 12; ++i) {
+            char prefix[128]; (void)snprintf(prefix, sizeof prefix, "| `%s` |", body_registrations[i].id);
+            if (strncmp(line, prefix, strlen(prefix)) == 0) { ++documented[i]; }
+        }
+    }
+    int wrong = ferror(file) != 0; wrong |= fclose(file) != 0;
+    for (size_t i = 0; i < 12; ++i) { wrong |= documented[i] != 1; }
     return wrong;
 }
 static int body_check(HMODULE library) {
@@ -107,5 +127,7 @@ static int body_check(HMODULE library) {
     memcpy((void *)&version, (const void *)&address, sizeof version);
     if (version == NULL || !equals(version(), rm_orbit_version())) { ++wrong; }
     wrong += (unsigned)body_edges(library);
+    wrong += (unsigned)body_docs();
+    for (size_t i = 0; i < sizeof seen_b / sizeof seen_b[0]; ++i) { if (seen_b[i] != 1) { ++wrong; } }
     (void)printf("XLL three-body: %u wrong\n", wrong); return wrong == 0 ? 0 : 1;
 }

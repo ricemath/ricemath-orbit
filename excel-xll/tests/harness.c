@@ -82,6 +82,16 @@ static int equals(const XLOPER12 *value, const char *text) {
     return 1;
 }
 #include "three_body.h"
+static unsigned body_registration(XLOPER12 **args) {
+    unsigned matched = 0;
+    for (size_t i = 0; i < sizeof seen_b / sizeof seen_b[0]; ++i) {
+        if (equals(args[3], body_registrations[i].id)) {
+            char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", body_registrations[i].name);
+            check(equals(args[1], procedure) && equals(args[2], body_registrations[i].signature)); ++seen_b[i]; ++matched;
+        }
+    }
+    return matched;
+}
 __declspec(dllexport) int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {4, 't', 'e', 's', 't'};
@@ -117,12 +127,7 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
             check(equals(args[1], procedure)); ++seen_r[i]; ++matched;
         }
     }
-    for (size_t i = 0; i < sizeof seen_b / sizeof seen_b[0]; ++i) {
-        if (equals(args[3], body_registrations[i].id)) {
-            char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", body_registrations[i].name);
-            check(equals(args[1], procedure) && equals(args[2], body_registrations[i].signature)); ++seen_b[i]; ++matched;
-        }
-    }
+    matched += body_registration(args);
     check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
     return xlretSuccess;
 }
@@ -196,7 +201,6 @@ int main(int argc, char **argv) {
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
     check(registrations == sizeof seen / sizeof seen[0] + sizeof seen_u / sizeof seen_u[0] + sizeof seen_r / sizeof seen_r[0] + sizeof seen_b / sizeof seen_b[0]);
-    for (size_t i = 0; i < sizeof seen_b / sizeof seen_b[0]; ++i) { check(seen_b[i] == 1); }
     for (size_t i = 0; i < sizeof seen_r / sizeof seen_r[0]; ++i) { check(seen_r[i] == 1); }
     check(rel_check(library, "tests/data/relative.tsv") == 0);
     check(body_check(library) == 0);
