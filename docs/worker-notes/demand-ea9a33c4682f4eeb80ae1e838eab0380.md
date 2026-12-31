@@ -6,3 +6,4 @@ Page scanner path handling fixed; regression passes. Next: close missing page en
 All 12 generated Monte Carlo tests and four vector tests pass. Added parabolic-time propagation; page omissions and reason-list completion in progress.
 Expanded tests now cover all requested names, fixed-seed vector Monte Carlo, parabolic-time endpoint uncertainty and plain-error behavior. Running focused lint and documentation checks.
 Focused checks found a page-footer placement issue and one literal-format lint; both corrected. Numerical and scope tests pass; checking broader API documentation readers next.
+Documentation, bibliography (15 regression cases), generators, specs, lint policy, ruff and clippy pass. All ten plain-function modules match the declared base. Final Rust/API-reader and no_std checks running.
