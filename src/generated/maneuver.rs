@@ -105,6 +105,13 @@ mod tests {
     }
 
     #[test]
+    fn plane_change_forms() {
+        assert_eq!(plane_change_ratio((15, 2), (1, 10)), super::super::plane_change(7.5, 0.1));
+        let big = plane_change_ratio(9_007_199_254_740_993_i64, (1, 10));
+        assert_eq!(big.err(), Some(number::refused("v")));
+    }
+
+    #[test]
     fn combined_plane_change_forms() {
         assert_eq!(combined_plane_change_ratio(3_i64, 7_i64, 0_i64), super::super::combined_plane_change(3.0, 7.0, 0.0));
         let big = combined_plane_change_ratio(9_007_199_254_740_993_i64, 7_i64, 0_i64);

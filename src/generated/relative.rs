@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `relative`.
 
 use super::{Matrix6, RelativeState};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`cw_state_transition`](super::cw_state_transition) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -49,12 +49,26 @@ pub fn hill_drift_per_orbit_ratio(da: impl ExactNumber) -> Result<f64, Error> {
     super::hill_drift_per_orbit(number::real(da, "da")?)
 }
 
-/// [`hill_drift_rate`](super::hill_drift_rate) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`hill_drift_rate`](super::hill_drift_rate) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn hill_drift_rate_ratio(n: impl ExactNumber, da: impl ExactNumber) -> Result<f64, Error> {
-    super::hill_drift_rate(number::real(n, "n")?, number::real(da, "da")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn hill_drift_rate_ratio(n: impl ExactNumber, da: impl ExactNumber) -> Result<Fraction, Error> {
+    let n = number::ratio(n, "n")?;
+    let da = number::ratio(da, "da")?;
+    // The plain form checks the range of the inputs.
+    super::hill_drift_rate(number::nearest(n), number::nearest(da))?;
+    let value = || {
+        let t0 = number::whole(0_i64)?;
+        let t1 = number::whole(3_i64)?;
+        let t2 = t1.checked_mul(n)?;
+        let t3 = t2.checked_mul(da)?;
+        let t4 = number::whole(2_i64)?;
+        let t5 = t3.checked_div(t4)?;
+        let t6 = t0.checked_sub(t5)?;
+        Some(t6)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -91,8 +105,6 @@ mod tests {
 
     #[test]
     fn hill_drift_rate_forms() {
-        assert_eq!(hill_drift_rate_ratio((1, 1_000), 10_i64), super::super::hill_drift_rate(0.001, 10.0));
-        let big = hill_drift_rate_ratio(9_007_199_254_740_993_i64, 10_i64);
-        assert_eq!(big.err(), Some(number::refused("n")));
+        number::agrees(hill_drift_rate_ratio((1, 1_000), 10_i64), super::super::hill_drift_rate(0.001, 10.0).unwrap());
     }
 }

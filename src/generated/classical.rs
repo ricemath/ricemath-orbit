@@ -98,6 +98,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn classical_to_state_forms() {
+        assert_eq!(classical_to_state_ratio(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, (1_993_002_209, 5_000)), super::super::classical_to_state(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398_600.441_8));
+        let big = classical_to_state_ratio(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("mu")));
+    }
+
+    #[test]
+    fn state_to_classical_forms() {
+        assert_eq!(state_to_classical_ratio(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, (1_993_002_209, 5_000)), super::super::state_to_classical(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398_600.441_8));
+        let big = state_to_classical_ratio(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("mu")));
+    }
+
+    #[test]
+    fn classical_to_delaunay_forms() {
+        assert_eq!(classical_to_delaunay_ratio(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, (1_993_002_209, 5_000)), super::super::classical_to_delaunay(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398_600.441_8));
+        let big = classical_to_delaunay_ratio(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("mu")));
+    }
+
+    #[test]
+    fn delaunay_to_classical_forms() {
+        assert_eq!(delaunay_to_classical_ratio(Delaunay { big_l: 1.0_f64, big_g: 0.9, big_h: 0.8, l: 0.1, g: 0.2, h: 0.3 }, 1_i64), super::super::delaunay_to_classical(Delaunay { big_l: 1.0_f64, big_g: 0.9, big_h: 0.8, l: 0.1, g: 0.2, h: 0.3 }, 1.0));
+        let big = delaunay_to_classical_ratio(Delaunay { big_l: 1.0_f64, big_g: 0.9, big_h: 0.8, l: 0.1, g: 0.2, h: 0.3 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("mu")));
+    }
+
+    #[test]
     fn flight_path_angle_forms() {
         assert_eq!(flight_path_angle_ratio(0_i64, (1, 2)), super::super::flight_path_angle(0.0, 0.5));
         let big = flight_path_angle_ratio(9_007_199_254_740_993_i64, (1, 2));

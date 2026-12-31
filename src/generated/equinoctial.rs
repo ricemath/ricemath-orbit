@@ -67,6 +67,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn equinoctial_to_state_forms() {
+        assert_eq!(equinoctial_to_state_ratio(Equinoctial { p: 7000.0_f64, f: 0.1, g: 0.1, h: 0.1, k: 0.1, l: 0.5 }, (1_993_002_209, 5_000)), super::super::equinoctial_to_state(Equinoctial { p: 7000.0_f64, f: 0.1, g: 0.1, h: 0.1, k: 0.1, l: 0.5 }, 398_600.441_8));
+        let big = equinoctial_to_state_ratio(Equinoctial { p: 7000.0_f64, f: 0.1, g: 0.1, h: 0.1, k: 0.1, l: 0.5 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("mu")));
+    }
+
+    #[test]
+    fn state_to_equinoctial_forms() {
+        assert_eq!(state_to_equinoctial_ratio(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, (1_993_002_209, 5_000)), super::super::state_to_equinoctial(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398_600.441_8));
+        let big = state_to_equinoctial_ratio(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("mu")));
+    }
+
+    #[test]
     fn mean_longitude_from_true_forms() {
         assert_eq!(mean_longitude_from_true_ratio(0_i64, 0_i64, 1_i64), super::super::mean_longitude_from_true(0.0, 0.0, 1.0));
         let big = mean_longitude_from_true_ratio(9_007_199_254_740_993_i64, 0_i64, 1_i64);

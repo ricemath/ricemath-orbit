@@ -65,6 +65,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn lambert_forms() {
+        assert_eq!(lambert_ratio([7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 2_000_i64, (1_993_002_209, 5_000), Direction::Prograde), super::super::lambert([7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 2_000.0, 398_600.441_8, Direction::Prograde));
+        let big = lambert_ratio([7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 9_007_199_254_740_993_i64, (1_993_002_209, 5_000), Direction::Prograde);
+        assert_eq!(big.err(), Some(number::refused("tof")));
+    }
+
+    #[test]
     fn lambert_multi_forms() {
         assert_eq!(lambert_multi_ratio([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 10_i64, 1_i64, Direction::Prograde, 1, false), super::super::lambert_multi([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 10.0, 1.0, Direction::Prograde, 1, false));
         let big = lambert_multi_ratio([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 9_007_199_254_740_993_i64, 1_i64, Direction::Prograde, 1, false);
@@ -75,6 +82,13 @@ mod tests {
     fn lambert_min_energy_forms() {
         assert_eq!(lambert_min_energy_ratio([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 1_i64, Direction::Prograde), super::super::lambert_min_energy([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, Direction::Prograde));
         let big = lambert_min_energy_ratio([1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 9_007_199_254_740_993_i64, Direction::Prograde);
+        assert_eq!(big.err(), Some(number::refused("mu")));
+    }
+
+    #[test]
+    fn lambert_parabolic_time_forms() {
+        assert_eq!(lambert_parabolic_time_ratio([7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], (1_993_002_209, 5_000), Direction::Prograde), super::super::lambert_parabolic_time([7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 398_600.441_8, Direction::Prograde));
+        let big = lambert_parabolic_time_ratio([7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 9_007_199_254_740_993_i64, Direction::Prograde);
         assert_eq!(big.err(), Some(number::refused("mu")));
     }
 }

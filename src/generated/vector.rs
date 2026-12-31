@@ -15,4 +15,10 @@ pub fn scale_ratio(s: impl ExactNumber, a: [f64; 3]) -> Result<[f64; 3], Error> 
 mod tests {
     use super::*;
 
+    #[test]
+    fn scale_forms() {
+        assert_eq!(scale_ratio(2_i64, [1.0, 2.0, 3.0]), Ok(super::super::scale(2.0, [1.0, 2.0, 3.0])));
+        let big = scale_ratio(9_007_199_254_740_993_i64, [1.0, 2.0, 3.0]);
+        assert_eq!(big.err(), Some(number::refused("s")));
+    }
 }

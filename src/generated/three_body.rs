@@ -2,14 +2,26 @@
 //! The `_f32` and `_ratio` forms of the module `three_body`.
 
 use super::{LagrangePoints, State};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
-/// [`cr3bp_mass_ratio`](super::cr3bp_mass_ratio) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`cr3bp_mass_ratio`](super::cr3bp_mass_ratio) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn cr3bp_mass_ratio_ratio(m1: impl ExactNumber, m2: impl ExactNumber) -> Result<f64, Error> {
-    super::cr3bp_mass_ratio(number::real(m1, "m1")?, number::real(m2, "m2")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn cr3bp_mass_ratio_ratio(
+    m1: impl ExactNumber,
+    m2: impl ExactNumber,
+) -> Result<Fraction, Error> {
+    let m1 = number::ratio(m1, "m1")?;
+    let m2 = number::ratio(m2, "m2")?;
+    // The plain form checks the range of the inputs.
+    super::cr3bp_mass_ratio(number::nearest(m1), number::nearest(m2))?;
+    let value = || {
+        let t0 = m1.checked_add(m2)?;
+        let t1 = m2.checked_div(t0)?;
+        Some(t1)
+    };
+    number::exact(value())
 }
 
 /// [`cr3bp_acceleration`](super::cr3bp_acceleration) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -75,20 +87,39 @@ pub fn cr3bp_from_si_ratio(
     super::cr3bp_from_si(state, number::real(a, "a")?, number::real(n, "n")?)
 }
 
-/// [`cr3bp_time_to_si`](super::cr3bp_time_to_si) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`cr3bp_time_to_si`](super::cr3bp_time_to_si) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn cr3bp_time_to_si_ratio(t: impl ExactNumber, n: impl ExactNumber) -> Result<f64, Error> {
-    super::cr3bp_time_to_si(number::real(t, "t")?, number::real(n, "n")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn cr3bp_time_to_si_ratio(t: impl ExactNumber, n: impl ExactNumber) -> Result<Fraction, Error> {
+    let t = number::ratio(t, "t")?;
+    let n = number::ratio(n, "n")?;
+    // The plain form checks the range of the inputs.
+    super::cr3bp_time_to_si(number::nearest(t), number::nearest(n))?;
+    let value = || {
+        let t0 = t.checked_div(n)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
-/// [`cr3bp_time_from_si`](super::cr3bp_time_from_si) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`cr3bp_time_from_si`](super::cr3bp_time_from_si) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn cr3bp_time_from_si_ratio(t: impl ExactNumber, n: impl ExactNumber) -> Result<f64, Error> {
-    super::cr3bp_time_from_si(number::real(t, "t")?, number::real(n, "n")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn cr3bp_time_from_si_ratio(
+    t: impl ExactNumber,
+    n: impl ExactNumber,
+) -> Result<Fraction, Error> {
+    let t = number::ratio(t, "t")?;
+    let n = number::ratio(n, "n")?;
+    // The plain form checks the range of the inputs.
+    super::cr3bp_time_from_si(number::nearest(t), number::nearest(n))?;
+    let value = || {
+        let t0 = t.checked_mul(n)?;
+        Some(t0)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -97,9 +128,7 @@ mod tests {
 
     #[test]
     fn cr3bp_mass_ratio_forms() {
-        assert_eq!(cr3bp_mass_ratio_ratio(81_i64, 1_i64), super::super::cr3bp_mass_ratio(81.0, 1.0));
-        let big = cr3bp_mass_ratio_ratio(9_007_199_254_740_993_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("m1")));
+        number::agrees(cr3bp_mass_ratio_ratio(81_i64, 1_i64), super::super::cr3bp_mass_ratio(81.0, 1.0).unwrap());
     }
 
     #[test]
@@ -131,16 +160,26 @@ mod tests {
     }
 
     #[test]
+    fn cr3bp_to_si_forms() {
+        assert_eq!(cr3bp_to_si_ratio(State { r: [0.5_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384_400_i64, (133, 50_000_000)), super::super::cr3bp_to_si(State { r: [0.5_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384_400.0, 2.66e-6));
+        let big = cr3bp_to_si_ratio(State { r: [0.5_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 9_007_199_254_740_993_i64, (133, 50_000_000));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn cr3bp_from_si_forms() {
+        assert_eq!(cr3bp_from_si_ratio(State { r: [192_200.0_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384_400_i64, (133, 50_000_000)), super::super::cr3bp_from_si(State { r: [192_200.0_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384_400.0, 2.66e-6));
+        let big = cr3bp_from_si_ratio(State { r: [192_200.0_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 9_007_199_254_740_993_i64, (133, 50_000_000));
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
     fn cr3bp_time_to_si_forms() {
-        assert_eq!(cr3bp_time_to_si_ratio(2_i64, (1, 2)), super::super::cr3bp_time_to_si(2.0, 0.5));
-        let big = cr3bp_time_to_si_ratio(9_007_199_254_740_993_i64, (1, 2));
-        assert_eq!(big.err(), Some(number::refused("t")));
+        number::agrees(cr3bp_time_to_si_ratio(2_i64, (1, 2)), super::super::cr3bp_time_to_si(2.0, 0.5).unwrap());
     }
 
     #[test]
     fn cr3bp_time_from_si_forms() {
-        assert_eq!(cr3bp_time_from_si_ratio(4_i64, (1, 2)), super::super::cr3bp_time_from_si(4.0, 0.5));
-        let big = cr3bp_time_from_si_ratio(9_007_199_254_740_993_i64, (1, 2));
-        assert_eq!(big.err(), Some(number::refused("t")));
+        number::agrees(cr3bp_time_from_si_ratio(4_i64, (1, 2)), super::super::cr3bp_time_from_si(4.0, 0.5).unwrap());
     }
 }

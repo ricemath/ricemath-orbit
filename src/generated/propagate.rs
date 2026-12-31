@@ -54,4 +54,18 @@ mod tests {
         let big = universal_anomaly_ratio(9_007_199_254_740_993_i64, 0_i64, 1_i64, 2_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("r0")));
     }
+
+    #[test]
+    fn propagate_forms() {
+        assert_eq!(propagate_ratio(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 100_i64, (1_993_002_209, 5_000)), super::super::propagate(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 100.0, 398_600.441_8));
+        let big = propagate_ratio(State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 9_007_199_254_740_993_i64, (1_993_002_209, 5_000));
+        assert_eq!(big.err(), Some(number::refused("dt")));
+    }
+
+    #[test]
+    fn propagate_j2_secular_forms() {
+        assert_eq!(propagate_j2_secular_ratio(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 1_000_i64, (1_993_002_209, 5_000), (108_263, 100_000_000), (6_378_137, 1_000)), super::super::propagate_j2_secular(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 1_000.0, 398_600.441_8, 0.001_082_63, 6_378.137));
+        let big = propagate_j2_secular_ratio(Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 9_007_199_254_740_993_i64, (1_993_002_209, 5_000), (108_263, 100_000_000), (6_378_137, 1_000));
+        assert_eq!(big.err(), Some(number::refused("dt")));
+    }
 }

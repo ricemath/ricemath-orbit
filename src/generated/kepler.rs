@@ -85,9 +85,51 @@ mod tests {
     use super::*;
 
     #[test]
+    fn eccentric_from_mean_forms() {
+        assert_eq!(eccentric_from_mean_ratio(1_i64, (1, 2)), super::super::eccentric_from_mean(1.0, 0.5));
+        let big = eccentric_from_mean_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("mean_anomaly")));
+    }
+
+    #[test]
+    fn hyperbolic_from_mean_forms() {
+        assert_eq!(hyperbolic_from_mean_ratio(1_i64, 2_i64), super::super::hyperbolic_from_mean(1.0, 2.0));
+        let big = hyperbolic_from_mean_ratio(9_007_199_254_740_993_i64, 2_i64);
+        assert_eq!(big.err(), Some(number::refused("mean_anomaly")));
+    }
+
+    #[test]
     fn true_from_parabolic_mean_forms() {
         assert_eq!(true_from_parabolic_mean_ratio((4, 3)), super::super::true_from_parabolic_mean(1.333_333_333_333_333_3));
         let big = true_from_parabolic_mean_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("mean_anomaly")));
+    }
+
+    #[test]
+    fn parabolic_mean_from_true_forms() {
+        assert_eq!(parabolic_mean_from_true_ratio(1_i64), super::super::parabolic_mean_from_true(1.0));
+        let big = parabolic_mean_from_true_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("true_anomaly")));
+    }
+
+    #[test]
+    fn true_from_mean_forms() {
+        assert_eq!(true_from_mean_ratio(1_i64, (1, 2)), super::super::true_from_mean(1.0, 0.5));
+        let big = true_from_mean_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("mean_anomaly")));
+    }
+
+    #[test]
+    fn time_of_flight_forms() {
+        assert_eq!(time_of_flight_ratio(7_000_i64, (1, 10), 0_i64, 1_i64, (1_993_002_209, 5_000)), super::super::time_of_flight(7_000.0, 0.1, 0.0, 1.0, 398_600.441_8));
+        let big = time_of_flight_ratio(9_007_199_254_740_993_i64, (1, 10), 0_i64, 1_i64, (1_993_002_209, 5_000));
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn true_at_time_forms() {
+        assert_eq!(true_at_time_ratio(7_000_i64, (1, 10), 0_i64, 100_i64, (1_993_002_209, 5_000)), super::super::true_at_time(7_000.0, 0.1, 0.0, 100.0, 398_600.441_8));
+        let big = true_at_time_ratio(9_007_199_254_740_993_i64, (1, 10), 0_i64, 100_i64, (1_993_002_209, 5_000));
+        assert_eq!(big.err(), Some(number::refused("p")));
     }
 }

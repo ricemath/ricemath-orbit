@@ -74,10 +74,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn true_from_eccentric_forms() {
+        assert_eq!(true_from_eccentric_ratio(1_i64, (1, 2)), super::super::true_from_eccentric(1.0, 0.5));
+        let big = true_from_eccentric_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("eccentric_anomaly")));
+    }
+
+    #[test]
     fn eccentric_from_true_forms() {
         assert_eq!(eccentric_from_true_ratio((2_214_297_435_588_181, 1_000_000_000_000_000), (3, 5)), super::super::eccentric_from_true(2.214_297_435_588_181, 0.6));
         let big = eccentric_from_true_ratio(9_007_199_254_740_993_i64, (3, 5));
         assert_eq!(big.err(), Some(number::refused("true_anomaly")));
+    }
+
+    #[test]
+    fn mean_from_eccentric_forms() {
+        assert_eq!(mean_from_eccentric_ratio(1_i64, (1, 2)), super::super::mean_from_eccentric(1.0, 0.5));
+        let big = mean_from_eccentric_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("eccentric_anomaly")));
     }
 
     #[test]

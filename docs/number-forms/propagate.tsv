@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 universal_anomaly	yes	native	yes	rounded	yes		1.0_f64, 0.0, 1.0, 2.0, 1.0	
-propagate	yes	native	yes	rounded	yes		?	
-propagate_j2_secular	yes	native	yes	rounded	yes		?	
+propagate	yes	native	yes	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 100.0, 398600.4418	
+propagate_j2_secular	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 1000.0, 398600.4418, 1.08263e-3, 6378.137	
