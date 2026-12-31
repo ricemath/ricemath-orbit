@@ -70,6 +70,31 @@ static int body_row(HMODULE library, char *line, unsigned hits[11]) {
     const double difference = value < want ? want - value : value - want;
     ++hits[id]; return difference <= 64 * DBL_EPSILON * scale;
 }
+/* Given malformed ranges and invalid parameters, each new adapter maps the error. */
+static int body_edges(HMODULE library) {
+    int wrong = 0;
+    for (size_t id = 0; id < 11; ++id) {
+        char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", body_names[id]);
+        FARPROC address = GetProcAddress(library, procedure); if (address == NULL) { ++wrong; continue; }
+        double a[8] = {1, 0, 0, 0, 1, 0, 0, -1};
+        if (id == 1 || id == 3 || id == 4 || id == 7) { a[0] = 0; a[1] = 0; }
+        const XLOPER12 *got = body_call(address, id, a);
+        if (got == NULL || got->xltype != xltypeErr || got->val.err != xlerrNum) { ++wrong; }
+    }
+    FARPROC address = GetProcAddress(library, "xll_propagate_covariance_with_noise");
+    BodyNoise call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
+    if (call == NULL) { return wrong + 1; }
+    const double a[] = {1, 0, 0, 0, 1, 0}; XLOPER12 cells[6]; XLOPER12 state = body_range(cells, a, 1, 6);
+    XLOPER12 matrix_cells[36]; XLOPER12 cov = body_covariance(matrix_cells);
+    XLOPER12 bad = cov; bad.val.array.columns = 5;
+    const XLOPER12 *got = call(&state, &cov, &bad, 0, 1);
+    if (got->xltype != xltypeErr || got->val.err != xlerrValue) { ++wrong; }
+    got = call(NULL, &cov, &cov, 0, 1);
+    if (got->xltype != xltypeErr || got->val.err != xlerrValue) { ++wrong; }
+    matrix_cells[1].xltype = xltypeMissing; got = call(&state, &cov, &cov, 0, 1);
+    if (got->xltype != xltypeErr || got->val.err != xlerrValue) { ++wrong; }
+    return wrong;
+}
 static int body_check(HMODULE library) {
     FILE *file = fopen("tests/data/three_body.tsv", "r"); if (file == NULL) { return 1; }
     char line[2048]; unsigned hits[11] = {0}; unsigned wrong = 0;
@@ -81,5 +106,6 @@ static int body_check(HMODULE library) {
     FARPROC address = GetProcAddress(library, "xll_version"); BodyVersion version = NULL;
     memcpy((void *)&version, (const void *)&address, sizeof version);
     if (version == NULL || !equals(version(), rm_orbit_version())) { ++wrong; }
+    wrong += (unsigned)body_edges(library);
     (void)printf("XLL three-body: %u wrong\n", wrong); return wrong == 0 ? 0 : 1;
 }
