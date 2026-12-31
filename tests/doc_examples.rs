@@ -2161,7 +2161,7 @@ fn worked_examples_printed_results_match_page() -> Result<(), Box<dyn core::erro
         worked_output_after("## Move a circular orbit forward\n")?
     );
 
-    let transfer = hohmann(6678.0_f64, 42164.0, 398600.4418)?;
+    let transfer = hohmann(6678.0_f64, 42164.0, 398_600.441_8)?;
     println!(
         "dv1 = {:.6} km/s, dv2 = {:.6} km/s, tof = {:.6} s",
         transfer.dv1, transfer.dv2, transfer.tof

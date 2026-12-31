@@ -66,11 +66,11 @@ The satellite reaches the next quarter of its circular path with the expected di
 
 ## Raise an Earth orbit
 
-A mission planner wants to move from a circular orbit at 6678 km to one at 42164 km. The calculation uses Earth's `mu = 398600.4418 km^3/s^2`.
+A mission planner wants to move from a circular orbit at 6678 km to one at 42164 km. The calculation uses Earth's `mu = 398_600.441_8 km^3/s^2`.
 
 ```rust
 use ricemath_orbit::maneuver::hohmann;
-let transfer = hohmann(6678.0_f64, 42164.0, 398600.4418)?;
+let transfer = hohmann(6678.0_f64, 42164.0, 398_600.441_8)?;
 println!("dv1 = {:.6} km/s, dv2 = {:.6} km/s, tof = {:.6} s", transfer.dv1, transfer.dv2, transfer.tof);
 # Ok::<(), ricemath_orbit::Error>(())
 ```
@@ -78,7 +78,7 @@ println!("dv1 = {:.6} km/s, dv2 = {:.6} km/s, tof = {:.6} s", transfer.dv1, tran
 ```python
 from pyrmathorbit import hohmann
 
-transfer = hohmann(6678.0, 42164.0, 398600.4418)
+transfer = hohmann(6678.0, 42164.0, 398_600.441_8)
 print(f"dv1 = {transfer.dv1:.6f} km/s, dv2 = {transfer.dv2:.6f} km/s, tof = {transfer.tof:.6f} s")
 ```
 
