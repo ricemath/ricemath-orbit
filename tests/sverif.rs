@@ -743,7 +743,8 @@ fn recheck_report_and_followups_agree() {
     assert_eq!(words[0], "SVERIF:");
     assert_eq!(words[1], "B");
     assert_eq!(words[2].len(), 10);
-    assert_eq!(words[2], "2026-12-26");
+    assert_eq!(words[2], "2026-12-31");
+    assert_eq!(words[3], "684fa2904b303a665c4d3c05bf36c93662c86aaa");
     assert_eq!(words[3].len(), 40);
     assert!(words[3].chars().all(|c| c.is_ascii_hexdigit()));
     assert_finding_status(report);

@@ -4,3 +4,4 @@ Run focused evidence commands, preserve source and scope limits, and record unre
 Update the report, follow-ups and changelog without changing implementation code.
 The factory runs the full gate; this session runs only focused checks.
 Read current report and repair ledger; F1/F2 retain B limits, F3-F7 have executable witnesses. Focused Rust/core/C replay checks started with mw-test.
+mw-test file selection attempted pytest collection against Cargo and failed; retrying its full option and running equivalent focused Cargo targets directly. Updated recheck assertion to require the authorized base and current date; report footer still needs the corresponding update.
