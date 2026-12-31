@@ -294,3 +294,102 @@ fn uncertainty_modules_match_differences_and_reject_bad_deviations() {
         |a, s| j2::nodal_period_propagate(a, s, None),
     );
 }
+
+fn oddness_and_turns<T: Float>() {
+    use ricemath_orbit::{anomaly, kepler};
+    let check = |positive: T, negative: T| {
+        let scale = T::ONE + positive.abs() + negative.abs();
+        assert!((positive + negative).abs() <= T::from(64) * T::EPSILON * scale);
+    };
+    for numerator in 1..=8_u16 {
+        let angle = T::from(numerator) / T::from(8);
+        for e in [T::ZERO, T::HALF, T::ONE - T::EPSILON] {
+            for (positive, negative) in [
+                (
+                    anomaly::true_from_eccentric(angle, e),
+                    anomaly::true_from_eccentric(-angle, e),
+                ),
+                (
+                    anomaly::eccentric_from_true(angle, e),
+                    anomaly::eccentric_from_true(-angle, e),
+                ),
+                (
+                    anomaly::mean_from_eccentric(angle, e),
+                    anomaly::mean_from_eccentric(-angle, e),
+                ),
+                (
+                    kepler::eccentric_from_mean(angle, e),
+                    kepler::eccentric_from_mean(-angle, e),
+                ),
+            ] {
+                check(positive.unwrap(), negative.unwrap());
+            }
+            for turns in [-T::TWO, -T::ONE, T::ONE, T::TWO] {
+                let shift = turns * T::TAU;
+                for (base, shifted) in [
+                    (
+                        anomaly::true_from_eccentric(angle, e),
+                        anomaly::true_from_eccentric(angle + shift, e),
+                    ),
+                    (
+                        anomaly::eccentric_from_true(angle, e),
+                        anomaly::eccentric_from_true(angle + shift, e),
+                    ),
+                    (
+                        anomaly::mean_from_eccentric(angle, e),
+                        anomaly::mean_from_eccentric(angle + shift, e),
+                    ),
+                    (
+                        kepler::eccentric_from_mean(angle, e),
+                        kepler::eccentric_from_mean(angle + shift, e),
+                    ),
+                ] {
+                    let expected = base.unwrap() + shift;
+                    let got = shifted.unwrap();
+                    // Scale includes turn magnitude: range reduction rounds the shifted input.
+                    assert!(
+                        (got - expected).abs()
+                            <= T::from(128) * T::EPSILON * (T::ONE + expected.abs())
+                    );
+                }
+            }
+        }
+        for e in [T::ONE + T::EPSILON, T::TWO, T::from(4)] {
+            for (positive, negative) in [
+                (
+                    anomaly::true_from_hyperbolic(angle, e),
+                    anomaly::true_from_hyperbolic(-angle, e),
+                ),
+                (
+                    anomaly::hyperbolic_from_true(angle, e),
+                    anomaly::hyperbolic_from_true(-angle, e),
+                ),
+                (
+                    anomaly::mean_from_hyperbolic(angle, e),
+                    anomaly::mean_from_hyperbolic(-angle, e),
+                ),
+                (
+                    kepler::hyperbolic_from_mean(angle, e),
+                    kepler::hyperbolic_from_mean(-angle, e),
+                ),
+            ] {
+                check(positive.unwrap(), negative.unwrap());
+            }
+        }
+        check(
+            kepler::true_from_parabolic_mean(angle).unwrap(),
+            kepler::true_from_parabolic_mean(-angle).unwrap(),
+        );
+        check(
+            kepler::parabolic_mean_from_true(angle).unwrap(),
+            kepler::parabolic_mean_from_true(-angle).unwrap(),
+        );
+    }
+}
+
+/// Given both precisions and near-parabolic eccentricities, when signs and whole turns change, then oddness and signed-turn identities hold.
+#[test]
+fn all_anomaly_solver_oddness_and_signed_turns() {
+    oddness_and_turns::<f32>();
+    oddness_and_turns::<f64>();
+}
