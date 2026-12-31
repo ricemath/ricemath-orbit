@@ -164,7 +164,7 @@ def field(body: str, name: str) -> str:
 
 
 def functions(text: str, header: str) -> tuple[str, list[str]]:
-    """Return the function sections and the names that C does not have."""
+    """Return the function sections and the names that COBOL does not expose."""
     # COBOL scalar wrappers do not expose the caller-buffer batch API.
     c_names = {n for n in re.findall(r"^int32_t rm_orbit_(\w+)\(", header, re.MULTILINE)
                if not n.endswith("_batch")}
@@ -199,8 +199,8 @@ def build() -> str:
     note = ""
     if omitted:
         note = (
-            "Plain maths helpers of the Rust library are not offered: "
-            "COBOL has its own `FUNCTION` set.\n\n"
+            "Some Rust calls are not offered: COBOL has its own `FUNCTION` set for "
+            "plain maths helpers; use scalar calls for table rows.\n\n"
             f"Not in this language: {', '.join(sorted(omitted))}\n\n"
         )
     head = head.replace("@@FUNCTIONS@@\n", body + "\n" + note)

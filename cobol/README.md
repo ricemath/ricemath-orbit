@@ -1492,7 +1492,7 @@ one paragraph for each function, named with the function name and `-U`, for exam
 **It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
 
 
-Plain maths helpers of the Rust library are not offered: COBOL has its own `FUNCTION` set.
+Some Rust calls are not offered: COBOL has its own `FUNCTION` set for plain maths helpers; use scalar calls for table rows.
 
 Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, cr3bp_angular_rate_batch, eccentric_from_mean_batch, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, stumpff_c2_batch, tan, tanh, to_f64, true_from_mean_batch
 
