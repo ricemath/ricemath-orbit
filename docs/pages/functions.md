@@ -3147,6 +3147,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Rust:** `ricemath_orbit::uncertain_vectors::scale_u`. See the runnable Rust API example for this form.
 
+**Sources:** [scale_u method](../methods/vector.md#scale); complete.
+
 ### jacobi_constant_u
 
 **In plain words:** Estimates the uncertainty in `jacobi_constant` from independent measured inputs.
@@ -3166,6 +3168,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 
 **Rust:** `ricemath_orbit::uncertain_vectors::jacobi_constant_u`. See the runnable Rust API example for this form.
+
+**Sources:** [jacobi_constant_u method](../methods/three_body.md#jacobi_constant); complete.
 
 ### cr3bp_acceleration_u
 
@@ -3187,6 +3191,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Rust:** `ricemath_orbit::uncertain_vectors::cr3bp_acceleration_u`. See the runnable Rust API example for this form.
 
+**Sources:** [cr3bp_acceleration_u method](../methods/three_body.md#cr3bp_acceleration); complete.
+
 ### cw_propagate_u
 
 **In plain words:** Estimates the uncertainty in `cw_propagate` from independent measured inputs.
@@ -3207,6 +3213,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Rust:** `ricemath_orbit::uncertain_vectors::cw_propagate_u`. See the runnable Rust API example for this form.
 
+**Sources:** [cw_propagate_u method](../methods/relative.md#cw_propagate); complete.
+
 ### cw_two_impulse_u
 
 **In plain words:** Estimates the uncertainty in `cw_two_impulse` from independent measured inputs.
@@ -3226,6 +3234,8 @@ Unless stated otherwise, a result has the same float type as `self`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 
 **Rust:** `ricemath_orbit::uncertain_vectors::cw_two_impulse_u`. See the runnable Rust API example for this form.
+
+**Sources:** [cw_two_impulse_u method](../methods/relative.md#cw_two_impulse); complete.
 
 ### lambert_parabolic_time_u
 
@@ -3253,3 +3263,5 @@ Unless stated otherwise, a result has the same float type as `self`.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** [lambert_parabolic_time_u method](../methods/lambert.md#lambert_parabolic_time); complete.

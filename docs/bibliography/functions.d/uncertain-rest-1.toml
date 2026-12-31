@@ -1,23 +1,29 @@
 ["cr3bp_acceleration_u"]
 kind = "same-as"
 of = "cr3bp_acceleration"
+method = "docs/methods/three_body.md#cr3bp_acceleration"
 
 ["cw_propagate_u"]
 kind = "same-as"
 of = "cw_propagate"
+method = "docs/methods/relative.md#cw_propagate"
 
 ["cw_two_impulse_u"]
 kind = "same-as"
 of = "cw_two_impulse"
+method = "docs/methods/relative.md#cw_two_impulse"
 
 ["jacobi_constant_u"]
 kind = "same-as"
 of = "jacobi_constant"
+method = "docs/methods/three_body.md#jacobi_constant"
 
 ["scale_u"]
 kind = "same-as"
 of = "scale"
+method = "docs/methods/vector.md#scale"
 
 ["lambert_parabolic_time_u"]
 kind = "same-as"
 of = "lambert_parabolic_time"
+method = "docs/methods/lambert.md#lambert_parabolic_time"

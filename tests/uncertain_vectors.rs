@@ -135,3 +135,141 @@ fn parabolic_time_u_agrees_with_analytic_mass_derivative() {
         assert!((result.std_dev - want).abs() <= 1e-6 * want);
     }
 }
+
+struct Random(u64);
+impl Random {
+    fn unit(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        f64::from(u32::try_from((z ^ (z >> 31)) >> 32).unwrap()) / 4_294_967_296.0
+    }
+    fn normal(&mut self) -> f64 {
+        let (a, b) = (1.0 - self.unit(), self.unit());
+        libm::sqrt(-2.0 * libm::log(a)) * libm::cos(core::f64::consts::TAU * b)
+    }
+}
+
+/// Compares each standard deviation with the spread of 4000 samples; 5 % is more than
+/// four times the error of the sample.
+fn check<const N: usize, const M: usize>(
+    name: &str,
+    x: [f64; N],
+    u: [f64; N],
+    f: impl Fn(&[f64; N]) -> [f64; M],
+    got: [(f64, f64); M],
+) {
+    let mut random = Random(20_261_226);
+    let centre = f(&x);
+    let (mut sum, mut square) = ([0.0; M], [0.0; M]);
+    let n = 4000.0;
+    for _ in 0..4000 {
+        let mut y = x;
+        for (a, s) in y.iter_mut().zip(&u) {
+            *a += s * random.normal();
+        }
+        for (j, v) in f(&y).iter().enumerate() {
+            let d = v - centre[j];
+            sum[j] += d;
+            square[j] += d * d;
+        }
+    }
+    for j in 0..M {
+        let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
+        assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
+        let off = (got[j].1 - spread).abs();
+        assert!(
+            off <= 0.05 * spread + 1e-300,
+            "{name}: result {j}: {} and {spread}",
+            got[j].1
+        );
+    }
+}
+
+#[test]
+fn vector_forms_agree_with_fixed_seed_monte_carlo() {
+    let x = [0.5, 0.1, 0.05, 0.02, 0.5, 0.01, 0.01215];
+    let u = [0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.00001];
+    let a = [m(x[0], u[0]), m(x[1], u[1]), m(x[2], u[2])];
+    let b = [m(x[3], u[3]), m(x[4], u[4]), m(x[5], u[5])];
+    let mass = m(x[6], u[6]);
+    let acc = cr3bp_acceleration_u(a, b, mass).unwrap();
+    check(
+        "acceleration",
+        x,
+        u,
+        |y| three_body::cr3bp_acceleration([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6]).unwrap(),
+        acc.map(|v| (v.value, v.std_dev)),
+    );
+    let jac = jacobi_constant_u(a, b, mass).unwrap();
+    check(
+        "jacobi",
+        x,
+        u,
+        |y| [three_body::jacobi_constant([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6]).unwrap()],
+        [(jac.value, jac.std_dev)],
+    );
+    let x = [100.0, -250.0, 40.0, 0.2, -0.1, 0.05, 0.00113, 1700.0];
+    let u = [0.01, 0.01, 0.01, 0.0001, 0.0001, 0.0001, 0.0000001, 0.1];
+    let a = [m(x[0], u[0]), m(x[1], u[1]), m(x[2], u[2])];
+    let b = [m(x[3], u[3]), m(x[4], u[4]), m(x[5], u[5])];
+    let prop = cw_propagate_u(a, b, m(x[6], u[6]), m(x[7], u[7])).unwrap();
+    check(
+        "cw_propagate",
+        x,
+        u,
+        |y| {
+            let (r, v) =
+                relative::cw_propagate([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).unwrap();
+            [r[0], r[1], r[2], v[0], v[1], v[2]]
+        },
+        prop.map(|v| (v.value, v.std_dev)),
+    );
+    let burns = cw_two_impulse_u(a, b, m(x[6], u[6]), m(x[7], u[7])).unwrap();
+    check(
+        "cw_two_impulse",
+        x,
+        u,
+        |y| {
+            let (r, v) =
+                relative::cw_two_impulse([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7])
+                    .unwrap();
+            [r[0], r[1], r[2], v[0], v[1], v[2]]
+        },
+        burns.map(|v| (v.value, v.std_dev)),
+    );
+}
+
+#[test]
+fn parabolic_time_u_varies_endpoints_and_keeps_plain_errors() {
+    use ricemath_orbit::uncertain_vectors::lambert_parabolic_time_u;
+    use ricemath_orbit::{Direction, lambert::lambert_parabolic_time};
+    let x = [7000.0, 10.0, 20.0, 30.0, 8000.0, 40.0, 398_600.441_8];
+    let u = [7.0, 0.02, 0.04, 0.06, 8.0, 0.08, 400.0];
+    let a = [m(x[0], u[0]), m(x[1], u[1]), m(x[2], u[2])];
+    let b = [m(x[3], u[3]), m(x[4], u[4]), m(x[5], u[5])];
+    let result = lambert_parabolic_time_u(a, b, m(x[6], u[6]), Direction::Prograde).unwrap();
+    check(
+        "parabolic_time",
+        x,
+        u,
+        |y| {
+            [lambert_parabolic_time(
+                [y[0], y[1], y[2]],
+                [y[3], y[4], y[5]],
+                y[6],
+                Direction::Prograde,
+            )
+            .unwrap()]
+        },
+        [(result.value, result.std_dev)],
+    );
+    let exact = |v| m(v, 0.0);
+    let a = [7000.0, 0.0, 0.0].map(exact);
+    let b = [0.0, 7000.0, 0.0].map(exact);
+    let result = lambert_parabolic_time_u(a, b, exact(x[6]), Direction::Prograde).unwrap();
+    assert_eq!(result.std_dev.to_bits(), 0.0_f64.to_bits());
+    assert!(lambert_parabolic_time_u(a, a, exact(x[6]), Direction::Prograde).is_err());
+    assert!(lambert_parabolic_time_u(a, b, exact(-1.0), Direction::Prograde).is_err());
+}

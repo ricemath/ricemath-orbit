@@ -299,7 +299,9 @@ pub fn cw_two_impulse_u(
 /// [`lambert_parabolic_time`] computes the value without uncertainty.
 ///
 /// # References
-/// Same method as [`lambert_parabolic_time`]; see its references.
+///
+/// - Same method as [`lambert_parabolic_time`]; see its references.
+/// - Status: complete.
 pub fn lambert_parabolic_time_u(
     r1: [Measured<f64>; 3],
     r2: [Measured<f64>; 3],

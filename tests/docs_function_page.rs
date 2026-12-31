@@ -272,3 +272,54 @@ process.exitCode = Number(bad.length !== 0);
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn given_requested_uncertainty_scope_when_checked_then_each_has_a_form_or_reason() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let groups = [
+        (
+            "low_thrust",
+            "edelbaum_delta_v edelbaum_start_yaw constant_acceleration_time oberth_excess_speed ground_track_shift repeat_ground_track_semi_major_axis",
+        ),
+        (
+            "relative",
+            "hill_drift_per_orbit hill_drift_rate cw_state_transition cw_propagate cw_two_impulse",
+        ),
+        (
+            "three_body",
+            "cr3bp_mass_ratio cr3bp_angular_rate cr3bp_time_to_si cr3bp_time_from_si cr3bp_acceleration jacobi_constant lagrange_points cr3bp_to_si cr3bp_from_si",
+        ),
+        ("classical", "state_to_classical"),
+        (
+            "covariance",
+            "state_transition_matrix propagate_covariance propagate_covariance_with_noise",
+        ),
+        ("equinoctial", "state_to_equinoctial"),
+        (
+            "lambert",
+            "lambert lambert_multi lambert_min_energy lambert_parabolic_time",
+        ),
+        ("lambert_izzo", "lambert_izzo lambert_izzo_multi"),
+        ("sgp4", "sgp4_propagate"),
+        ("vector", "scale"),
+    ];
+    let mut count = 0;
+    for (module, names) in groups {
+        let list =
+            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        for name in names.split_whitespace() {
+            count += 1;
+            let row = list
+                .lines()
+                .find(|line| line.split('\t').next() == Some(name))
+                .unwrap();
+            let columns: Vec<_> = row.split('\t').collect();
+            assert!(
+                columns[3] == "yes"
+                    || (columns[8].contains("uncertain:") && !columns[8].contains("to do")),
+                "{module}::{name}: {row}"
+            );
+        }
+    }
+    assert_eq!(count, 33);
+}
