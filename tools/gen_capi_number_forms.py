@@ -115,7 +115,7 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     result = capi.split(args)[-2].split(": *mut ")[1]
     out = "RmRatio" if row["ratio"] == "exact" else result
     cases = []
-    for suffix, values in [("ratio", exact_args), ("i64", integer_args)]:
+    for suffix, values in (("ratio", exact_args), ("i64", integer_args)):
         statements = []
         statements.append(f"""let mut out = core::mem::MaybeUninit::<{out}>::uninit();
         // SAFETY: output is aligned, writable, and detail is null.
@@ -169,14 +169,14 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
     for i, (_, kind) in enumerate(params):
         if kind != "f64":
             continue
-        for suffix, originals, bad in [
+        for suffix, originals, bad in (
             ("ratio", exact_args, "RmRatio { num: 1, den: 0 }"),
             ("i64", integer_args, "9_007_199_254_740_993_i64"),
             ("ratio", exact_args, "RmRatio { num: 9_007_199_254_740_993, den: 1 }"),
-        ]:
+        ):
             if (suffix == "i64" or "den: 1 }" in bad) and row["ratio"] == "exact":
                 continue
-            values = list(originals)
+            values = originals.copy()
             values[i] = bad
             cases.append(
                 case(
@@ -355,8 +355,8 @@ def outputs() -> tuple[list[str], list[str], list[str], list[str]]:
         for suffix in ("ratio", "i64"):
             text = wrapper(row, export, suffix)
             code.append(text)
-            sig = re.search(r"fn (\w+)\((.*?)\) -> i32", text, re.DOTALL)
-            declarations.append(capi.render((sig[1], sig[2], "i32", "")))
+            (sig,) = re.findall(r"fn (\w+)\((.*?)\) -> i32", text, re.DOTALL)
+            declarations.append(capi.render((*sig, "i32", "")))
         tests.append(test(row, export))
     return code, tests, declarations, exclusions
 
