@@ -18,7 +18,10 @@ fn c99_probe_compiles_links_and_runs() {
     if !tool_present::tool_present("gcc", "--version") {
         return;
     }
-    let dir = root().join("target/debug");
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root().join("target"), PathBuf::from);
+    let dir = target.join("debug");
+    fs::create_dir_all(&dir).unwrap();
     let st = dir.join("libricemath_orbit_capi.a");
     // The static library is not a test dependency: build it here so the test stands alone.
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
