@@ -125,6 +125,24 @@ fn readme_rust_blocks_match_runnable_tests() {
 }
 
 #[test]
+fn number_type_examples_block_1() {
+    use ricemath_orbit::kepler::eccentric_from_mean;
+
+    println!("{:?}", eccentric_from_mean(1.0_f64, 0.5)); // Ok(1.4987011335178484)
+    println!("{:?}", eccentric_from_mean(1.0_f32, 0.5_f32)); // Ok(1.4987011)
+}
+
+#[test]
+fn number_type_examples_block_2() {
+    use ricemath_orbit::kepler::eccentric_from_mean_ratio;
+
+    println!(
+        "{:?}",
+        eccentric_from_mean_ratio((1_i64, 2_i64), (1_i64, 2_i64))
+    ); // Ok(0.887862211570866)
+}
+
+#[test]
 fn solve_kepler_and_barker_equations_block_1() -> Result<(), ricemath_orbit::Error> {
     // Given a mean anomaly, when Kepler's equation is solved, then E gives M back.
     use ricemath_orbit::{Error, eccentric_from_mean, mean_from_eccentric, true_from_mean};

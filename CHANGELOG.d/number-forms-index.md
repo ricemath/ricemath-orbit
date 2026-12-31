@@ -1,0 +1,1 @@
+- The number forms have one list: `docs/number-forms.tsv` joins the lists of all modules, and the gate step runs `tools/gen_number_forms.py --check --complete`, which fails on a public function with no line. `tests/number_forms.rs` checks the exact integer limit of `f64` and the check of a new function.

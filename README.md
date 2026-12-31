@@ -4602,6 +4602,32 @@ The sealed `Float` trait supports `f32` and `f64`. Choose the type with a suffix
 or `1.0_f32`. All scalar inputs to one call use the same type. Overflow limits are different for each type.
 Each section above covers `f32` and `f64` together.
 
+### The forms of a function
+
+- `name` takes `f64`.
+- `name_f32` takes `f32` and rounds one time, at the result.
+- `name_u` takes measured numbers: a value and a `std_dev` for each input.
+- `name_ratio` takes integers and exact ratios. The result is exact when the inputs are exact ratios; the result is `f64` otherwise. A 64-bit integer that `f64` cannot hold is an error, not a rounded value.
+
+The list of the forms of every function is in `docs/number-forms.tsv`.
+
+Example, the plain form and the `f32` form of `eccentric_from_mean`:
+
+```rust
+use ricemath_orbit::kepler::eccentric_from_mean;
+
+println!("{:?}", eccentric_from_mean(1.0_f64, 0.5));   // Ok(1.4987011335178484)
+println!("{:?}", eccentric_from_mean(1.0_f32, 0.5_f32)); // Ok(1.4987011)
+```
+
+Example, the ratio form, where `(1, 2)` is the ratio 1/2:
+
+```rust
+use ricemath_orbit::kepler::eccentric_from_mean_ratio;
+
+println!("{:?}", eccentric_from_mean_ratio((1_i64, 2_i64), (1_i64, 2_i64))); // Ok(0.887862211570866)
+```
+
 ## Numbers with an uncertainty
 
 This section is optional. Everything above works without it.
