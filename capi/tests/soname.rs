@@ -46,17 +46,20 @@ fn library_or_skip() -> Option<PathBuf> {
     }
     let target_differs = std::env::var("CARGO_BUILD_TARGET")
         .is_ok_and(|target| !target.starts_with(std::env::consts::ARCH));
-    let target_triple_dir = std::env::current_exe().ok().is_some_and(|exe| {
-        exe.ancestors().any(|path| {
-            path.file_name().is_some_and(|name| name == "target")
-                && path.parent().is_some_and(|parent| {
-                    parent
-                        .file_name()
-                        .is_some_and(|name| name.to_string_lossy().contains('-'))
-                })
-        })
+    let target_triple_differs = std::env::current_exe().ok().is_some_and(|exe| {
+        let target_root = std::env::var_os("CARGO_TARGET_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"));
+        let target_root = target_root.canonicalize().unwrap_or(target_root);
+        exe.canonicalize()
+            .ok()
+            .and_then(|path| path.strip_prefix(target_root).ok().map(Path::to_path_buf))
+            .and_then(|path| path.components().next().map(|component| component.as_os_str().to_owned()))
+            .and_then(|component| component.to_str().map(str::to_owned))
+            .and_then(|triple| triple.split('-').next().map(str::to_owned))
+            .is_some_and(|arch| arch != std::env::consts::ARCH)
     });
-    if cfg!(target_env = "musl") || target_differs || target_triple_dir {
+    if cfg!(target_env = "musl") || target_differs || target_triple_differs {
         eprintln!("soname test skipped: shared library is unavailable for this target");
         None
     } else {
