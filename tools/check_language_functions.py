@@ -229,13 +229,14 @@ def merge_test(repo: Path) -> list[str]:
         (folder / f"{language}.txt").write_text(HEAD + "f\ng\n", encoding="utf-8")
     run("add", "-A")
     run("commit", "-qm", "base")
-    for language in ("go", "java"):
-        run("checkout", "-q", "-b", language, "HEAD" if language == "go" else "master~0")
-        (folder / f"{language}.txt").write_text(HEAD + "g\n", encoding="utf-8")
-        run("commit", "-qam", language)
-        run("checkout", "-q", "-")
+    run("checkout", "-q", "-b", "go")
+    (folder / "go.txt").write_text(HEAD + "g\n", encoding="utf-8")
+    run("commit", "-qam", "go")
+    run("checkout", "-q", "-b", "java", "HEAD~1")
+    (folder / "java.txt").write_text(HEAD + "g\n", encoding="utf-8")
+    run("commit", "-qam", "java")
     try:
-        run("merge", "-q", "--no-edit", "java")
+        run("merge", "-q", "--no-edit", "go")
     except subprocess.CalledProcessError:
         return ["self-test: two branches with one function in two languages must merge"]
     return []
