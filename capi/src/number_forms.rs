@@ -13,7 +13,10 @@ pub struct RmRatio {
 }
 
 fn invalid_number(name: &'static str) -> Error {
-    Error::InvalidInput { name, reason: "invalid ratio or integer not representable in double" }
+    Error::InvalidInput {
+        name,
+        reason: "invalid ratio or integer not representable in double",
+    }
 }
 
 fn real_integer(value: i64, name: &'static str) -> Result<f64, Error> {
@@ -21,8 +24,8 @@ fn real_integer(value: i64, name: &'static str) -> Result<f64, Error> {
 }
 
 fn real_ratio(value: RmRatio, name: &'static str) -> Result<f64, Error> {
-    let fraction = Fraction::new(i128::from(value.num), i128::from(value.den))
-        .ok_or(invalid_number(name))?;
+    let fraction =
+        Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or(invalid_number(name))?;
     if fraction.denom() == 1 {
         let magnitude = fraction.numer().unsigned_abs();
         if 128 - magnitude.leading_zeros() > 53 + magnitude.trailing_zeros() {
@@ -33,7 +36,9 @@ fn real_ratio(value: RmRatio, name: &'static str) -> Result<f64, Error> {
 }
 
 fn narrow(value: Fraction) -> Result<RmRatio, Error> {
-    let overflow = || Error::NoValue { reason: "the exact ratio does not fit in int64_t" };
+    let overflow = || Error::NoValue {
+        reason: "the exact ratio does not fit in int64_t",
+    };
     Ok(RmRatio {
         num: i64::try_from(value.numer()).map_err(|_| overflow())?,
         den: i64::try_from(value.denom()).map_err(|_| overflow())?,

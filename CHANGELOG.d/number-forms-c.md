@@ -1,0 +1,2 @@
+- Generate C integer and ratio forms from the number-form index, with checked integer inputs and exact result overflow errors.
+- Check C form examples and boundary cases; document aggregate-input exclusions and defer the other language forms to their own tasks.
