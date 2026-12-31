@@ -2865,26 +2865,6 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
-### is_finite
-
-**In plain words:** Checks whether a number has an ordinary finite value. Use it to reject infinity and NaN.
-
-**More detail:** The result is a Boolean that is true only for a value that is neither infinite nor NaN. This primitive check classifies the stored number without testing whether it satisfies an orbit-specific range.
-
-**How it fits:** Use [`is_nan`](#is_nan) when you need to distinguish NaN from other invalid physical inputs.
-
-**Inputs:**
-
-- `self`: any float value; any physical unit is accepted, and no input check is made.
-
-**Result:** A Boolean, true for finite numbers; no physical unit.
-
-**It fails when:** It returns no error; all float values are accepted, including infinity and NaN.
-
-**Method:** Uses the primitive float finiteness check.
-
-**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
-
 ### eccentric_from_mean_batch
 
 **In plain words:** Finds the helper-circle angles for a table of mean anomalies.
@@ -2955,6 +2935,28 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Method:** Calls `cr3bp_angular_rate` once per row, without changing arithmetic order or using fused multiply-add.
 
+**Sources:** [cr3bp_angular_rate_batch method](../methods/batch.md#batch-calls); complete.
+
+### is_finite
+
+**In plain words:** Checks whether a number has an ordinary finite value. Use it to reject infinity and NaN.
+
+**More detail:** The result is a Boolean that is true only for a value that is neither infinite nor NaN. This primitive check classifies the stored number without testing whether it satisfies an orbit-specific range.
+
+**How it fits:** Use [`is_nan`](#is_nan) when you need to distinguish NaN from other invalid physical inputs.
+
+**Inputs:**
+
+- `self`: any float value; any physical unit is accepted, and no input check is made.
+
+**Result:** A Boolean, true for finite numbers; no physical unit.
+
+**It fails when:** It returns no error; all float values are accepted, including infinity and NaN.
+
+**Method:** Uses the primitive float finiteness check.
+
+**Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -2962,4 +2964,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** [cr3bp_angular_rate_batch method](../methods/batch.md#batch-calls); complete.

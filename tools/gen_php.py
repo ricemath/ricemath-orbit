@@ -258,7 +258,8 @@ def php_orbit(funcs: list[Func]) -> str:
     head = (f"<?php\n\n// {BANNER}\n\ndeclare(strict_types=1);\n\n"
             "namespace RiceMath\\Orbit;\n\n/** Functions of the C library. */\n"
             "final class Orbit\n{\n    private function __construct()\n    {\n    }\n\n")
-    body = "\n".join(php_function(f) for f in funcs if not is_matrix(f) and not f.name.endswith("_batch"))
+    body = "\n".join(php_function(f) for f in funcs
+                     if not is_matrix(f) and not f.name.endswith("_batch"))
     return head + body + "}\n"
 
 

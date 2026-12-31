@@ -2277,7 +2277,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Sources:** [norm method](../docs/methods/vector.md#norm); complete.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `eccentric_from_mean_batch`, `true_from_mean_batch`, `stumpff_c2_batch`, `cr3bp_angular_rate_batch`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `eccentric_from_mean_batch`, `true_from_mean_batch`, `stumpff_c2_batch`, `cr3bp_angular_rate_batch`, `is_finite`
 
 <!-- php-sections:end -->
 

@@ -165,7 +165,9 @@ def field(body: str, name: str) -> str:
 
 def functions(text: str, header: str) -> tuple[str, list[str]]:
     """Return the function sections and the names that C does not have."""
-    c_names = set(re.findall(r"^int32_t rm_orbit_(\w+)\(", header, re.MULTILINE))
+    # COBOL scalar wrappers do not expose the caller-buffer batch API.
+    c_names = {n for n in re.findall(r"^int32_t rm_orbit_(\w+)\(", header, re.MULTILINE)
+               if not n.endswith("_batch")}
     out, omitted = [], []
     for heading, body in check_pages.sections(text.split("## Technical notes", 1)[0]):
         token = re.split(r"[\s(]", heading.strip("` "), maxsplit=1)[0].strip("`")

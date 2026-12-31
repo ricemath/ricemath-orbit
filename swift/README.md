@@ -699,7 +699,7 @@ share the line of the function.
 
 **Swift:** `sgp4Propagate(model: Sgp4Model, minutes: Double) throws -> State`
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `eccentric_from_mean_batch`, `true_from_mean_batch`, `stumpff_c2_batch`, `cr3bp_angular_rate_batch`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `eccentric_from_mean_batch`, `true_from_mean_batch`, `stumpff_c2_batch`, `cr3bp_angular_rate_batch`, `is_finite`
 
 <!-- END functions -->
 
