@@ -5,6 +5,10 @@ anomaly	mean_from_eccentric	yes	native	yes	rounded	yes		1.0_f64, 0.5
 anomaly	true_from_hyperbolic	yes	native	yes	rounded	yes		1.316_957_896_924_816_6_f64, 2.0	
 anomaly	hyperbolic_from_true	yes	native	yes	rounded	yes		2.1_f64, 2.0	
 anomaly	mean_from_hyperbolic	yes	native	yes	rounded	yes		1.316_957_896_924_816_6_f64, 2.0	
+batch	eccentric_from_mean_batch	yes	-	-	-	-			Caller-buffer f64 batch contract; scalar forms provide f32, ratios and measured inputs.
+batch	true_from_mean_batch	yes	-	-	-	-			Caller-buffer f64 batch contract; scalar forms provide f32, ratios and measured inputs.
+batch	stumpff_c2_batch	yes	-	-	-	-			Caller-buffer f64 batch contract; scalar forms provide f32, ratios and measured inputs.
+batch	cr3bp_angular_rate_batch	yes	-	-	-	-			Caller-buffer f64 batch contract; scalar forms provide f32, ratios and measured inputs.
 classical	classical_to_state	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398600.4418	
 classical	state_to_classical	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398600.4418	uncertain: to do
 classical	classical_to_delaunay	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398600.4418	

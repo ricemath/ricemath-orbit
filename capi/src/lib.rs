@@ -1784,7 +1784,7 @@ macro_rules! batch_export {
         ///
         /// # Safety
         /// Each nonempty input is aligned and readable for its stated length. Output is aligned,
-        /// writable for out_len doubles, and disjoint from every input and detail. Empty buffers
+        /// writable for `out_len` doubles, and disjoint from every input and detail. Empty buffers
         /// may be null. detail is null or aligned, writable, disjoint storage for one struct.
         #[must_use]
         #[unsafe(no_mangle)]
@@ -1815,33 +1815,11 @@ macro_rules! batch_export {
     };
 }
 
-batch_export!(
-    rm_orbit_eccentric_from_mean_batch,
-    ricemath_orbit::batch::eccentric_from_mean_batch,
-    mean_anomaly,
-    mean_anomaly_len,
-    e,
-    e_len
-);
-batch_export!(
-    rm_orbit_true_from_mean_batch,
-    ricemath_orbit::batch::true_from_mean_batch,
-    mean_anomaly,
-    mean_anomaly_len,
-    e,
-    e_len
-);
-batch_export!(
-    rm_orbit_stumpff_c2_batch,
-    ricemath_orbit::batch::stumpff_c2_batch,
-    psi,
-    psi_len
-);
-batch_export!(
-    rm_orbit_cr3bp_angular_rate_batch,
-    ricemath_orbit::batch::cr3bp_angular_rate_batch,
-    mu_total,
-    mu_total_len,
-    a,
-    a_len
-);
+#[rustfmt::skip]
+batch_export!(rm_orbit_eccentric_from_mean_batch, ricemath_orbit::batch::eccentric_from_mean_batch, mean_anomaly, mean_anomaly_len, e, e_len);
+#[rustfmt::skip]
+batch_export!(rm_orbit_true_from_mean_batch, ricemath_orbit::batch::true_from_mean_batch, mean_anomaly, mean_anomaly_len, e, e_len);
+#[rustfmt::skip]
+batch_export!(rm_orbit_stumpff_c2_batch, ricemath_orbit::batch::stumpff_c2_batch, psi, psi_len);
+#[rustfmt::skip]
+batch_export!(rm_orbit_cr3bp_angular_rate_batch, ricemath_orbit::batch::cr3bp_angular_rate_batch, mu_total, mu_total_len, a, a_len);

@@ -28,7 +28,7 @@ fn detail() -> RmOrbitErrorDetail {
 }
 
 #[test]
-fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn std::error::Error>> {
+fn binary_buffers_bits_errors_lengths_and_nulls() -> Result<(), Box<dyn core::error::Error>> {
     let calls: [(Binary, Scalar); 3] = [
         (
             rm_orbit_eccentric_from_mean_batch,

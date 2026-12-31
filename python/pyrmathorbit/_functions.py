@@ -50,7 +50,9 @@ def build(kind: type, values: Sequence[float]) -> object:
         raise ValueError(message)
     iterator = iter(flat)
     parts = [
-        k(*[next(iterator) for _ in range(n)]) if hasattr(k, "_length_") else next(iterator)
+        k(*[next(iterator) for _ in range(n)])
+        if hasattr(k, "_length_")
+        else next(iterator)
         for (_, k), n in zip(fields, sizes, strict=True)
     ]
     return c.byref(pointee(*parts)) if is_struct else parts[0]
@@ -76,12 +78,16 @@ def state_transition(suffix: str) -> Callable:
     return invoke
 
 
-MATRICES = {"cw_state_transition" + suffix: state_transition(suffix) for suffix in ("", "_f32")}
+MATRICES = {
+    "cw_state_transition" + suffix: state_transition(suffix) for suffix in ("", "_f32")
+}
 
 
 def factory(name: str, params: list[str], output_type: type) -> Callable:
     """Bind inputs in C order, with a fresh output and detail per call."""
-    result = RESULTS.get(output_type.__name__.removeprefix("rm_orbit_").removesuffix("_f32"))
+    result = RESULTS.get(
+        output_type.__name__.removeprefix("rm_orbit_").removesuffix("_f32")
+    )
     native = PROTOTYPES["rm_orbit_" + name][0]
     pointers = {
         p
@@ -93,7 +99,11 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             Parameter(
                 p,
                 Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=Sequence[float] if p in pointers else int if p in COUNTS else float,
+                annotation=Sequence[float]
+                if p in pointers
+                else int
+                if p in COUNTS
+                else float,
             )
             for p in params
         ],
@@ -136,14 +146,21 @@ PUBLIC = {
 EXPORTS = {
     name: factory(name, params, output)
     for name, (params, output) in DECLARATIONS.items()
-    if name.removesuffix("_f32") in PUBLIC and name not in CUSTOM and name not in MATRICES and name not in BATCH
+    if name.removesuffix("_f32") in PUBLIC
+    and name not in CUSTOM
+    and name not in MATRICES
+    and name not in BATCH
 }
 EXPORTS.update(BATCH)
 EXPORTS.update(MATRICES)
 EXPORTS.update(CUSTOM)
 EXPORTS.update(MeasuredTuple=MeasuredTuple, NearLimitWarning=NearLimitWarning)
-EXPORTS.update((cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values(), Tle, Sgp4))
 EXPORTS.update(
-    Direction=Direction, OrbitError=OrbitError, LibraryNotFoundError=LibraryNotFoundError
+    (cls.__name__, cls) for cls in (*RESULTS.values(), *ERRORS.values(), Tle, Sgp4)
+)
+EXPORTS.update(
+    Direction=Direction,
+    OrbitError=OrbitError,
+    LibraryNotFoundError=LibraryNotFoundError,
 )
 __all__ = list(EXPORTS)  # pyright: ignore[reportUnsupportedDunderAll]

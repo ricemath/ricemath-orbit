@@ -19,7 +19,7 @@ fn binaries() -> [(Binary, Scalar); 3] {
 }
 
 #[test]
-fn scalar_bits_all_lengths() -> Result<(), Box<dyn std::error::Error>> {
+fn scalar_bits_all_lengths() -> Result<(), Box<dyn core::error::Error>> {
     for n in [0, 1, 63, 64, 65, 200] {
         let a: Vec<f64> = (0..n).map(|i| 0.25 + f64::from(i) / 256.0).collect();
         let b = vec![0.4; a.len()];

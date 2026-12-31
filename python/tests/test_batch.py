@@ -16,22 +16,30 @@ CALLS = [
 
 @pytest.mark.parametrize(("name", "arity"), CALLS)
 def test_batch_bits_and_buffers(name: str, arity: int) -> None:
+    """Given double buffers, all table sizes have scalar bits and support strides."""
     for n in (0, 1, 63, 64, 65, 200):
         a = array("d", (0.25 + i / 256 for i in range(n)))
         b = array("d", [0.4] * n)
         out = array("d", [0.0] * n)
         args = [memoryview(a).toreadonly(), b][:arity]
         getattr(orbit, name + "_batch")(*args, out=out)
-        expected = [getattr(orbit, name)(*row) for row in zip(a, b)] if arity == 2 else [getattr(orbit, name)(x) for x in a]
+        expected = (
+            [getattr(orbit, name)(*row) for row in zip(a, b, strict=True)]
+            if arity == 2
+            else [getattr(orbit, name)(x) for x in a]
+        )
         assert out.tobytes() == b"".join(pack("d", x) for x in expected)
         # Noncontiguous buffers exercise both input copying and output scattering.
         dest = array("d", [42.0] * (n * 2))
-        getattr(orbit, name + "_batch")(*[memoryview(v)[::2] for v in [a, b][:arity]], memoryview(dest)[::4])
+        getattr(orbit, name + "_batch")(
+            *[memoryview(v)[::2] for v in [a, b][:arity]], memoryview(dest)[::4]
+        )
         assert list(dest)[1::2] == [42.0] * n
 
 
 @pytest.mark.parametrize(("name", "arity"), CALLS)
 def test_batch_errors_and_lengths(name: str, arity: int) -> None:
+    """Given invalid rows or lengths, report details and preserve valid output."""
     batch = getattr(orbit, name + "_batch")
     for bad in (float("nan"), float("inf"), -1e300):
         args = [array("d", [0.25] * 3), array("d", [0.4] * 3)][:arity]
@@ -51,6 +59,9 @@ def test_batch_errors_and_lengths(name: str, arity: int) -> None:
         assert error.value.expected is not None
         assert args[-1].tobytes() == before
     with pytest.raises(TypeError):
-        batch(*[array("d", [0.25]) for _ in range(arity)], memoryview(array("d", [0.0])).toreadonly())
+        batch(
+            *[array("d", [0.25]) for _ in range(arity)],
+            memoryview(array("d", [0.0])).toreadonly(),
+        )
     with pytest.raises(TypeError):
         batch(*[array("f", [0.25]) for _ in range(arity)], array("d", [0.0]))
