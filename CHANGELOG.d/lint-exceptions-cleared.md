@@ -1,0 +1,1 @@
+- Lint exceptions: the last two (`too_many_arguments` in `propagate_j2_secular_u`, `cast_possible_truncation` in `rounded`) stay, because the public signature and the one `f32` rounding cannot change; each reason now says why. The baseline counts are unchanged. No result changes.
