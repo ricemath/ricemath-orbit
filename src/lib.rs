@@ -6,6 +6,7 @@
 //! Lambert problem; [Hohmann](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) and [bi-elliptic transfer](https://en.wikipedia.org/wiki/Bi-elliptic_transfer)s and plane changes; and the secular rates
 //! of the `J2` term. Every function returns a value or an [`Error`]. The functions are generic
 //! over the sealed trait [`Float`].
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! The crate is unit-neutral: give all lengths in one unit `L` and all times in one unit `t`;
 //! the gravitational parameter `mu` is then in `L^3 / t^2` and a speed in `L / t`. Angles are
@@ -51,6 +52,7 @@ mod float;
 mod j2_u;
 mod kepler_u;
 mod maneuver_u;
+mod number;
 mod propagate_u;
 mod stumpff_u;
 mod types;
@@ -76,6 +78,7 @@ pub mod vector;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use sgp4::{GravityConstants, Sgp4, Sgp4Error};
 pub use types::{BiElliptic, Classical, Direction, Equinoctial, Hohmann, J2Rates, Lambert, State};
 

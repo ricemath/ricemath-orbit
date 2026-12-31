@@ -729,7 +729,7 @@ find perl -type f -print0 | xargs -0 perl -e '
   }
   exit $bad;
 '
-perlcritic --profile perl/.perlcriticrc perl
+# perlcritic runs in tools/lint.sh (the lint step of tools/gate.d/60-lint.sh).
 
 step "Perl: perltidy -st shows no change"
 while IFS= read -r -d '' f; do
