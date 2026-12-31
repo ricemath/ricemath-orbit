@@ -6,6 +6,38 @@ mod tool_present;
 
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
+#[test]
+fn given_generated_module_when_scanned_then_public_names_use_its_declared_path() {
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", r#"
+import pathlib
+import runpy
+import tempfile
+
+scan = runpy.run_path('tools/check_pages.py')['public_names']
+with tempfile.TemporaryDirectory() as directory:
+    root = pathlib.Path(directory)
+    src = root / 'src'
+    (src / 'generated').mkdir(parents=True)
+    (src / 'lib.rs').write_text('pub mod plain;\n#[path = "generated/forms.rs"]\npub mod forms;\npub fn root_call() {}\n')
+    (src / 'plain.rs').write_text('pub fn plain_call() {}\n')
+    (src / 'generated/forms.rs').write_text('pub fn plain_call_u() {}\n')
+    (src / 'float.rs').write_text('pub trait Float {\n    fn to_f64(self);\n}\n')
+    assert scan(root) == {'plain_call', 'plain_call_u', 'root_call', 'to_f64'}
+    (src / 'generated/forms.rs').unlink()
+    try:
+        scan(root)
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError('a missing declared source must fail the check')
+"#])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+}
+
 fn sections() -> Vec<(&'static str, &'static str)> {
     PAGE.split("\n### ")
         .skip(1)
