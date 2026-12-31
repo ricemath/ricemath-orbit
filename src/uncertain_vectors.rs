@@ -6,6 +6,8 @@
 //! (see `numeric_slope`); `scale_u` uses the one-line derivative.
 
 use crate::numeric_slope::std_devs;
+use crate::lambert::lambert_parabolic_time;
+use crate::Direction;
 use crate::relative::{cw_propagate, cw_two_impulse};
 use crate::three_body::{cr3bp_acceleration, jacobi_constant};
 use crate::uncertain::{Measured, Uncertain, UncertainError};
@@ -34,9 +36,12 @@ fn join<const M: usize>(
     out
 }
 
-/// [`scale`] for measured inputs: `s a`, with `u_i^2 = (a_i u_s)^2 + (s u_a)^2`.
+/// [`scale`] for measured inputs: `s a`, with `u_i^2 = (a_i u_s)^2 + (s u_a)^2`. Use it to scale an uncertain vector.
 ///
 /// The value is the plain result, bit for bit.
+///
+/// # See also
+/// [`scale`] computes the value without uncertainty.
 ///
 /// # Errors
 /// None in practice; the type keeps the shape of the other `_u` forms.
@@ -71,7 +76,10 @@ pub fn scale_u(
     Ok(out)
 }
 
-/// [`jacobi_constant`] for measured inputs.
+/// [`jacobi_constant`] for measured inputs. Use it to estimate uncertainty in the Jacobi constant.
+///
+/// # See also
+/// [`jacobi_constant`] computes the value without uncertainty.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
@@ -114,7 +122,10 @@ pub fn jacobi_constant_u(
     })
 }
 
-/// [`cr3bp_acceleration`] for measured inputs.
+/// [`cr3bp_acceleration`] for measured inputs. Use it to estimate acceleration uncertainty.
+///
+/// # See also
+/// [`cr3bp_acceleration`] computes the value without uncertainty.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
