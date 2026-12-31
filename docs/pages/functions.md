@@ -3257,11 +3257,15 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Rust:** `ricemath_orbit::uncertain_vectors::lambert_parabolic_time_u`. See the runnable Rust API example for this form.
 
+**Sources:** [lambert_parabolic_time_u method](../methods/lambert.md#lambert_parabolic_time); complete.
+
+## Technical notes
+
+The uncertainty forms assume independent inputs and return local first-order estimates.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orbit/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-**Sources:** [lambert_parabolic_time_u method](../methods/lambert.md#lambert_parabolic_time); complete.

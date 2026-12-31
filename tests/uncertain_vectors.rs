@@ -211,7 +211,7 @@ fn vector_forms_agree_with_fixed_seed_monte_carlo() {
         [(jac.value, jac.std_dev)],
     );
     let x = [100.0, -250.0, 40.0, 0.2, -0.1, 0.05, 0.00113, 1700.0];
-    let u = [0.01, 0.01, 0.01, 0.0001, 0.0001, 0.0001, 0.0000001, 0.1];
+    let u = [0.01, 0.01, 0.01, 0.0001, 0.0001, 0.0001, 0.000_000_1, 0.1];
     let a = [m(x[0], u[0]), m(x[1], u[1]), m(x[2], u[2])];
     let b = [m(x[3], u[3]), m(x[4], u[4]), m(x[5], u[5])];
     let prop = cw_propagate_u(a, b, m(x[6], u[6]), m(x[7], u[7])).unwrap();
