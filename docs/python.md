@@ -199,6 +199,19 @@ InvalidInputError: invalid_input: line1: must be 69 ASCII characters
 `parse_tle` of the first reference pair gives `Tle(satnum=5745, classification='U', designator='98067A',
 epoch_year=1977, epoch_day=356.54280437, ..., inclination=105.5573, ..., rev_number=19816)`.
 
+
+### Table batches
+
+`eccentric_from_mean_batch`, `true_from_mean_batch`, `stumpff_c2_batch`, and
+`cr3bp_angular_rate_batch` accept one one-dimensional native-double buffer per
+input and a writable result buffer as `out` (or the last positional argument).
+All lengths must match. Inputs may be read-only or strided; output may be strided.
+Successful rows have the scalar result bits. Invalid rows receive NaN, processing
+continues, and the first error is raised as `OrbitError` with its zero-based
+`.index`. Length errors leave output untouched. These are f64 table calls.
+See [batch contracts and SIMD decisions](benchmarks.md#batch-calls-for-tables-and-simd-decisions).
+
+
 ## Numbers with an uncertainty
 
 Plain calls do not change: the signatures, the errors, the result types and the bits stay as above.

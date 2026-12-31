@@ -1783,9 +1783,10 @@ macro_rules! batch_export {
         /// scalar failures write NaN, continue, and report the first row in detail.index.
         ///
         /// # Safety
-        /// Each nonempty input is aligned and readable for its stated length. Output is aligned,
+        /// Each nonnull input is aligned and readable for its stated length. Output is aligned,
         /// writable for `out_len` doubles, and disjoint from every input and detail. Empty buffers
-        /// may be null. detail is null or aligned, writable, disjoint storage for one struct.
+        /// may be null; null nonempty buffers are rejected. detail is null or aligned, writable,
+        /// disjoint storage for one struct.
         #[must_use]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
