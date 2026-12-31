@@ -58,6 +58,8 @@ Focused execution results are recorded in the report addendum. Full gate executi
 
 ## Focused execution for this repair
 
+- Generator post-check repair: `pyright tools/sverif/lagrange_coefficients.py` previously reported two string-join errors; `refurb tools/sverif/lagrange_coefficients.py` reported four FURB109 findings. Explicit string conversion and tuple loop iterables repair these findings without adding functions or changing reference arithmetic. The same commands, the focused Ruff check and byte-identical regeneration check verify the repair.
+
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test three_body_covariance --test uncertain_part3 --test uncertain_part3_propagate`: 64 + 10 + 5 + 3 passed; zero ignored. The added tests each finish below one second.
 - `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orbit-capi --test sverif`: the output/detail/recovery regression passes. The C replay suite also passes all 7 tests. The base failed the corresponding core regression for f32 MIN_POSITIVE before the source repair.
 - `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`: 14575 equal-bit rows and 1888 independent fresh component/precision checks pass, including the new public convergence witnesses.

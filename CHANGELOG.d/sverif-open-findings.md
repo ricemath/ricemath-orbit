@@ -1,1 +1,2 @@
 - Reject unresolved collinear Lagrange points with `NoValue` instead of returning a body position or exhausting Newton iterations at extremely small mass ratios; check both precisions and document the coordinate-resolution limit.
+- Repair Lagrange-reference generator typing and loop lint findings without changing numerical references.

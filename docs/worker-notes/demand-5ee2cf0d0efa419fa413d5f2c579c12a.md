@@ -3,3 +3,5 @@ Read PLAN.md and AGENTS.md, then inspect the verification documents and the name
 Keep generated data reproducible; run the focused typing, lint, and generator checks.
 Do not run the whole gate; the factory owns that check.
 Reproduced both Pyright errors before editing; changed the four loop iterables to tuples and made nstr output explicitly textual. Next: repeat lint and check generated-byte stability and Rust replay.
+Both Pyright errors and all four Refurb findings reproduced before repair. Focused lint, byte-identical regeneration and mw-test tests/sverif.rs are running; updated the repair ledger and existing changelog part.
+Pyright now reports zero errors; Refurb exits zero and Ruff passes. mw-test cannot select Rust tests and invokes unsupported cargo --collect-only; using the focused cargo test target directly. Reference regeneration is still running.
