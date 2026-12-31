@@ -212,7 +212,17 @@ def gap_tests() -> list[str]:
     return out
 
 
-MERGE_SCRIPT = """set -e
+def merge_test(repo: Path) -> list[str]:
+    """Two branches that each take the same function from another language merge cleanly."""
+    if shutil.which("git") is None or shutil.which("sh") is None:
+        return []
+    repo.mkdir()
+    done = subprocess.run(
+        [
+            "/usr/bin/env",
+            "sh",
+            "-c",
+            """set -e
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 git init -q
 mkdir gaps
@@ -227,16 +237,8 @@ git checkout -q -b java HEAD~1
 printf '%sg\\n' "$HEAD" > gaps/java.txt
 git commit -q -a -m java
 git merge -q --no-edit go
-"""
-
-
-def merge_test(repo: Path) -> list[str]:
-    """Two branches that each take the same function from another language merge cleanly."""
-    if shutil.which("git") is None or shutil.which("sh") is None:
-        return []
-    repo.mkdir()
-    done = subprocess.run(
-        ["/usr/bin/env", "sh", "-c", MERGE_SCRIPT],
+""",
+        ],
         cwd=repo,
         env={**os.environ, "HEAD": HEAD},
         capture_output=True,
