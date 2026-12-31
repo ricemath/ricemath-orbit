@@ -5,6 +5,7 @@ PACKAGE is the Python package. --write puts the results of the examples and the 
 """
 
 import copy
+import dataclasses
 import importlib
 import inspect
 import json
@@ -47,7 +48,7 @@ Function = Callable[..., object]
 
 def words(value: object) -> list[str]:
     """Return the words of a text or of a list of texts in lower case."""
-    text = " ".join(map(str, value)) if isinstance(value, list) else type(value).__name__
+    text = " ".join(map(str, value)) if isinstance(value, list) else str(value)
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
@@ -75,7 +76,11 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+        value = value._asdict()
+    elif dataclasses.is_dataclass(value) and not isinstance(value, type):
+        value = {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
+    if isinstance(value, dict):
+        return {k: simple(v) for k, v in value.items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else type(value).__name__
