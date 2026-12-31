@@ -170,6 +170,32 @@ The call returns `dv1` = 2.4257690283068585 km/s, `dv2` = 1.4668387152844524 km/
 - For an ellipse, [`eccentric_from_mean`](#eccentric_from_mean) converts mean anomaly to eccentric anomaly. [`true_from_eccentric`](#true_from_eccentric) converts that result to true anomaly; [`radius_at_true`](#radius_at_true) uses it with `p` and `e` to find the radius. Use the same eccentricity in these calls.
 - For a near-Earth satellite, [`parse_tle`](#parse_tle) reads the two text lines. Pass its `Tle` to [`sgp4_init`](#sgp4_init) with gravity constants, then pass the model to [`sgp4_propagate`](#sgp4_propagate) with minutes from the element set's epoch. The result is a TEME state, with position in km and velocity in km/s; the model supports recovered periods below 225 minutes.
 
+## Number types
+
+- `name` takes `f64`.
+- `name_f32` takes `f32` and rounds one time, at the result.
+- `name_u` takes measured numbers: a value and a `std_dev` for each input.
+- `name_ratio` takes integers and exact ratios. The result is exact when the inputs are exact ratios; the result is `f64` otherwise. A 64-bit integer that `f64` cannot hold is an error, not a rounded value.
+
+The list of the forms of every function is in `docs/number-forms.tsv`.
+
+Example, the plain form (`f64`) and the `f32` form of `eccentric_from_mean`:
+
+```rust
+use ricemath_orbit::kepler::eccentric_from_mean;
+
+println!("{:?}", eccentric_from_mean(1.0_f64, 0.5));      // Ok(1.4987011335178484)
+println!("{:?}", eccentric_from_mean(1.0_f32, 0.5_f32));  // Ok(1.4987011)
+```
+
+Example, the ratio form, where `(1, 2)` is the ratio 1/2:
+
+```rust
+use ricemath_orbit::kepler::eccentric_from_mean_ratio;
+
+println!("{:?}", eccentric_from_mean_ratio((1_i64, 2_i64), (1_i64, 2_i64))); // Ok(0.887862211570866)
+```
+
 ## Units and shared input types
 
 Choose one length unit `L` and one time unit `t` for a call.
