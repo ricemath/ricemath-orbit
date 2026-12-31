@@ -54,10 +54,13 @@ test_that("SGP4 initialization replays published inputs", {
   rows <- readLines(file.path("..", "..", "..", "tests", "data", "sgp4.tsv"))
   rows <- rows[startsWith(rows, "sgp4_init\t")]
   expect_gt(length(rows), 0L)
+  input <- readLines(file.path("..", "..", "..", "tests", "data", "tle.tsv"))
+  first <- strsplit(input[startsWith(input, "parse_tle\t-\t")][1L], "\t", fixed = TRUE)[[1L]]
+  seed <- parse_tle(first[3], first[4])
   for (row in rows) {
     f <- strsplit(row, "\t", fixed = TRUE)[[1L]]
     tle <- list(satnum = as.numeric(f[3]), classification = "U", designator = "        ",
-                epoch_year = 2000, epoch_day = 179.78495062, ndot = 0, nddot = 0,
+                epoch_year = seed$epoch_year, epoch_day = seed$epoch_day, ndot = 0, nddot = 0,
                 bstar = as.numeric(f[10]), ephemeris_type = 0, element_number = 0,
                 inclination = as.numeric(f[4]), raan = as.numeric(f[5]),
                 eccentricity = as.numeric(f[6]) * 1e-7, arg_perigee = as.numeric(f[7]),
