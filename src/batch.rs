@@ -76,6 +76,17 @@ fn rows(
 
 /// The eccentric anomalies of orbit records. Use it to solve a table of mean anomalies.
 ///
+/// # Usage
+/// Supply one f64 column per scalar input and an equally sized output slice.
+/// Units and valid ranges are those of the scalar call; errors name the first failed row.
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::batch::eccentric_from_mean_batch;
+/// let mut out = [0.0; 2];
+/// assert!(eccentric_from_mean_batch(&[0.25, 0.5], &[0.4, 0.4], &mut out).is_ok());
+/// ```
+///
 /// # See also
 /// The scalar definitions and the batch contract are described in the module documentation.
 ///
@@ -103,6 +114,17 @@ pub fn eccentric_from_mean_batch(
 }
 
 /// The true anomalies of orbit records. Use it to convert a table of mean anomalies.
+///
+/// # Usage
+/// Supply one f64 column per scalar input and an equally sized output slice.
+/// Units and valid ranges are those of the scalar call; errors name the first failed row.
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::batch::true_from_mean_batch;
+/// let mut out = [0.0; 2];
+/// assert!(true_from_mean_batch(&[0.25, 0.5], &[0.4, 0.4], &mut out).is_ok());
+/// ```
 ///
 /// # See also
 /// The scalar definitions and the batch contract are described in the module documentation.
@@ -132,6 +154,17 @@ pub fn true_from_mean_batch(
 
 /// Stumpff c2 coefficients of orbit records. Use it to evaluate a table of universal variables.
 ///
+/// # Usage
+/// Supply one f64 column per scalar input and an equally sized output slice.
+/// Units and valid ranges are those of the scalar call; errors name the first failed row.
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::batch::stumpff_c2_batch;
+/// let mut out = [0.0; 2];
+/// assert!(stumpff_c2_batch(&[0.25, 0.5], &mut out).is_ok());
+/// ```
+///
 /// # See also
 /// The scalar definitions and the batch contract are described in the module documentation.
 ///
@@ -148,6 +181,17 @@ pub fn stumpff_c2_batch(psi: &[f64], out: &mut [f64]) -> Result<(), BatchError> 
 }
 
 /// CR3BP angular rates of orbit records. Use it to convert a table of gravitational scales.
+///
+/// # Usage
+/// Supply one f64 column per scalar input and an equally sized output slice.
+/// Units and valid ranges are those of the scalar call; errors name the first failed row.
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::batch::cr3bp_angular_rate_batch;
+/// let mut out = [0.0; 2];
+/// assert!(cr3bp_angular_rate_batch(&[1.0, 2.0], &[0.5, 0.75], &mut out).is_ok());
+/// ```
 ///
 /// # See also
 /// The scalar definitions and the batch contract are described in the module documentation.
