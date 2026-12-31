@@ -3283,6 +3283,9 @@ The check has 2,791 `double` rows and 2,776 `single` rows. Some rows check that 
 The MATLAB and Octave interface adds no mathematics. It returns the bits of the C library result, in both precisions.
 This is not a guarantee of accuracy for every input.
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 Newest first. Only changes that a MATLAB or Octave user can see are listed.

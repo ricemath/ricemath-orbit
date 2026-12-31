@@ -3155,6 +3155,62 @@ The reference values come from mpmath at 60 digits.
 For the 28 root functions the largest error divided by `eps * scale` is 49.92 for `f64` and 4.562 for `f32`.
 Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
 
+### `eccentric_from_mean_batch`
+
+**In plain words:** Finds the helper-circle angles for a table of mean anomalies.
+
+**Call:** `eccentric_from_mean_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless `e` in `[0, 1)`; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `eccentric_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `true_from_mean_batch`
+
+**In plain words:** Finds the direction angles for a table of mean anomalies.
+
+**Call:** `true_from_mean_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless nonnegative `e`; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `true_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `stumpff_c2_batch`
+
+**In plain words:** Finds the Stumpff c2 coefficients for a table of universal variables.
+
+**Call:** `stumpff_c2_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of dimensionless `psi`; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `stumpff_c2` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `cr3bp_angular_rate_batch`
+
+**In plain words:** Finds the angular rates for a table of gravitational scales.
+
+**Call:** `cr3bp_angular_rate_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of positive `mu_total` in L^3/t^2 and positive separation `a` in L; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `cr3bp_angular_rate` once per row, without changing arithmetic order or using fused multiply-add.
+
 ## Release notes
 
 Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).

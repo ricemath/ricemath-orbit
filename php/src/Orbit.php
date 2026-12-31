@@ -2299,6 +2299,69 @@ final class Orbit
         return State::fromC($out[0]);
     }
 
+    /** Call `rm_orbit_eccentric_from_mean_batch`. */
+    public static function eccentricFromMeanBatch(array $meanAnomaly, int $meanAnomalyLen, array $e, int $eLen, array $out): int
+    {
+        $ffi = Library::ffi();
+        $meanAnomalyC = Native::vector($ffi, 'double', $meanAnomaly, 'mean_anomaly');
+        $eC = Native::vector($ffi, 'double', $e, 'e');
+        $outC = Native::vector($ffi, 'double', $out, 'out');
+        $out = $ffi->new('uint64_t[1]');
+        $detail = $ffi->new('rm_orbit_error_detail[1]');
+        $status = $ffi->rm_orbit_eccentric_from_mean_batch($meanAnomalyC, $meanAnomalyLen, $eC, $eLen, $outC, $out, $detail);
+        if ($status !== 0) {
+            throw OrbitException::fromCall($ffi, $status, $detail[0], 'eccentricFromMeanBatch');
+        }
+        return $out[0];
+    }
+
+    /** Call `rm_orbit_true_from_mean_batch`. */
+    public static function trueFromMeanBatch(array $meanAnomaly, int $meanAnomalyLen, array $e, int $eLen, array $out): int
+    {
+        $ffi = Library::ffi();
+        $meanAnomalyC = Native::vector($ffi, 'double', $meanAnomaly, 'mean_anomaly');
+        $eC = Native::vector($ffi, 'double', $e, 'e');
+        $outC = Native::vector($ffi, 'double', $out, 'out');
+        $out = $ffi->new('uint64_t[1]');
+        $detail = $ffi->new('rm_orbit_error_detail[1]');
+        $status = $ffi->rm_orbit_true_from_mean_batch($meanAnomalyC, $meanAnomalyLen, $eC, $eLen, $outC, $out, $detail);
+        if ($status !== 0) {
+            throw OrbitException::fromCall($ffi, $status, $detail[0], 'trueFromMeanBatch');
+        }
+        return $out[0];
+    }
+
+    /** Call `rm_orbit_stumpff_c2_batch`. */
+    public static function stumpffC2Batch(array $psi, int $psiLen, array $out): int
+    {
+        $ffi = Library::ffi();
+        $psiC = Native::vector($ffi, 'double', $psi, 'psi');
+        $outC = Native::vector($ffi, 'double', $out, 'out');
+        $out = $ffi->new('uint64_t[1]');
+        $detail = $ffi->new('rm_orbit_error_detail[1]');
+        $status = $ffi->rm_orbit_stumpff_c2_batch($psiC, $psiLen, $outC, $out, $detail);
+        if ($status !== 0) {
+            throw OrbitException::fromCall($ffi, $status, $detail[0], 'stumpffC2Batch');
+        }
+        return $out[0];
+    }
+
+    /** Call `rm_orbit_cr3bp_angular_rate_batch`. */
+    public static function cr3bpAngularRateBatch(array $muTotal, int $muTotalLen, array $a, int $aLen, array $out): int
+    {
+        $ffi = Library::ffi();
+        $muTotalC = Native::vector($ffi, 'double', $muTotal, 'mu_total');
+        $aC = Native::vector($ffi, 'double', $a, 'a');
+        $outC = Native::vector($ffi, 'double', $out, 'out');
+        $out = $ffi->new('uint64_t[1]');
+        $detail = $ffi->new('rm_orbit_error_detail[1]');
+        $status = $ffi->rm_orbit_cr3bp_angular_rate_batch($muTotalC, $muTotalLen, $aC, $aLen, $outC, $out, $detail);
+        if ($status !== 0) {
+            throw OrbitException::fromCall($ffi, $status, $detail[0], 'cr3bpAngularRateBatch');
+        }
+        return $out[0];
+    }
+
     /** Call `rm_orbit_note_text`. */
     public static function noteText(int $note): string
     {

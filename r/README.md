@@ -1456,6 +1456,9 @@ The [validation report](https://github.com/ricemath/ricemath-orbit/blob/main/doc
 compares functions of the Rust crate for `f64` and `f32` with reference values.
 Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 Newest first. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).

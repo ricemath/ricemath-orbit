@@ -3058,6 +3058,9 @@ The test of the Rust crate compares each result with a reference value that has 
 
 The tests of this package check that the module gives the same bits as the native build for every test case, in both precisions.
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-orbit/blob/main/CHANGELOG.md).

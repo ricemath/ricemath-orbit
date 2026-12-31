@@ -3791,6 +3791,9 @@ The rounding steps are `2^-52` for double precision and `2^-23` for single preci
 These numbers are not errors in kilometres or a relative-error promise.
 All compared results meet their own bounds. This is a bound for the tested inputs, not for every possible input.
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 ### StumpffC2U

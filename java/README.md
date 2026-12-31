@@ -1417,6 +1417,9 @@ With `Measured.exact(1.0)` for each input, `value()` equals the plain result bit
 
 The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs. Without uncertainty nothing changes: the plain calls above stay as they are.
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 Java has no release yet. The first release will hold each function above, with a 64-bit and a 32-bit form.

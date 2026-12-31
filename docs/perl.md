@@ -2913,6 +2913,9 @@ error cases). The largest error was 49.92 times the rounding step of the number 
 bound; this is not one limit for all inputs. The Perl module passes the numbers of the C library through, so
 it gives the same values. The test `perl/t/10-replay.t` compares the Perl results with the stored native results.
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 Install the Perl module from MetaCPAN with `cpanm Math::RiceMath::Orbit`. These notes show what a user of the Perl module can see,

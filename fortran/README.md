@@ -461,6 +461,9 @@ These functions are not in the C library, so this language cannot call them yet.
 
 
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 - 0.1.0: first release of the Fortran module. It has one procedure for each function of the C library,

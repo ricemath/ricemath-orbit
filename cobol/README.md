@@ -1491,6 +1491,54 @@ one paragraph for each function, named with the function name and `-U`, for exam
 
 **It fails when:** It returns no error; invalid numbers and overflow follow float arithmetic and can produce infinity or NaN.
 
+### eccentric_from_mean_batch
+
+**In plain words:** Finds the helper-circle angles for a table of mean anomalies.
+
+**Call:** `CALL STATIC "rm_orbit_eccentric_from_mean_batch"`
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless `e` in `[0, 1)`, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
+### true_from_mean_batch
+
+**In plain words:** Finds the direction angles for a table of mean anomalies.
+
+**Call:** `CALL STATIC "rm_orbit_true_from_mean_batch"`
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless nonnegative `e`, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
+### stumpff_c2_batch
+
+**In plain words:** Finds the Stumpff c2 coefficients for a table of universal variables.
+
+**Call:** `CALL STATIC "rm_orbit_stumpff_c2_batch"`
+
+**Inputs:** Columns of dimensionless `psi`, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
+### cr3bp_angular_rate_batch
+
+**In plain words:** Finds the angular rates for a table of gravitational scales.
+
+**Call:** `CALL STATIC "rm_orbit_cr3bp_angular_rate_batch"`
+
+**Inputs:** Columns of positive `mu_total` in L^3/t^2 and positive separation `a` in L, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
 
 Plain maths helpers of the Rust library are not offered: COBOL has its own `FUNCTION` set.
 

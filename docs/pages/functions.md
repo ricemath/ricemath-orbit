@@ -2885,6 +2885,70 @@ Unless stated otherwise, a result has the same float type as `self`.
 
 **Uncertain form:** none. This function takes plain numbers only (floating-point helper; uncertainty plumbing is separate).
 
+### eccentric_from_mean_batch
+
+**In plain words:** Finds the helper-circle angles for a table of mean anomalies.
+
+**More detail:** Each row calls the scalar function with the same inputs and preserves its result bits. A failed row receives NaN, and the remaining rows are still evaluated.
+
+**How it fits:** Use [`eccentric_from_mean`](#eccentric_from_mean) for one row, or this call for equally sized columns.
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless `e` in `[0, 1)`, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
+**Method:** Calls `eccentric_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### true_from_mean_batch
+
+**In plain words:** Finds the direction angles for a table of mean anomalies.
+
+**More detail:** Each row calls the scalar function with the same inputs and preserves its result bits. A failed row receives NaN, and the remaining rows are still evaluated.
+
+**How it fits:** Use [`true_from_mean`](#true_from_mean) for one row, or this call for equally sized columns.
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless nonnegative `e`, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
+**Method:** Calls `true_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### stumpff_c2_batch
+
+**In plain words:** Finds the Stumpff c2 coefficients for a table of universal variables.
+
+**More detail:** Each row calls the scalar function with the same inputs and preserves its result bits. A failed row receives NaN, and the remaining rows are still evaluated.
+
+**How it fits:** Use [`stumpff_c2`](#stumpff_c2) for one row, or this call for equally sized columns.
+
+**Inputs:** Columns of dimensionless `psi`, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
+**Method:** Calls `stumpff_c2` once per row, without changing arithmetic order or using fused multiply-add.
+
+### cr3bp_angular_rate_batch
+
+**In plain words:** Finds the angular rates for a table of gravitational scales.
+
+**More detail:** Each row calls the scalar function with the same inputs and preserves its result bits. A failed row receives NaN, and the remaining rows are still evaluated.
+
+**How it fits:** Use [`cr3bp_angular_rate`](#cr3bp_angular_rate) for one row, or this call for equally sized columns.
+
+**Inputs:** Columns of positive `mu_total` in L^3/t^2 and positive separation `a` in L, plus an equally sized mutable f64 output slice. Each row has the scalar function's units and limits.
+
+**Result:** Writes one scalar result per row; returns `Ok(())` on success. Empty columns succeed.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written.
+
+**Method:** Calls `cr3bp_angular_rate` once per row, without changing arithmetic order or using fused multiply-add.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

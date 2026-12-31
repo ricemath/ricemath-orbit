@@ -753,6 +753,9 @@ Not in this language: abs, max, min, to_f64
 **In plain words:** Formats an error for a user.
 **Call:** `Ricemath_Orbit.Display(E : Error) return String`. **Inputs:** E: Error. **Units:** As stated for each input and result; otherwise dimensionless. **Result:** `String`. String with kind, input name when present, and reason. **Errors:** None. **Example:** `Answer : constant String := Ricemath_Orbit.Display (Ricemath_Orbit.No_Value_Error ("overflow"));`
 
+Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+
+
 ## Release notes
 
 Version 0.1.1 provides native Ada 2022 orbit functions for Float and Long_Float.

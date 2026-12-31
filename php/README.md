@@ -221,6 +221,10 @@ Each section below it has the plain words of the shared function page. A list of
 | `parseTle` | `line1`: line 1, 69 ASCII characters with a correct check digit.<br>`line2`: line 2, 69 ASCII characters with a correct check digit and the same satellite number. | The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction. | none |
 | `sgp4Init` | none | An immutable `Sgp4` model for TEME position in km and velocity in km/s. | none |
 | `sgp4Propagate` | none | `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes. | none |
+| `eccentricFromMeanBatch` | `meanAnomaly`, `meanAnomalyLen`, `e`, `eLen`, `out` | see the page of C | none |
+| `trueFromMeanBatch` | `meanAnomaly`, `meanAnomalyLen`, `e`, `eLen`, `out` | see the page of C | none |
+| `stumpffC2Batch` | `psi`, `psiLen`, `out` | see the page of C | none |
+| `cr3bpAngularRateBatch` | `muTotal`, `muTotalLen`, `a`, `aLen`, `out` | see the page of C | none |
 | `noteText` | none | see the page of C | none |
 | `trueFromEccentricPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
 | `eccentricFromTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
