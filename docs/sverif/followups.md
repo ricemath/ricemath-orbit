@@ -58,6 +58,8 @@ Focused execution results are recorded in the report addendum. Full gate executi
 
 ## Focused execution for this repair
 
+- Retained page-contract review: repaired `docs/c-api.md` by moving the numerical precision and provenance section before Technical notes. The exact footer is again last, and Technical notes is the last section. `python3 -I tools/check_pages.py` failed with both reported diagnostics before the move and exits 0 after it; `python3 -I tools/check_pages.py --self-test` passes. The precision and provenance text is unchanged.
+
 - Generator post-check repair: `pyright tools/sverif/lagrange_coefficients.py` previously reported two string-join errors; `refurb tools/sverif/lagrange_coefficients.py` reported four FURB109 findings. Explicit string conversion and tuple loop iterables repair these findings without adding functions or changing reference arithmetic. The same commands, the focused Ruff check and byte-identical regeneration check verify the repair.
 
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test three_body_covariance --test uncertain_part3 --test uncertain_part3_propagate`: 64 + 10 + 5 + 3 passed; zero ignored. The added tests each finish below one second.
