@@ -1,5 +1,8 @@
 //! Checked conversions for the generated integer and ratio C forms.
-use super::*;
+use super::{
+    Error, RmOrbitBiElliptic, RmOrbitErrorDetail, RmOrbitHohmann, RmOrbitJ2Rates, RmOrbitLagrange,
+    RmOrbitMatrix6, output,
+};
 use ricemath_orbit::{ExactNumber, Fraction};
 
 /// A signed exact ratio. A zero denominator is invalid.

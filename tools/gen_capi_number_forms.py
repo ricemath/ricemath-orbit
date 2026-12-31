@@ -3,7 +3,6 @@
 import csv
 import importlib
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -213,7 +212,7 @@ def main() -> None:
     code, tests, declarations, exclusions = outputs()
     source = BANNER + "\n" + "\n".join(code)
     ran = subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024"],
         input=source,
         text=True,
         capture_output=True,
@@ -226,7 +225,7 @@ def main() -> None:
         + "\n".join(tests)
     )
     test_source = subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024"],
         input=test_source,
         text=True,
         capture_output=True,
