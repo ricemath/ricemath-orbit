@@ -83,9 +83,10 @@ def test_public_contract() -> None:
     assert set(orbit.__all__) <= names
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
-            # The TLE functions take text and records; they have no _f32 form.
+            # TLE helpers and the f64 table contract have no _f32 form.
             tle_names = {"tle_checksum", "parse_tle", "sgp4_init"}
-            for suffix in ("",) if node.name in tle_names else ("", "_f32"):
+            single_form = node.name in tle_names or node.name.endswith("_batch")
+            for suffix in ("",) if single_form else ("", "_f32"):
                 params = signature(getattr(orbit, node.name + suffix)).parameters
                 assert list(params) == [a.arg for a in node.args.args]
     assert f'version = "{orbit.__version__}"' in (ROOT / "Cargo.toml").read_text()

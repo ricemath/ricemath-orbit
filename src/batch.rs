@@ -4,7 +4,8 @@
 //! error: failed rows receive NaN and the first scalar error is returned.
 use core::fmt;
 
-use crate::Error;
+use crate::three_body::cr3bp_angular_rate;
+use crate::{Error, eccentric_from_mean, stumpff_c2, true_from_mean};
 
 /// A mismatched column length or the first failed scalar row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,7 +74,10 @@ fn rows(
     first
 }
 
-/// Solve eccentric anomaly for each pair of mean anomaly and eccentricity.
+/// The eccentric anomalies of orbit records. Use it to solve a table of mean anomalies.
+///
+/// # See also
+/// The scalar definitions and the batch contract are described in the module documentation.
 ///
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
@@ -93,12 +97,15 @@ pub fn eccentric_from_mean_batch(
         mean_anomaly
             .iter()
             .zip(e)
-            .map(|(&m, &e)| crate::eccentric_from_mean(m, e)),
+            .map(|(&m, &e)| eccentric_from_mean(m, e)),
         out,
     )
 }
 
-/// Solve true anomaly for each pair of mean anomaly and eccentricity.
+/// The true anomalies of orbit records. Use it to convert a table of mean anomalies.
+///
+/// # See also
+/// The scalar definitions and the batch contract are described in the module documentation.
 ///
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
@@ -118,12 +125,15 @@ pub fn true_from_mean_batch(
         mean_anomaly
             .iter()
             .zip(e)
-            .map(|(&m, &e)| crate::true_from_mean(m, e)),
+            .map(|(&m, &e)| true_from_mean(m, e)),
         out,
     )
 }
 
-/// Evaluate Stumpff c2 for each universal-variable argument.
+/// Stumpff c2 coefficients of orbit records. Use it to evaluate a table of universal variables.
+///
+/// # See also
+/// The scalar definitions and the batch contract are described in the module documentation.
 ///
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
@@ -134,10 +144,13 @@ pub fn true_from_mean_batch(
 /// - Status: complete.
 pub fn stumpff_c2_batch(psi: &[f64], out: &mut [f64]) -> Result<(), BatchError> {
     length("psi", psi.len(), out.len())?;
-    rows(psi.iter().map(|&p| crate::stumpff_c2(p)), out)
+    rows(psi.iter().map(|&p| stumpff_c2(p)), out)
 }
 
-/// Evaluate CR3BP angular rate for each total gravitational parameter and separation.
+/// CR3BP angular rates of orbit records. Use it to convert a table of gravitational scales.
+///
+/// # See also
+/// The scalar definitions and the batch contract are described in the module documentation.
 ///
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
@@ -157,7 +170,7 @@ pub fn cr3bp_angular_rate_batch(
         mu_total
             .iter()
             .zip(a)
-            .map(|(&mu, &a)| crate::three_body::cr3bp_angular_rate(mu, a)),
+            .map(|(&mu, &a)| cr3bp_angular_rate(mu, a)),
         out,
     )
 }

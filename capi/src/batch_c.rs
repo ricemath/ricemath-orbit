@@ -60,7 +60,12 @@ pub(crate) fn run(
         }));
     #[cfg(not(feature = "std"))]
     let result = call();
-    let mut local = super::fault_of(&ricemath_orbit::Error::NoValue { reason: "" }, &[]).detail();
+    let mut local = Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    }
+    .detail();
     let mut batch = None;
     let result = result.and_then(|result| {
         result.map_err(|error| {
