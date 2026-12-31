@@ -88,7 +88,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "same as the inputs",
      "meaning": "A tuple of 3 floats `(x, y, z)`, the sum, in the unit of the inputs."
     }
    ],
@@ -806,7 +806,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "product of the input units",
      "meaning": "A tuple of 3 floats `(x, y, z)`, perpendicular to both inputs, in the product of the input units."
     }
    ],
@@ -910,7 +910,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "mixed by block of the matrix",
      "meaning": "A 6 by 6 matrix of numbers, row by row."
     }
    ],
@@ -1102,7 +1102,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "product of the input units",
      "meaning": "One number with the product of the input units."
     }
    ],
@@ -1627,7 +1627,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "L/t, L/t, t",
      "meaning": "A `Hohmann` object with three `float` fields: `dv1` (first burn, `L/t`), `dv2` (second burn, `L/t`) and `tof` (transfer time, `t`). A change to an inner orbit gives negative burns."
     }
    ],
@@ -1868,7 +1868,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "distance units of the system",
      "meaning": "The five points `l1` to `l5`, each as `[x, y, z]` in distance units."
     }
    ],
@@ -2512,7 +2512,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "same as the input",
      "meaning": "Nonnegative vector length in the input unit for finite inputs."
     }
    ],
@@ -2846,7 +2846,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "state units squared",
      "meaning": "The 6 by 6 covariance after `dt`, symmetric to the last bit."
     }
    ],
@@ -2948,7 +2948,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "state units squared",
      "meaning": "The 6 by 6 covariance after `dt`, symmetric to the last bit."
     }
    ],
@@ -3288,7 +3288,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "product of the units of s and a",
      "meaning": "A tuple of 3 floats `(x, y, z)`: each part of `a` times `s`."
     }
    ],
@@ -3544,7 +3544,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "mixed by block of the matrix",
      "meaning": "A 6 by 6 matrix of numbers, row by row."
     }
    ],
@@ -3663,7 +3663,7 @@
    "outputs": [
     {
      "name": "result",
-     "unit": "see meaning",
+     "unit": "same as the inputs",
      "meaning": "A tuple of 3 floats `(x, y, z)`, the difference `a - b`, in the unit of the inputs."
     }
    ],
