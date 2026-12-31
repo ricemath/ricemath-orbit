@@ -54,7 +54,11 @@ fn library_or_skip() -> Option<PathBuf> {
         exe.canonicalize()
             .ok()
             .and_then(|path| path.strip_prefix(target_root).ok().map(Path::to_path_buf))
-            .and_then(|path| path.components().next().map(|component| component.as_os_str().to_owned()))
+            .and_then(|path| {
+                path.components()
+                    .next()
+                    .map(|component| component.as_os_str().to_owned())
+            })
             .and_then(|component| component.to_str().map(str::to_owned))
             .and_then(|triple| triple.split('-').next().map(str::to_owned))
             .is_some_and(|arch| arch != std::env::consts::ARCH)
