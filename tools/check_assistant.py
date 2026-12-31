@@ -75,8 +75,8 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        value = value._asdict()
+    if isinstance(value, tuple) and hasattr(value, "_asdict"):
+        value = getattr(value, "_asdict")()  # noqa: B009 - a named tuple is a record
     elif dataclasses.is_dataclass(value) and not isinstance(value, type):
         value = {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
     if isinstance(value, dict):
@@ -189,6 +189,13 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def dump(data: Entry) -> str:
+    """Return the JSON text with one line for each entry."""
+    head = json.dumps({k: v for k, v in data.items() if k != "functions"}, ensure_ascii=False)[:-1]
+    rows = ",\n".join(" " + json.dumps(e, ensure_ascii=False) for e in data["functions"])
+    return f'{head}, "functions": [\n{rows}\n]}}\n'
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -200,7 +207,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = dump(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
