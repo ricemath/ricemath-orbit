@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+j2_rates	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.0, 1.0, 0.0, 1.0	
+sun_synchronous_inclination	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.0, 1.0, 1.0, 1.0	
+nodal_period	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.0, 1.0, 0.0, 1.0	
+apsidal_period	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.0, 1.0, 0.0, 1.0	
+sun_synchronous_semi_major_axis	yes	native	yes	rounded	yes		0.0_f64, 0.5, 1e-3, 1.0, 1e-3, 1.0	

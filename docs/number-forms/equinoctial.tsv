@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+equinoctial_to_state	yes	native	yes	rounded	yes		?	
+state_to_equinoctial	yes	native	-	rounded	yes		?	?
+classical_to_equinoctial	yes	native	yes	-	-			?
+equinoctial_to_classical	yes	native	yes	-	-			?
+mean_longitude_from_true	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
+eccentric_longitude_from_mean	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
+true_longitude_from_mean	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	

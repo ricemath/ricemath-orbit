@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+state_transition_matrix	yes	native	-	rounded	yes		?	?
+propagate_covariance	yes	native	-	rounded	yes		?	?
+propagate_covariance_with_noise	yes	native	-	rounded	yes		?	?

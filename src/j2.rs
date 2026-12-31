@@ -359,3 +359,8 @@ pub fn sun_synchronous_semi_major_axis<T: Float>(
         Err(no_value("no axis has this nodal rate"))
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/j2.rs"]
+mod forms;
+pub use forms::*;

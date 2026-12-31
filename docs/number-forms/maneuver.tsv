@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hohmann	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
+bielliptic	yes	native	yes	rounded	yes		1.0_f64, 3.0, 2.0, 1.0	
+plane_change	yes	native	yes	rounded	yes		?	
+combined_plane_change	yes	native	yes	rounded	yes		3.0_f64, 7.0, 0.0	
+departure_delta_v	yes	native	yes	rounded	yes		1.0_f64, 0.0, 1.0	
+phasing	yes	native	yes	rounded	yes		1.0_f64, 0.0, 2, 1.0	
+rendezvous_phase_angle	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	

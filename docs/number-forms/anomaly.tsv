@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+true_from_eccentric	yes	native	yes	rounded	yes		?	
+eccentric_from_true	yes	native	yes	rounded	yes		2.214_297_435_588_181_f64, 0.6	
+mean_from_eccentric	yes	native	yes	rounded	yes		?	
+true_from_hyperbolic	yes	native	yes	rounded	yes		1.316_957_896_924_816_6_f64, 2.0	
+hyperbolic_from_true	yes	native	yes	rounded	yes		2.1_f64, 2.0	
+mean_from_hyperbolic	yes	native	yes	rounded	yes		1.316_957_896_924_816_6_f64, 2.0	

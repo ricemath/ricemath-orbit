@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+universal_anomaly	yes	native	yes	rounded	yes		1.0_f64, 0.0, 1.0, 2.0, 1.0	
+propagate	yes	native	yes	rounded	yes		?	
+propagate_j2_secular	yes	native	yes	rounded	yes		?	

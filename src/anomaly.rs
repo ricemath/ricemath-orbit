@@ -378,6 +378,11 @@ pub fn mean_from_hyperbolic<T: Float>(hyperbolic_anomaly: T, e: T) -> Result<T, 
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/anomaly.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

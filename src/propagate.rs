@@ -454,6 +454,11 @@ fn secular_positive_angle<T: Float>(angle: T) -> Result<T, Error> {
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/propagate.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;

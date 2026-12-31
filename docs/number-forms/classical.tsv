@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+classical_to_state	yes	native	yes	rounded	yes		?	
+state_to_classical	yes	native	-	rounded	yes		?	?
+classical_to_delaunay	yes	native	yes	rounded	yes		?	
+delaunay_to_classical	yes	native	yes	rounded	yes		?	
+flight_path_angle	yes	native	yes	rounded	yes		0.0_f64, 0.5	
+radius_at_true	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.5	
+speed_at_true	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.5, 4.0	
+true_at_radius	yes	native	yes	rounded	yes		2.0_f64, 1.0, 1.0	

@@ -256,3 +256,8 @@ fn izzo<T: Float>(
     }
     Ok(Lambert { v1, v2 })
 }
+
+#[rustfmt::skip]
+#[path = "generated/lambert_izzo.rs"]
+mod forms;
+pub use forms::*;

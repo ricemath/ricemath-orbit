@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cw_state_transition	yes	native	-	rounded	yes		0.00113_f64, 0.0	?
+cw_propagate	yes	native	-	rounded	yes		[100.0_f64, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0	?
+cw_two_impulse	yes	native	-	rounded	yes		[100.0_f64, 0.0, 0.0], [0.0; 3], 0.0011, 2000.0	?
+hill_drift_per_orbit	yes	native	-	rounded	yes		1.0_f64	?
+hill_drift_rate	yes	native	-	rounded	yes		0.001_f64, 10.0	?
