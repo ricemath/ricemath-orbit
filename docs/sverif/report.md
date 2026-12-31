@@ -53,6 +53,22 @@ surfaces passed. D6.6 needs a per-function audit of the added families: the
 55-function F3 witness explicitly excludes those modules and uncertainty forms.
 D6.7 is independently rechecked by the bibliography command above.
 
+Current binding execution:
+
+- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orbit-capi --test relative --test three_body_covariance --test izzo --test sgp4`: eight tests pass (two per target), covering added-family C replay, errors and published SGP4 vectors.
+- After an offline release wasm build and native `fixture_results` generation, `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm` passes 14575 equal-bit rows and 1888 fresh O component/precision checks through raw and named APIs. It includes the public NO_CONVERGENCE witnesses and recovery. The same module passes `wasm/tests/three_body.mjs` (827 rows), `relative.mjs` (567 rows), `izzo.mjs` (agreement), `sgp4.mjs` (vectors/errors) and `tle.mjs` (146 reference rows/examples).
+- `GOPROXY=off GOSUMDB=off go -C go test -p 2 -count=1 -run 'TestVectorReplayBothPrecisions|TestRelative|TestCwTransitionSmallAngle|TestThreeBody|TestLambertIzzo' ./...`, with a checkout-local build cache, passes. Its default tags exclude cgo. Separately, after the offline C release build, the same offline environment with `CGO_ENABLED=1 go -C go test -p 2 -tags ricemath_capi -count=1 ./cgo` passes, including its fresh-independent-O subset. Neither pass proves a public Go convergence witness.
+- With `PYTHONPATH=python`, bytecode disabled, and `RICEMATH_ORBIT_LIB` and `RICEMATH_ORBIT_RESULTS` pointing to the freshly built C library and native rows, `python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py` passes 11 tests. This is an existing binding test, not a new Python test. Synthetic error translation is distinct from public-input reachability.
+- `MW_PROJECT=orbit mw-test --full --test uncertain_anomaly --test uncertain_j2_kepler --test uncertain_kepler_classical --test uncertain_element_conversions --test uncertain_maneuver_stumpff --test uncertain_part3_propagate --test uncertain_part3_equinoctial --test uncertain_reference_replay` passes all eight targets, including stored independent derivative replay. The initial attempt named absent targets and failed before running tests; it is not a pass.
+- `python3 -I tools/sverif/fresh_points.py --check-available-x`: 926 retained, zero dropped, 978 unavailable evaluations. This retries every adapter the command implements; unavailable adapters remain a limit even though the command exits zero. No external upstream comparison was supplied.
+- `python3 -I tools/lint/check_fn_docs.py` passes. `python3 -I tools/check_language_functions.py` reports 333 functions in 13 languages; this is a name/token check, not a complete semantic binding audit. `cargo fmt --all -- --check`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_basics.py` and focused `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` pass.
+
+No current execution is claimed for Perl, MATLAB/Octave, Office.js or XLL in this
+recheck. Their runtime/build stages are reserved for the factory's full gate;
+this is an unrun-stage limit, not an invented missing-tool diagnosis. Their
+historical counts and error gaps below remain explicitly limited evidence.
+D5.15 is therefore CHECKED WITH GAPS, not a blanket pass across every surface.
+
 The whole gate is reserved for factory validation by this session's rules.
 No current `GATE GREEN` result is claimed here. Historical gate failures and
 successes below are not results for this base. Grade B is the lowest open grade:
@@ -543,7 +559,7 @@ its grade; it is not silently converted to a pass. Follow-ups name the open work
 | D7.10 | yes | First line of `tests/sverif/generated/fresh_points.tsv` names the generator, date and mpmath version; the oracle is `tools/oracle` (mpmath at 60 digits); new rows 138. |
 
 
-## Binding replay audit (D5)
+## Binding replay audit (D5; original scope, refreshed where executed)
 
 Read `capi/tests/replay.rs` (`replay`, `input_checks`),
 `capi/tests/mutants_1_branch.rs` (both tests), Go's module replay adapters in
@@ -561,10 +577,10 @@ it does not mean every error path or metadata helper is replayed.
 |---|---|---|---|
 | C ABI replay | None (55, both precisions) | `Panic`, `UnknownError`; `NullPointer` is in `input_checks`; `NoConvergence` is witnessed by `no_convergence_witness` | `all_operations_replay`: 5648 f64 and 5633 f32 rows; exact core bits for every component, independently constructed entire details and unchanged output markers. Successful calls required for all 55 names per precision. |
 | C branch spot tests | All except `lambert_multi` (now f64 and f32) | All except `InvalidInput` | `capi/tests/replay.rs` `lambert_multi_branches_both_precisions` compares both velocity arrays with core bits for branch 0 and 1 in f64 and f32, requires the branches to differ and rejects branch 2/-1 in f32; `capi/tests/smoke.c` `lambert_multi_branches` calls both branches from C in both precisions (success, finite, distinct, f32 within 1e-3 relative of f64, branch 2 returns invalid input at position 6). `capi/tests/mutants_1_branch.rs` `branch_zero_and_one_match_core` compares both velocity arrays with core, selects both branches; `branch_out_of_range_is_invalid_input` tests 2, -1, i32 extremes and argument position 6 / field `right_branch`. Does not close fixture-replay gaps. |
-| Go pure replay | `add`, `sub`, `scale`, `dot`, `cross`, `norm` | `NoConvergenceError` | Module replay adapters cover all 49 specified functions in float32/float64, original fixtures plus supplemental `tests/data/`. `TestAddSubScaleDotCrossNorm` spot-checks all six helpers in both types. `TestErrors` constructs all three typed errors and checks Error/Is/As, but that is not a solver replay of NoConvergence. |
+| Go pure replay | None of the original 55 functions in the named tests | Public-input `NoConvergenceError` remains unwitnessed | Current `TestVectorReplayBothPrecisions` passes in float32/float64; original vector omissions are closed. Current added-family tests pass as listed in the closing recheck. This does not certify every error category or every independent accuracy route. |
 | Go cgo agreement | None of its 28 exposed operations | `NoConvergenceError`; no C NullPointer/Panic/UnknownError case | `TestFixtureAgreement` compares both implementations with O bounds in both precisions; cross-implementation difference permits 2*bound, not bit identity. `TestInvalidInputAgreement` injects NaN in numeric fields; `TestConcurrentCalls` mixes valid/invalid f64 calls in eight workers. |
-| Python ctypes replay | None (55, both precisions) | `NoConvergenceError`, `NullPointerError`, `PanicError`, `UnknownError`, `LibraryNotFoundError` | `test_fixture_rows_replay` compares all status/field/output bits; `test_every_function_covered` requires every name per precision. Outside replay, `test_vector_null_detail` exercises NullPointer and `test_missing_library` exercises LibraryNotFoundError; no induced NoConvergence/Panic/UnknownError. Parts 1/2 also compare reason and argument position; `test_threads_equal_serial` compares eight threads with serial calls. |
-| wasm raw call replay | None (55, both precisions) | `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR`, `BAD_CALL` | Every native R row matches status, input field and output bits. Panic is a wasm trap, not an OrbitError, per docs. Named wrapper probes cover only `trueFromEccentric`, `hohmann`, `cross`; all other named wrappers lack replay invocation here (enumerated below). |
+| Python ctypes replay | None in its replay inventory (original 55 plus Izzo pair); 23 added relative/low-thrust/three-body/covariance operations are explicitly unsupported by this replay | Public-input `NoConvergenceError`, `PanicError`, `UnknownError` remain unproved by this run | Current 11-test replay passes equal-bit rows, coverage, fresh O and synthetic fallback/snapshot tests. Synthetic categories are not public input witnesses. NullPointer and missing-library spot tests are historical unless explicitly rerun. |
+| wasm raw call replay | None in current native-row inventory; both precisions | No public-input `PANIC` or `UNKNOWN_ERROR` witness | Current raw and named replay: 14575 equal-bit rows, 1888 fresh O checks; public NO_CONVERGENCE, clearing/recovery and transport metadata assertions execute. Panic remains a trap without a supported input witness. Independent accuracy is only the named fresh rows. |
 | Perl FFI replay | None (55, both precisions) | `NoConvergence`, `NullPointer`, `Panic`, `UnknownError` | `perl/t/10-replay.t` and `perl/t/lib/Replay.pm`: all names required in each precision, status/detail/bits compared; malformed transport and wrong expected bits/field/position are rejected. |
 | MATLAB/Octave replay | None (55, both precisions) | `no_convergence`, `null_pointer`, `panic`, `unknown_error` | `matlab/tests/test_replay.m`: all catalog names required; status, result bits, field, reason/display consistency. Throwing form checked in error mode. Generated catalog/header packing is shared, so inventory is not an independent ABI declaration. |
 | Excel Office.js replay | None of its 55 f64 custom functions; f32 is not exposed | `NoConvergence`, `NullPointer`, `Panic`, `UnknownError` | `excel/tests/replay.test.ts`: every f64 R row, all exported functions seen, custom-function registration checked. InvalidInput/NoValue collapse to #NUM!, other failures to #VALUE!: detail/category preservation is not claimed. |
@@ -574,19 +590,12 @@ Go cgo intentionally has no wrappers for the 27 operations added to C replay in 
 (the supplemental numerical operations and six vector helpers). `go/cgo/doc.go` lists them as pure-Go-only; these are absent API,
 not untested cgo exports. No pyo3 or SIMD surface is present.
 
-The wasm named-wrapper replay omissions are: `eccentric_from_true`, `mean_from_eccentric`, `true_from_hyperbolic`, `hyperbolic_from_true`, `mean_from_hyperbolic`, `classical_to_state`, `state_to_classical`, `classical_to_delaunay`, `delaunay_to_classical`, `flight_path_angle`, `radius_at_true`, `speed_at_true`, `true_at_radius`, `equinoctial_to_state`, `state_to_equinoctial`, `classical_to_equinoctial`, `equinoctial_to_classical`, `mean_longitude_from_true`, `eccentric_longitude_from_mean`, `true_longitude_from_mean`, `j2_rates`, `sun_synchronous_inclination`, `nodal_period`, `apsidal_period`, `sun_synchronous_semi_major_axis`, `eccentric_from_mean`, `hyperbolic_from_mean`, `true_from_parabolic_mean`, `parabolic_mean_from_true`, `true_from_mean`, `time_of_flight`, `true_at_time`, `lambert`, `lambert_multi`, `lambert_min_energy`, `lambert_parabolic_time`, `bielliptic`, `plane_change`, `combined_plane_change`, `departure_delta_v`, `phasing`, `rendezvous_phase_angle`, `universal_anomaly`, `propagate`, `propagate_j2_secular`, `stumpff_c2`, `stumpff_c3`, `add`, `sub`, `scale`, `dot`, `norm`. Their raw `call` paths are replayed.
-
-Metadata coverage is narrower than numerical replay (D5.3, D5.6, D5.13):
-C replay tests now assert `rm_orbit_error_kind`, `rm_orbit_error_kind_name`
-(including encoded argument positions and an unknown kind), and exact `rm_orbit_version`. The wasm replay invokes `load` and thereby reads version,
-function names, memory and raw transport exports; it does not assert the version,
-STATUS constants, unknown function name/number, wrong arity, oversized allocation,
-or result clearing after failure. Python part 1 checks version and signatures;
-its example test checks the documented export table. Go `TestVersionAndModule`
-checks the pure-Go version; the cgo agreement suite has no version assertion.
-C per-call null detail and untouched output are checked; C concurrency is covered
-both by `replay.rs::concurrent_replay` and the existing separate Rust thread test. These observations do not certify
-all source-level write ordering or every possible cross-call sequence.
+The historical wasm named-wrapper and metadata omissions are superseded by the
+current `wasm/tests/replay.mjs` run above: its raw/named fresh checks, metadata,
+bad transport and clearing/recovery assertions execute. This does not create a
+numerical witness for PANIC/UNKNOWN_ERROR. C metadata/concurrent/null-detail
+checks pass in the seven-test C replay; Go cgo and Python replay pass as named
+above. No suite establishes every possible source-level write order or sequence.
 
 ## Public documentation audit (D6)
 
@@ -673,7 +682,9 @@ per-operation f32 evaluation. None of these shared items has local citation
 provenance or a comprehensive f32 rule. Per-item runnable examples are also absent
 for many fields/constants/methods: D6.1/D6.2 are not blanket passes.
 
-Binding doc conventions: `docs/c-api.md` gives common units, each function's input
+Historical binding doc observations (superseded for the four shared guides by
+`closure::binding_guides_state_precision_and_provenance` in the closing recheck):
+`docs/c-api.md` gives common units, each function's input
 and result units, ABI field order, status kinds, optional detail and f32 types;
 it delegates numerical domains to Rust/README and has no per-function citation or
 intermediate precision rule. Its claim of 36 mathematical functions is stale
