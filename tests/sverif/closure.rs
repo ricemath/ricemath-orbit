@@ -426,3 +426,44 @@ fn lagrange_points_reject_unrepresentable_collinear_separation() {
     check::<f32>();
     check::<f64>();
 }
+
+/// Given independent conic states, when all four Lagrange coefficients are
+/// reconstructed from propagation, then each meets its oracle condition bound.
+#[test]
+fn conic_lagrange_coefficients_match_independent_projection() {
+    fn check<T: Float + core::str::FromStr>(fields: &[&str]) {
+        let args: Vec<T> = fields[1..9].iter().map(|s| s.parse().ok().unwrap()).collect();
+        let initial = State { r: [args[0], args[1], args[2]], v: [args[3], args[4], args[5]] };
+        let end = ricemath_orbit::propagate(initial, args[6], args[7]).unwrap();
+        let dot = |a: [T; 3], b: [T; 3]| a.into_iter().zip(b).fold(T::ZERO, |s, (x, y)| s + x * y);
+        let rr = dot(initial.r, initial.r);
+        let vv = dot(initial.v, initial.v);
+        let rv = dot(initial.r, initial.v);
+        let determinant = rr * vv - rv * rv;
+        let mut actual = Vec::new();
+        for vector in [end.r, end.v] {
+            let rp = dot(initial.r, vector);
+            let vp = dot(initial.v, vector);
+            actual.extend([(vv * rp - rv * vp) / determinant, (rr * vp - rv * rp) / determinant]);
+        }
+        for (i, got) in actual.into_iter().enumerate() {
+            let want: f64 = fields[9 + i].parse().unwrap();
+            let scale: f64 = fields[13 + i].parse().unwrap();
+            let k: f64 = fields[17].parse().unwrap();
+            // Projection can cancel at zero time: include its input dot-product scale.
+            let bound = k * T::EPSILON.to_f64() * (scale + 1.0);
+            assert!((got.to_f64() - want).abs() <= bound, "f{} coefficient {i}: {got:?} vs {want}", T::MANTISSA_DIGITS);
+        }
+    }
+    let mut counts = [0; 2];
+    for row in include_str!("generated/lagrange_coefficients.tsv").lines().filter(|line| !line.starts_with('#')).skip(1) {
+        let fields: Vec<_> = row.split('\t').collect();
+        assert_eq!(fields.len(), 18);
+        match fields[0] {
+            "32" => { check::<f32>(&fields); counts[0] += 1; }
+            "64" => { check::<f64>(&fields); counts[1] += 1; }
+            _ => panic!("unknown precision"),
+        }
+    }
+    assert_eq!(counts, [20, 20]);
+}
