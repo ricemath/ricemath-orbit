@@ -494,12 +494,15 @@ fn reported_kepler_panic_is_test_only() {
 }
 
 /// Batch columns have their own replay harness; scalar fixtures use scalar dispatch.
-fn c_replay_source(name: &str) -> &'static str {
-    if name.ends_with("_batch") {
+fn c_replay_covers(name: &str) -> bool {
+    let source = if name.ends_with("_batch") {
         include_str!("../capi/tests/batch.rs")
     } else {
         include_str!("../capi/tests/replay.rs")
-    }
+    };
+    [",", "("]
+        .iter()
+        .any(|suffix| source.contains(&format!("rm_orbit_{name}{suffix}")))
 }
 
 /// Given the C dispatch and Python table, when compared to core functions,
@@ -534,7 +537,7 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
                         "Python: {name}"
                     );
                 }
-                if !c_replay_source(name).contains(&format!("rm_orbit_{name},")) {
+                if !c_replay_covers(name) {
                     assert!(
                         gap_row.contains(&format!("`{name}`")),
                         "unreported C gap: {name}"
@@ -674,7 +677,7 @@ fn recheck_f2_c_replay_covers_all_core_functions() {
         for line in source.lines() {
             if let Some(signature) = line.strip_prefix("pub fn ") {
                 let name = signature.split(['<', '(']).next().unwrap();
-                if !c_replay_source(name).contains(&format!("rm_orbit_{name},")) {
+                if !c_replay_covers(name) {
                     missing.push(name.to_string());
                 }
             }
