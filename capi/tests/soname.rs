@@ -18,14 +18,25 @@ fn shared_library() -> Option<PathBuf> {
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| manifest.join("../target"));
-    let triple = format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS);
-    let candidates = [
+    let mut candidates = vec![
         target.join("debug").join(SHORT_NAME),
         target.join("release").join(SHORT_NAME),
-        target.join(&triple).join("debug").join(SHORT_NAME),
-        target.join(&triple).join("release").join(SHORT_NAME),
         manifest.join("../release").join(SHORT_NAME),
     ];
+    if let Some(triple) = std::env::var_os("CARGO_BUILD_TARGET") {
+        let triple = PathBuf::from(triple);
+        candidates.push(target.join(&triple).join("debug").join(SHORT_NAME));
+        candidates.push(target.join(&triple).join("release").join(SHORT_NAME));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        for ancestor in exe.ancestors() {
+            if ancestor.file_name().is_some_and(|name| name == "deps") {
+                if let Some(profile) = ancestor.parent() {
+                    candidates.push(profile.join(SHORT_NAME));
+                }
+            }
+        }
+    }
     candidates.into_iter().find(|path| path.is_file())
 }
 
@@ -33,8 +44,17 @@ fn library_or_skip() -> Option<PathBuf> {
     if let Some(path) = shared_library() {
         return Some(path);
     }
-    let emulated = std::env::consts::ARCH != std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
-    if cfg!(target_env = "musl") || emulated {
+    let target_differs = std::env::var("CARGO_BUILD_TARGET")
+        .is_ok_and(|target| !target.starts_with(std::env::consts::ARCH));
+    let target_triple_dir = std::env::current_exe().ok().is_some_and(|exe| {
+        exe.ancestors().any(|path| {
+            path.file_name().is_some_and(|name| name == "target")
+                && path.parent().is_some_and(|parent| {
+                    parent.file_name().is_some_and(|name| name.to_string_lossy().contains('-'))
+                })
+        })
+    });
+    if cfg!(target_env = "musl") || target_differs || target_triple_dir {
         eprintln!("soname test skipped: shared library is unavailable for this target");
         None
     } else {

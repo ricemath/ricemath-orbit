@@ -62,6 +62,8 @@ jobs:
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release "${patch[@]}")
+      - name: Build the C library before C tests
+        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: Test the other crates (function tests only)
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test izzo --test measured --test mutants_1_branch --test propagate --test propagate_plain --test relative --test replay --test sgp4 --test threads --test three_body_covariance --test uncertain_header
       - name: Build the C library
@@ -173,4 +175,5 @@ jobs:
             [ -d "$1" ] || { echo "expected one unpacked package directory"; exit 1; }
             cp -R vendor/generated/num-core "$1vendor-core"
           fi
+          cross build --release --locked --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE"
           (cd "$pkg_dir"/"$LIB_CRATE"-* && cross test --release --target ${{ matrix.target }} "${inner[@]}")
