@@ -297,6 +297,32 @@ fn uncertainty_modules_match_differences_and_reject_bad_deviations() {
     );
 }
 
+fn hyperbolic_oddness<T: Float>(angle: T, check: impl Fn(T, T)) {
+    use ricemath_orbit::{anomaly, kepler};
+    for e in [T::ONE + T::EPSILON, T::TWO, T::from(4)] {
+        for (positive, negative) in [
+            (
+                anomaly::true_from_hyperbolic(angle, e),
+                anomaly::true_from_hyperbolic(-angle, e),
+            ),
+            (
+                anomaly::hyperbolic_from_true(angle, e),
+                anomaly::hyperbolic_from_true(-angle, e),
+            ),
+            (
+                anomaly::mean_from_hyperbolic(angle, e),
+                anomaly::mean_from_hyperbolic(-angle, e),
+            ),
+            (
+                kepler::hyperbolic_from_mean(angle, e),
+                kepler::hyperbolic_from_mean(-angle, e),
+            ),
+        ] {
+            check(positive.unwrap(), negative.unwrap());
+        }
+    }
+}
+
 fn oddness_and_turns<T: Float>() {
     use ricemath_orbit::{anomaly, kepler};
     let check = |positive: T, negative: T| {
@@ -356,28 +382,7 @@ fn oddness_and_turns<T: Float>() {
                 }
             }
         }
-        for e in [T::ONE + T::EPSILON, T::TWO, T::from(4)] {
-            for (positive, negative) in [
-                (
-                    anomaly::true_from_hyperbolic(angle, e),
-                    anomaly::true_from_hyperbolic(-angle, e),
-                ),
-                (
-                    anomaly::hyperbolic_from_true(angle, e),
-                    anomaly::hyperbolic_from_true(-angle, e),
-                ),
-                (
-                    anomaly::mean_from_hyperbolic(angle, e),
-                    anomaly::mean_from_hyperbolic(-angle, e),
-                ),
-                (
-                    kepler::hyperbolic_from_mean(angle, e),
-                    kepler::hyperbolic_from_mean(-angle, e),
-                ),
-            ] {
-                check(positive.unwrap(), negative.unwrap());
-            }
-        }
+        hyperbolic_oddness(angle, &check);
         check(
             kepler::true_from_parabolic_mean(angle).unwrap(),
             kepler::true_from_parabolic_mean(-angle).unwrap(),
