@@ -59,11 +59,12 @@ Focused execution results are recorded in the report addendum. Full gate executi
 ## Focused execution for this repair
 
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test three_body_covariance --test uncertain_part3 --test uncertain_part3_propagate`: 64 + 10 + 5 + 3 passed; zero ignored. The added tests each finish below one second.
-- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orbit-capi --test sverif`: the output/detail/recovery regression passes. The base failed the corresponding core regression for f32 MIN_POSITIVE before the source repair.
+- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-orbit-capi --test sverif`: the output/detail/recovery regression passes. The C replay suite also passes all 7 tests. The base failed the corresponding core regression for f32 MIN_POSITIVE before the source repair.
 - `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`: 14575 equal-bit rows and 1888 independent fresh component/precision checks pass, including the new public convergence witnesses.
 - `node wasm/tests/three_body.mjs target/wasm32-unknown-unknown/release/ricemath_orbit_wasm.wasm`: 827 rows pass.
 - Python replay with the freshly built C library and native R rows: `python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py`: 11 pass. This includes fresh independent O and synthetic error-translation fallback/snapshot checks.
 - `go -C go test -p 2 -run 'TestVectorReplayBothPrecisions|TestThreeBody' ./...` with offline module lookup and a workspace build cache: pass. The cgo package was excluded by its normal build tags and is not counted as a cgo pass.
+- Focused Clippy with warnings denied passes for both new Rust test targets; the core no-default-features check passes. The wasm type check passes (86 Functions members), and the extra Go public API inventory test passes.
 - Parts, specs, fixture MANIFEST, bibliography, rustdoc section, lint-baseline, complete number-form, rustfmt and Ruff checks pass. No fixture MANIFEST or original fixture value was changed.
 
 Remaining independent work is explicitly retained in the table: complete semantic/coefficient audits (D1.23/D2.20), permitted upstream inventory (D1.24), complete current cross-binding inventory (D5.14), all added-family suite runs (D5.15), and per-function added-family rustdoc audit (D6.6). The new finite tests are proof of their samples, not a replacement for those audits. No new grade is assigned. Full-gate execution is deferred to factory validation as the work packet requires.
