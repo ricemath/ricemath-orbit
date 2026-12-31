@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+eccentric_from_mean_batch	yes	-	-	-	-			?
+true_from_mean_batch	yes	-	-	-	-			?
+stumpff_c2_batch	yes	-	-	-	-			?
+cr3bp_angular_rate_batch	yes	-	-	-	-			?

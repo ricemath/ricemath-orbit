@@ -1,0 +1,15 @@
+["eccentric_from_mean_batch"]
+kind = "same-as"
+of = "eccentric_from_mean"
+
+["true_from_mean_batch"]
+kind = "same-as"
+of = "true_from_mean"
+
+["stumpff_c2_batch"]
+kind = "same-as"
+of = "stumpff_c2"
+
+["cr3bp_angular_rate_batch"]
+kind = "same-as"
+of = "cr3bp_angular_rate"

@@ -1,0 +1,1 @@
+- Add four scalar-defined f64 batch calls with caller-owned results, isolated NaN rows and first-error details in Rust, C and Python; document selection and SIMD eligibility without claiming unmeasured speedups.

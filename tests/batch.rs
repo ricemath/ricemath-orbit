@@ -6,9 +6,15 @@ type Scalar = fn(f64, f64) -> Result<f64, Error>;
 
 fn binaries() -> [(Binary, Scalar); 3] {
     [
-        (eccentric_from_mean_batch, ricemath_orbit::eccentric_from_mean),
+        (
+            eccentric_from_mean_batch,
+            ricemath_orbit::eccentric_from_mean,
+        ),
         (true_from_mean_batch, ricemath_orbit::true_from_mean),
-        (cr3bp_angular_rate_batch, ricemath_orbit::three_body::cr3bp_angular_rate),
+        (
+            cr3bp_angular_rate_batch,
+            ricemath_orbit::three_body::cr3bp_angular_rate,
+        ),
     ]
 }
 
@@ -42,16 +48,24 @@ fn failures_are_local_and_first_error_is_returned() -> Result<(), Error> {
             let mut out = [0.0; 65];
             let expected = scalar(a[32], bad).err();
             let result = batch(&a, &b, &mut out);
-            assert_eq!(result.err(), expected.map(|error| BatchError::Element { index: 32, error }));
+            assert_eq!(
+                result.err(),
+                expected.map(|error| BatchError::Element { index: 32, error })
+            );
             for (i, ((&x, &y), &actual)) in a.iter().zip(&b).zip(&out).enumerate() {
-                if i == 32 { assert!(actual.is_nan()); }
-                else { assert_eq!(actual.to_bits(), scalar(x, y)?.to_bits()); }
+                if i == 32 {
+                    assert!(actual.is_nan());
+                } else {
+                    assert_eq!(actual.to_bits(), scalar(x, y)?.to_bits());
+                }
             }
         }
         let mut out = [0.0; 3];
         let first = scalar(0.25, f64::NAN).err();
-        assert_eq!(batch(&[0.25; 3], &[f64::NAN, 0.4, f64::INFINITY], &mut out).err(),
-            first.map(|error| BatchError::Element { index: 0, error }));
+        assert_eq!(
+            batch(&[0.25; 3], &[f64::NAN, 0.4, f64::INFINITY], &mut out).err(),
+            first.map(|error| BatchError::Element { index: 0, error })
+        );
         assert!(out[0].is_nan() && out[2].is_nan());
         assert_eq!(out[1].to_bits(), scalar(0.25, 0.4)?.to_bits());
     }
@@ -59,8 +73,12 @@ fn failures_are_local_and_first_error_is_returned() -> Result<(), Error> {
         let mut out = [0.0; 65];
         let mut a = [0.25; 65];
         a[32] = bad;
-        assert_eq!(stumpff_c2_batch(&a, &mut out).err(),
-            ricemath_orbit::stumpff_c2(bad).err().map(|error| BatchError::Element { index: 32, error }));
+        assert_eq!(
+            stumpff_c2_batch(&a, &mut out).err(),
+            ricemath_orbit::stumpff_c2(bad)
+                .err()
+                .map(|error| BatchError::Element { index: 32, error })
+        );
         for (&x, &actual) in a.iter().zip(&out) {
             match ricemath_orbit::stumpff_c2(x) {
                 Ok(value) => assert_eq!(value.to_bits(), actual.to_bits()),
@@ -76,13 +94,19 @@ fn each_length_error_leaves_output_untouched() {
     for (batch, _) in binaries() {
         for (a, b, out_len) in [(1, 2, 2), (2, 1, 2), (2, 2, 1), (0, 0, 1), (1, 1, 0)] {
             let mut out = vec![42.0_f64; out_len];
-            assert!(matches!(batch(&vec![0.25; a], &vec![0.4; b], &mut out), Err(BatchError::Length { .. })));
+            assert!(matches!(
+                batch(&vec![0.25; a], &vec![0.4; b], &mut out),
+                Err(BatchError::Length { .. })
+            ));
             assert!(out.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
         }
     }
     for (a, out_len) in [(1, 2), (2, 1), (0, 1), (1, 0)] {
         let mut out = vec![42.0_f64; out_len];
-        assert!(matches!(stumpff_c2_batch(&vec![0.25; a], &mut out), Err(BatchError::Length { .. })));
+        assert!(matches!(
+            stumpff_c2_batch(&vec![0.25; a], &mut out),
+            Err(BatchError::Length { .. })
+        ));
         assert!(out.iter().all(|x| x.to_bits() == 42.0_f64.to_bits()));
     }
 }

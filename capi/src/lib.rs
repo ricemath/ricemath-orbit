@@ -1815,7 +1815,33 @@ macro_rules! batch_export {
     };
 }
 
-batch_export!(rm_orbit_eccentric_from_mean_batch, ricemath_orbit::batch::eccentric_from_mean_batch, mean_anomaly, mean_anomaly_len, e, e_len);
-batch_export!(rm_orbit_true_from_mean_batch, ricemath_orbit::batch::true_from_mean_batch, mean_anomaly, mean_anomaly_len, e, e_len);
-batch_export!(rm_orbit_stumpff_c2_batch, ricemath_orbit::batch::stumpff_c2_batch, psi, psi_len);
-batch_export!(rm_orbit_cr3bp_angular_rate_batch, ricemath_orbit::batch::cr3bp_angular_rate_batch, mu_total, mu_total_len, a, a_len);
+batch_export!(
+    rm_orbit_eccentric_from_mean_batch,
+    ricemath_orbit::batch::eccentric_from_mean_batch,
+    mean_anomaly,
+    mean_anomaly_len,
+    e,
+    e_len
+);
+batch_export!(
+    rm_orbit_true_from_mean_batch,
+    ricemath_orbit::batch::true_from_mean_batch,
+    mean_anomaly,
+    mean_anomaly_len,
+    e,
+    e_len
+);
+batch_export!(
+    rm_orbit_stumpff_c2_batch,
+    ricemath_orbit::batch::stumpff_c2_batch,
+    psi,
+    psi_len
+);
+batch_export!(
+    rm_orbit_cr3bp_angular_rate_batch,
+    ricemath_orbit::batch::cr3bp_angular_rate_batch,
+    mu_total,
+    mu_total_len,
+    a,
+    a_len
+);
