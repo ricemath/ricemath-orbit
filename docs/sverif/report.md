@@ -496,7 +496,7 @@ it does not mean every error path or metadata helper is replayed.
 
 | Surface / replay | Functions missing from replay | Error variants missing from replay | Evidence / limits |
 |---|---|---|---|
-| C ABI replay | None (55, both precisions) | `Panic`, `UnknownError`; `NullPointer` is in `input_checks`; `NoConvergence` is witnessed by `no_convergence_witness` | `all_operations_replay`: 5648 f64 and 5633 f32 rows; exact core bits for every component, independently constructed entire details and unchanged output markers. Successful calls required for all 55 names per precision. |
+| C ABI replay | None (55 scalar calls in both precisions; four f64 batch calls) | `Panic`, `UnknownError`; `NullPointer` is in `input_checks`; `NoConvergence` is witnessed by `no_convergence_witness` | `all_operations_replay`: 5648 f64 and 5633 f32 rows; exact core bits for every component, independently constructed entire details and unchanged output markers. Successful calls required for all 55 scalar names per precision. `capi/tests/batch.rs` checks the four f64 batch calls against scalar bits for lengths 0, 1, 63, 64, 65 and 200, plus invalid rows, lengths and null pointers. |
 | C branch spot tests | All except `lambert_multi` (now f64 and f32) | All except `InvalidInput` | `capi/tests/replay.rs` `lambert_multi_branches_both_precisions` compares both velocity arrays with core bits for branch 0 and 1 in f64 and f32, requires the branches to differ and rejects branch 2/-1 in f32; `capi/tests/smoke.c` `lambert_multi_branches` calls both branches from C in both precisions (success, finite, distinct, f32 within 1e-3 relative of f64, branch 2 returns invalid input at position 6). `capi/tests/mutants_1_branch.rs` `branch_zero_and_one_match_core` compares both velocity arrays with core, selects both branches; `branch_out_of_range_is_invalid_input` tests 2, -1, i32 extremes and argument position 6 / field `right_branch`. Does not close fixture-replay gaps. |
 | Go pure replay | `add`, `sub`, `scale`, `dot`, `cross`, `norm` | `NoConvergenceError` | Module replay adapters cover all 49 specified functions in float32/float64, original fixtures plus supplemental `tests/data/`. `TestAddSubScaleDotCrossNorm` spot-checks all six helpers in both types. `TestErrors` constructs all three typed errors and checks Error/Is/As, but that is not a solver replay of NoConvergence. |
 | Go cgo agreement | None of its 28 exposed operations | `NoConvergenceError`; no C NullPointer/Panic/UnknownError case | `TestFixtureAgreement` compares both implementations with O bounds in both precisions; cross-implementation difference permits 2*bound, not bit identity. `TestInvalidInputAgreement` injects NaN in numeric fields; `TestConcurrentCalls` mixes valid/invalid f64 calls in eight workers. |
@@ -527,7 +527,10 @@ all source-level write ordering or every possible cross-call sequence.
 
 ## Public documentation audit (D6)
 
-Read each of the 55 free-function rustdoc blocks below, not just their headings.
+The original audit covers 55 scalar free-function rustdoc blocks. The four f64
+batch calls are now included below and in the inventory and provenance tests.
+Their scalar definitions retain the numerical method and validation; dedicated
+C and Python batch tests check column transport separately from scalar fixtures.
 `Yes` records a stated unit/domain; `Via` records an explicit link or enclosing
 crate/module convention, rather than a fully repeated local statement.
 `No` under citation means no source/read/locator provenance in that function's
@@ -539,6 +542,10 @@ exception is identified by these docs; its absence is not evidence that one appl
 
 | Function | Units | Range | Citation | f32 computation rule | Rustdoc source |
 |---|---|---|---|---|---|
+| `eccentric_from_mean_batch` | Via | Via | Yes | f64 only; no f32 batch | `src/batch.rs` |
+| `true_from_mean_batch` | Via | Via | Yes | f64 only; no f32 batch | `src/batch.rs` |
+| `stumpff_c2_batch` | Via | Via | Yes | f64 only; no f32 batch | `src/batch.rs` |
+| `cr3bp_angular_rate_batch` | Via | Via | Yes | f64 only; no f32 batch | `src/batch.rs` |
 | `true_from_eccentric` | Yes | Yes | Yes | Yes | `src/anomaly.rs:88` |
 | `eccentric_from_true` | Yes | Yes | Yes | Yes | `src/anomaly.rs:124` |
 | `mean_from_eccentric` | Yes | Yes | Yes | Yes | `src/anomaly.rs:161` |

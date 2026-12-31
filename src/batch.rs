@@ -93,6 +93,13 @@ fn rows(
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
 ///
+/// # Precision and provenance
+///
+/// This batch calls [`eccentric_from_mean`] in `f64` for every row, preserving its bits.
+/// No `f32` batch form is exposed; no arithmetic is fused or reordered.
+/// Scalar relation: `spec/kepler.yaml`; batch contract: `spec/batch.md`.
+/// Citation read: none; locator: missing. No new numerical formula is introduced.
+///
 /// # References
 ///
 /// - Same method as [`eccentric_from_mean`]; see its references.
@@ -131,6 +138,13 @@ pub fn eccentric_from_mean_batch(
 ///
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
+///
+/// # Precision and provenance
+///
+/// This batch calls [`true_from_mean`] in `f64` for every row, preserving its bits.
+/// No `f32` batch form is exposed; no arithmetic is fused or reordered.
+/// Scalar relation: `spec/kepler.yaml`; batch contract: `spec/batch.md`.
+/// Citation read: none; locator: missing. No new numerical formula is introduced.
 ///
 /// # References
 ///
@@ -171,6 +185,13 @@ pub fn true_from_mean_batch(
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
 ///
+/// # Precision and provenance
+///
+/// This batch calls [`stumpff_c2`] in `f64` for every row, preserving its bits.
+/// No `f32` batch form is exposed; no arithmetic is fused or reordered.
+/// Scalar relation: `spec/stumpff.yaml`; batch contract: `spec/batch.md`.
+/// Citation read: none; locator: missing. No new numerical formula is introduced.
+///
 /// # References
 ///
 /// - Same method as [`stumpff_c2`]; see its references.
@@ -198,6 +219,13 @@ pub fn stumpff_c2_batch(psi: &[f64], out: &mut [f64]) -> Result<(), BatchError> 
 ///
 /// # Errors
 /// Returns a length mismatch before writing, or the first scalar error and row index.
+///
+/// # Precision and provenance
+///
+/// This batch calls [`cr3bp_angular_rate`] in `f64` for every row, preserving its bits.
+/// No `f32` batch form is exposed; no arithmetic is fused or reordered.
+/// Scalar relation: `spec/three_body.yaml`; batch contract: `spec/batch.md`.
+/// Citation read: none; locator: missing. No new numerical formula is introduced.
 ///
 /// # References
 ///
