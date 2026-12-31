@@ -1,0 +1,1 @@
+- Install texts in `csharp/README.md` and `java/README.md` now show the registry install command before the source build steps, and `tools/check_install_texts.py` checks user pages for registry-absence wording.

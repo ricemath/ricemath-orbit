@@ -14,7 +14,22 @@ Some calculations also estimate the slow effect of a planet's bulge.
 
 The Java package requires Java 22 or newer, and Rust to build the C library.
 
-The package is not on Maven Central yet. Until then, build it from the source:
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-orbit</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+With Gradle:
+
+```groovy
+repositories { mavenCentral() }
+dependencies { implementation 'com.ricemath:ricemath-orbit:0.1.2' }
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-orbit
@@ -34,23 +49,6 @@ java --enable-native-access=ALL-UNNAMED \
 ```
 
 On macOS the library is `libricemath_orbit_capi.dylib`, and on Windows it is `ricemath_orbit_capi.dll`.
-
-When the package is on Maven Central, this command installs it:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-orbit</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-With Gradle:
-
-```groovy
-repositories { mavenCentral() }
-dependencies { implementation 'com.ricemath:ricemath-orbit:0.1.2' }
-```
 
 Run with `--enable-native-access=ALL-UNNAMED`. The published jar includes the C library for
 Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64, and Windows x86_64.

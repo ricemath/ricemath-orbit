@@ -10,7 +10,13 @@ The assembly `RiceMath.Orbit` calls the C library `ricemath_orbit_capi`, so the 
 
 ## Install
 
-Build it from the source. These steps work today. You need the Rust toolchain and the .NET SDK 10:
+```
+dotnet add package RiceMath.Orbit --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+You need the Rust toolchain and the .NET SDK 10:
 
 ```
 cargo build --release -p ricemath-orbit-capi
@@ -20,12 +26,6 @@ export RICEMATH_ORBIT_LIB="$PWD/target/release/libricemath_orbit_capi.so"
 ```
 
 Run `dotnet add reference` in the folder of your own project. Give the path of `csharp/src/RiceMath.Orbit.csproj` from that folder. The environment variable `RICEMATH_ORBIT_LIB` names the C library file. On macOS the file is `libricemath_orbit_capi.dylib`, and on Windows it is `ricemath_orbit_capi.dll`.
-
-The NuGet workflow (`.github/workflows/nuget.yml`) builds and tests the package `RiceMath.Orbit`; it is not on nuget.org yet. When it is published, this command installs it:
-
-```
-dotnet add package RiceMath.Orbit
-```
 
 The package targets `net10.0`, has no package dependency and holds the C library, so you install no C library. It has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built (the C release workflow has no runner for it), so the package has no library for win-arm64. On that platform, build the C library yourself and set `RICEMATH_ORBIT_LIB`.
