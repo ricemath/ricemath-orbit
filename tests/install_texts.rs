@@ -32,7 +32,8 @@ fn install_texts_check_rejects_absent_registry_wording() {
     let tmp = std::env::temp_dir().join(format!("orbit-install-texts-{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(&tmp).expect("create temp dir");
-    fs::write(tmp.join("README.md"), "The package is not on NuGet yet.\n").expect("write README.md");
+    fs::write(tmp.join("README.md"), "The package is not on NuGet yet.\n")
+        .expect("write README.md");
 
     let out = Command::new("python3")
         .args(["-I", "tools/check_install_texts.py"])
