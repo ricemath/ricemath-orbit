@@ -1,3 +1,4 @@
 - Generate C integer and ratio forms from the number-form index, with checked integer inputs and exact result overflow errors.
 - Check C form examples and boundary cases; document aggregate-input exclusions and defer the other language forms to their own tasks.
 - PHP page coverage now honors the binding's explicit omission reasons and checks that unlisted omissions still fail; shared language coverage drops unused Python exceptions.
+- Keep generated C# uncertain signatures formatter clean and check their source for stale output during the C number-form tests.
