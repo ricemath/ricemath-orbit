@@ -153,3 +153,16 @@ fn python_linker_keeps_every_c_number_form() {
         .unwrap();
     assert!(status.success());
 }
+
+#[test]
+fn csharp_uncertainty_generator_keeps_formatted_source() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap();
+    let status = Command::new("python3")
+        .args(["-I", "tools/gen_csharp_uncertain.py", "--check"])
+        .current_dir(root)
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
