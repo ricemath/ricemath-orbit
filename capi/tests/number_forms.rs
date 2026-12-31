@@ -21,6 +21,7 @@ fn exact_results_keep_large_integers_and_report_abi_overflow() {
     let big = 9_007_199_254_740_993_i64;
     // SAFETY: output is aligned and writable, with null detail.
     assert_eq!(
+        // SAFETY: all nonnull pointers refer to aligned, disjoint live storage.
         unsafe {
             rm_orbit_constant_acceleration_time_i64(big, 1, &raw mut out, core::ptr::null_mut())
         },
@@ -30,6 +31,7 @@ fn exact_results_keep_large_integers_and_report_abi_overflow() {
     let saved = out;
     // SAFETY: output is aligned and writable, with null detail.
     assert_eq!(
+        // SAFETY: all nonnull pointers refer to aligned, disjoint live storage.
         unsafe {
             rm_orbit_constant_acceleration_time_ratio(
                 RmRatio {
@@ -46,6 +48,7 @@ fn exact_results_keep_large_integers_and_report_abi_overflow() {
     assert_eq!(out, saved);
     // SAFETY: output is aligned and writable, with null detail.
     assert_eq!(
+        // SAFETY: all nonnull pointers refer to aligned, disjoint live storage.
         unsafe {
             rm_orbit_constant_acceleration_time_ratio(
                 RmRatio {
@@ -86,6 +89,7 @@ fn rounded_inputs_are_checked_after_reduction_and_output_is_untouched() {
     assert_eq!(detail.set, 0);
     // SAFETY: output is aligned and writable, with null detail.
     assert_eq!(
+        // SAFETY: all nonnull pointers refer to aligned, disjoint live storage.
         unsafe {
             rm_orbit_stumpff_c2_ratio(
                 RmRatio { num: 0, den: -2 },
@@ -98,6 +102,7 @@ fn rounded_inputs_are_checked_after_reduction_and_output_is_untouched() {
     assert_eq!(out.to_bits(), 0.5_f64.to_bits());
     // SAFETY: null output is accepted and checked before invalid input.
     assert_eq!(
+        // SAFETY: all nonnull pointers refer to aligned, disjoint live storage.
         unsafe {
             rm_orbit_stumpff_c2_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -122,6 +127,7 @@ fn float_overflow_is_an_error_and_double_keeps_the_value() {
     let mut wide = 0.0;
     // SAFETY: output is aligned and writable, with null detail.
     assert_eq!(
+        // SAFETY: all nonnull pointers refer to aligned, disjoint live storage.
         unsafe {
             rm_orbit_constant_acceleration_time(
                 f64::from(f32::MAX),

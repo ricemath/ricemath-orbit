@@ -165,20 +165,34 @@ def test(row: dict[str, str], export: tuple[str, str, str, str]) -> str:
             values[i] = bad
             statements.append(f"""let mut out = core::mem::MaybeUninit::<{out}>::uninit();
         // SAFETY: output is aligned and writable; null detail is permitted.
-        assert_ne!(unsafe {{ {name}_{suffix}({", ".join(values)},
+        assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
+        unsafe {{ {name}_{suffix}({", ".join(values)},
             out.as_mut_ptr(), core::ptr::null_mut()) }}, 0);""")
-    # The existing f32 binding must agree with the core on the example.
+    # Compare the indexed f32 example against the native core calculation.
     values = [
         f"f32::from_bits({struct.unpack('<I', struct.pack('<f', float(forms.number(x))))[0]})"
         if t == "f64"
         else x
         for (_, t), x in zip(params, examples, strict=True)
     ]
-    statements.append(f"""let mut out = core::mem::MaybeUninit::uninit();
+    core = f"ricemath_orbit::{row['module']}::{row['function']}"
+    result32 = result.replace("f64", "f32")
+    value = f"{core}({', '.join(values)})"
+    if result == "[f64; 36]":
+        value += ".map(|m| RmOrbitMatrix6::from(m).m)"
+    elif result != "f64":
+        value += ".map(Into::into)"
+    statements.append(f"""let mut out = core::mem::MaybeUninit::<{result32}>::uninit();
         // SAFETY: output is aligned and writable; null detail is permitted.
         let status = unsafe {{ {name}_f32({", ".join(values)},
             out.as_mut_ptr(), core::ptr::null_mut()) }};
-        assert!(status == 0 || status == RM_ORBIT_NO_VALUE);""")
+        let expected: Result<{result32}, _> = {value};
+        let expected = expected.unwrap();
+        assert_eq!(status, 0);
+        // SAFETY: success initialized the output.
+        let actual = unsafe {{ out.assume_init() }};
+        assert_eq!(format!("{{actual:?}}"), format!("{{expected:?}}"));""")
     return f"#[test]\nfn {row['function']}_forms() {{\n" + "\n".join(statements) + "\n}\n"
 
 

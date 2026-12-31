@@ -47,6 +47,7 @@ fn true_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_eccentric_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -60,6 +61,7 @@ fn true_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_eccentric_i64(
                 9_007_199_254_740_993_i64,
@@ -73,6 +75,7 @@ fn true_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_eccentric_ratio(
                 RmRatio {
@@ -89,6 +92,7 @@ fn true_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_eccentric_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -102,6 +106,7 @@ fn true_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_eccentric_i64(
                 1,
@@ -115,6 +120,7 @@ fn true_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_eccentric_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -128,7 +134,7 @@ fn true_from_eccentric_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_true_from_eccentric_f32(
@@ -138,7 +144,15 @@ fn true_from_eccentric_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::anomaly::true_from_eccentric(
+        f32::from_bits(1065353216),
+        f32::from_bits(1056964608),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -194,6 +208,7 @@ fn eccentric_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_true_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -207,6 +222,7 @@ fn eccentric_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_true_i64(
                 9_007_199_254_740_993_i64,
@@ -220,6 +236,7 @@ fn eccentric_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_true_ratio(
                 RmRatio {
@@ -236,6 +253,7 @@ fn eccentric_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_true_ratio(
                 RmRatio {
@@ -252,6 +270,7 @@ fn eccentric_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_true_i64(
                 2,
@@ -265,6 +284,7 @@ fn eccentric_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_true_ratio(
                 RmRatio {
@@ -281,7 +301,7 @@ fn eccentric_from_true_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_eccentric_from_true_f32(
@@ -291,7 +311,15 @@ fn eccentric_from_true_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::anomaly::eccentric_from_true(
+        f32::from_bits(1074640653),
+        f32::from_bits(1058642330),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -339,6 +367,7 @@ fn mean_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_eccentric_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -352,6 +381,7 @@ fn mean_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_eccentric_i64(
                 9_007_199_254_740_993_i64,
@@ -365,6 +395,7 @@ fn mean_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_eccentric_ratio(
                 RmRatio {
@@ -381,6 +412,7 @@ fn mean_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_eccentric_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -394,6 +426,7 @@ fn mean_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_eccentric_i64(
                 1,
@@ -407,6 +440,7 @@ fn mean_from_eccentric_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_eccentric_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -420,7 +454,7 @@ fn mean_from_eccentric_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_mean_from_eccentric_f32(
@@ -430,7 +464,15 @@ fn mean_from_eccentric_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::anomaly::mean_from_eccentric(
+        f32::from_bits(1065353216),
+        f32::from_bits(1056964608),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -486,6 +528,7 @@ fn true_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_hyperbolic_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -499,6 +542,7 @@ fn true_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_hyperbolic_i64(
                 9_007_199_254_740_993_i64,
@@ -512,6 +556,7 @@ fn true_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_hyperbolic_ratio(
                 RmRatio {
@@ -528,6 +573,7 @@ fn true_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_hyperbolic_ratio(
                 RmRatio {
@@ -544,6 +590,7 @@ fn true_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_hyperbolic_i64(
                 1,
@@ -557,6 +604,7 @@ fn true_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_hyperbolic_ratio(
                 RmRatio {
@@ -573,7 +621,7 @@ fn true_from_hyperbolic_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_true_from_hyperbolic_f32(
@@ -583,7 +631,15 @@ fn true_from_hyperbolic_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::anomaly::true_from_hyperbolic(
+        f32::from_bits(1068012052),
+        f32::from_bits(1073741824),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -631,6 +687,7 @@ fn hyperbolic_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_true_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -644,6 +701,7 @@ fn hyperbolic_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_true_i64(
                 9_007_199_254_740_993_i64,
@@ -657,6 +715,7 @@ fn hyperbolic_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_true_ratio(
                 RmRatio {
@@ -673,6 +732,7 @@ fn hyperbolic_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_true_ratio(
                 RmRatio { num: 21, den: 10 },
@@ -686,6 +746,7 @@ fn hyperbolic_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_true_i64(
                 2,
@@ -699,6 +760,7 @@ fn hyperbolic_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_true_ratio(
                 RmRatio { num: 21, den: 10 },
@@ -712,7 +774,7 @@ fn hyperbolic_from_true_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_hyperbolic_from_true_f32(
@@ -722,7 +784,15 @@ fn hyperbolic_from_true_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::anomaly::hyperbolic_from_true(
+        f32::from_bits(1074161254),
+        f32::from_bits(1073741824),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -778,6 +848,7 @@ fn mean_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_hyperbolic_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -791,6 +862,7 @@ fn mean_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_hyperbolic_i64(
                 9_007_199_254_740_993_i64,
@@ -804,6 +876,7 @@ fn mean_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_hyperbolic_ratio(
                 RmRatio {
@@ -820,6 +893,7 @@ fn mean_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_hyperbolic_ratio(
                 RmRatio {
@@ -836,6 +910,7 @@ fn mean_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_hyperbolic_i64(
                 1,
@@ -849,6 +924,7 @@ fn mean_from_hyperbolic_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_from_hyperbolic_ratio(
                 RmRatio {
@@ -865,7 +941,7 @@ fn mean_from_hyperbolic_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_mean_from_hyperbolic_f32(
@@ -875,7 +951,15 @@ fn mean_from_hyperbolic_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::anomaly::mean_from_hyperbolic(
+        f32::from_bits(1068012052),
+        f32::from_bits(1073741824),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -923,6 +1007,7 @@ fn flight_path_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_flight_path_angle_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -936,6 +1021,7 @@ fn flight_path_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_flight_path_angle_i64(
                 9_007_199_254_740_993_i64,
@@ -949,6 +1035,7 @@ fn flight_path_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_flight_path_angle_ratio(
                 RmRatio {
@@ -965,6 +1052,7 @@ fn flight_path_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_flight_path_angle_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -978,6 +1066,7 @@ fn flight_path_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_flight_path_angle_i64(
                 0,
@@ -991,6 +1080,7 @@ fn flight_path_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_flight_path_angle_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -1004,7 +1094,7 @@ fn flight_path_angle_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_flight_path_angle_f32(
@@ -1014,7 +1104,13 @@ fn flight_path_angle_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> =
+        ricemath_orbit::classical::flight_path_angle(f32::from_bits(0), f32::from_bits(1056964608));
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -1063,6 +1159,7 @@ fn radius_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_radius_at_true_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -1077,6 +1174,7 @@ fn radius_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_radius_at_true_i64(
                 9_007_199_254_740_993_i64,
@@ -1091,6 +1189,7 @@ fn radius_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_radius_at_true_ratio(
                 RmRatio {
@@ -1108,6 +1207,7 @@ fn radius_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_radius_at_true_ratio(
                 RmRatio { num: 2, den: 1 },
@@ -1122,54 +1222,58 @@ fn radius_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
-        unsafe {
-            rm_orbit_radius_at_true_i64(
-                2,
-                9_007_199_254_740_993_i64,
-                0,
-                out.as_mut_ptr(),
-                core::ptr::null_mut(),
-            )
-        },
-        0
-    );
-    let mut out = core::mem::MaybeUninit::<f64>::uninit();
-    // SAFETY: output is aligned and writable; null detail is permitted.
-    assert_ne!(
-        unsafe {
-            rm_orbit_radius_at_true_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 1, den: 2 },
-                out.as_mut_ptr(),
-                core::ptr::null_mut(),
-            )
-        },
-        0
-    );
-    let mut out = core::mem::MaybeUninit::<f64>::uninit();
-    // SAFETY: output is aligned and writable; null detail is permitted.
-    assert_ne!(
-        unsafe {
-            rm_orbit_radius_at_true_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 1, den: 0 },
-                out.as_mut_ptr(),
-                core::ptr::null_mut(),
-            )
-        },
-        0
-    );
-    let mut out = core::mem::MaybeUninit::<f64>::uninit();
-    // SAFETY: output is aligned and writable; null detail is permitted.
-    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_radius_at_true_i64(
                 2,
+                9_007_199_254_740_993_i64,
+                0,
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    let mut out = core::mem::MaybeUninit::<f64>::uninit();
+    // SAFETY: output is aligned and writable; null detail is permitted.
+    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
+        unsafe {
+            rm_orbit_radius_at_true_ratio(
+                RmRatio { num: 2, den: 1 },
+                RmRatio {
+                    num: 9_007_199_254_740_993,
+                    den: 1,
+                },
+                RmRatio { num: 1, den: 2 },
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    let mut out = core::mem::MaybeUninit::<f64>::uninit();
+    // SAFETY: output is aligned and writable; null detail is permitted.
+    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
+        unsafe {
+            rm_orbit_radius_at_true_ratio(
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 1, den: 0 },
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    let mut out = core::mem::MaybeUninit::<f64>::uninit();
+    // SAFETY: output is aligned and writable; null detail is permitted.
+    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
+        unsafe {
+            rm_orbit_radius_at_true_i64(
+                2,
                 0,
                 9_007_199_254_740_993_i64,
                 out.as_mut_ptr(),
@@ -1181,6 +1285,7 @@ fn radius_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_radius_at_true_ratio(
                 RmRatio { num: 2, den: 1 },
@@ -1195,7 +1300,7 @@ fn radius_at_true_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_radius_at_true_f32(
@@ -1206,7 +1311,16 @@ fn radius_at_true_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::classical::radius_at_true(
+        f32::from_bits(1073741824),
+        f32::from_bits(0),
+        f32::from_bits(1056964608),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -1270,6 +1384,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -1285,6 +1400,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_i64(
                 9_007_199_254_740_993_i64,
@@ -1300,6 +1416,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio {
@@ -1318,6 +1435,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -1333,6 +1451,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_i64(
                 1,
@@ -1348,6 +1467,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -1366,6 +1486,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -1381,6 +1502,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_i64(
                 1,
@@ -1396,6 +1518,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -1414,6 +1537,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -1429,6 +1553,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_i64(
                 1,
@@ -1444,6 +1569,7 @@ fn speed_at_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_speed_at_true_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -1459,7 +1585,7 @@ fn speed_at_true_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_speed_at_true_f32(
@@ -1471,7 +1597,17 @@ fn speed_at_true_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::classical::speed_at_true(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(1056964608),
+        f32::from_bits(1082130432),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -1520,6 +1656,7 @@ fn true_at_radius_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_radius_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -1534,6 +1671,7 @@ fn true_at_radius_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_radius_i64(
                 9_007_199_254_740_993_i64,
@@ -1548,6 +1686,7 @@ fn true_at_radius_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_radius_ratio(
                 RmRatio {
@@ -1565,6 +1704,7 @@ fn true_at_radius_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_radius_ratio(
                 RmRatio { num: 2, den: 1 },
@@ -1579,54 +1719,58 @@ fn true_at_radius_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
-        unsafe {
-            rm_orbit_true_at_radius_i64(
-                2,
-                9_007_199_254_740_993_i64,
-                1,
-                out.as_mut_ptr(),
-                core::ptr::null_mut(),
-            )
-        },
-        0
-    );
-    let mut out = core::mem::MaybeUninit::<f64>::uninit();
-    // SAFETY: output is aligned and writable; null detail is permitted.
-    assert_ne!(
-        unsafe {
-            rm_orbit_true_at_radius_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1,
-                },
-                RmRatio { num: 1, den: 1 },
-                out.as_mut_ptr(),
-                core::ptr::null_mut(),
-            )
-        },
-        0
-    );
-    let mut out = core::mem::MaybeUninit::<f64>::uninit();
-    // SAFETY: output is aligned and writable; null detail is permitted.
-    assert_ne!(
-        unsafe {
-            rm_orbit_true_at_radius_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 0 },
-                out.as_mut_ptr(),
-                core::ptr::null_mut(),
-            )
-        },
-        0
-    );
-    let mut out = core::mem::MaybeUninit::<f64>::uninit();
-    // SAFETY: output is aligned and writable; null detail is permitted.
-    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_radius_i64(
                 2,
+                9_007_199_254_740_993_i64,
+                1,
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    let mut out = core::mem::MaybeUninit::<f64>::uninit();
+    // SAFETY: output is aligned and writable; null detail is permitted.
+    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
+        unsafe {
+            rm_orbit_true_at_radius_ratio(
+                RmRatio { num: 2, den: 1 },
+                RmRatio {
+                    num: 9_007_199_254_740_993,
+                    den: 1,
+                },
+                RmRatio { num: 1, den: 1 },
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    let mut out = core::mem::MaybeUninit::<f64>::uninit();
+    // SAFETY: output is aligned and writable; null detail is permitted.
+    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
+        unsafe {
+            rm_orbit_true_at_radius_ratio(
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 0 },
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        },
+        0
+    );
+    let mut out = core::mem::MaybeUninit::<f64>::uninit();
+    // SAFETY: output is aligned and writable; null detail is permitted.
+    assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
+        unsafe {
+            rm_orbit_true_at_radius_i64(
+                2,
                 1,
                 9_007_199_254_740_993_i64,
                 out.as_mut_ptr(),
@@ -1638,6 +1782,7 @@ fn true_at_radius_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_radius_ratio(
                 RmRatio { num: 2, den: 1 },
@@ -1652,7 +1797,7 @@ fn true_at_radius_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_true_at_radius_f32(
@@ -1663,7 +1808,16 @@ fn true_at_radius_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::classical::true_at_radius(
+        f32::from_bits(1073741824),
+        f32::from_bits(1065353216),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -1725,6 +1879,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -1739,6 +1894,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_i64(
                 9_007_199_254_740_993_i64,
@@ -1753,6 +1909,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_ratio(
                 RmRatio {
@@ -1770,6 +1927,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -1784,6 +1942,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_i64(
                 0,
@@ -1798,6 +1957,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -1815,6 +1975,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -1829,6 +1990,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_i64(
                 0,
@@ -1843,6 +2005,7 @@ fn mean_longitude_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_mean_longitude_from_true_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -1857,7 +2020,7 @@ fn mean_longitude_from_true_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_mean_longitude_from_true_f32(
@@ -1868,7 +2031,16 @@ fn mean_longitude_from_true_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::equinoctial::mean_longitude_from_true(
+        f32::from_bits(0),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -1930,6 +2102,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -1944,6 +2117,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_i64(
                 9_007_199_254_740_993_i64,
@@ -1958,6 +2132,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_ratio(
                 RmRatio {
@@ -1975,6 +2150,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -1989,6 +2165,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_i64(
                 0,
@@ -2003,6 +2180,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -2020,6 +2198,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -2034,6 +2213,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_i64(
                 0,
@@ -2048,6 +2228,7 @@ fn eccentric_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -2062,7 +2243,7 @@ fn eccentric_longitude_from_mean_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_eccentric_longitude_from_mean_f32(
@@ -2073,7 +2254,16 @@ fn eccentric_longitude_from_mean_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::equinoctial::eccentric_longitude_from_mean(
+        f32::from_bits(0),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -2135,6 +2325,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -2149,6 +2340,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_i64(
                 9_007_199_254_740_993_i64,
@@ -2163,6 +2355,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_ratio(
                 RmRatio {
@@ -2180,6 +2373,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -2194,6 +2388,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_i64(
                 0,
@@ -2208,6 +2403,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -2225,6 +2421,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -2239,6 +2436,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_i64(
                 0,
@@ -2253,6 +2451,7 @@ fn true_longitude_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_longitude_from_mean_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -2267,7 +2466,7 @@ fn true_longitude_from_mean_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_true_longitude_from_mean_f32(
@@ -2278,7 +2477,16 @@ fn true_longitude_from_mean_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::equinoctial::true_longitude_from_mean(
+        f32::from_bits(0),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -2348,6 +2556,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -2365,6 +2574,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_i64(
                 9_007_199_254_740_993_i64,
@@ -2382,6 +2592,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio {
@@ -2402,6 +2613,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2419,6 +2631,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_i64(
                 1,
@@ -2436,6 +2649,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2456,6 +2670,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2473,6 +2688,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_i64(
                 1,
@@ -2490,6 +2706,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2510,6 +2727,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2527,6 +2745,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_i64(
                 1,
@@ -2544,6 +2763,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2564,6 +2784,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2581,6 +2802,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_i64(
                 1,
@@ -2598,6 +2820,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2618,6 +2841,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2635,6 +2859,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_i64(
                 1,
@@ -2652,6 +2877,7 @@ fn j2_rates_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_j2_rates_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2669,7 +2895,7 @@ fn j2_rates_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<RmOrbitJ2Rates<f32>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_j2_rates_f32(
@@ -2683,7 +2909,20 @@ fn j2_rates_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<RmOrbitJ2Rates<f32>, _> = ricemath_orbit::j2::j2_rates(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+    )
+    .map(Into::into);
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -2763,6 +3002,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -2780,6 +3020,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_i64(
                 9_007_199_254_740_993_i64,
@@ -2797,6 +3038,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio {
@@ -2817,6 +3059,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2834,6 +3077,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_i64(
                 1,
@@ -2851,6 +3095,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2871,6 +3116,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2888,6 +3134,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_i64(
                 1,
@@ -2905,6 +3152,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2925,6 +3173,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2942,6 +3191,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_i64(
                 1,
@@ -2959,6 +3209,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2979,6 +3230,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -2996,6 +3248,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_i64(
                 1,
@@ -3013,6 +3266,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3033,6 +3287,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3050,6 +3305,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_i64(
                 1,
@@ -3067,6 +3323,7 @@ fn sun_synchronous_inclination_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_inclination_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3084,7 +3341,7 @@ fn sun_synchronous_inclination_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_sun_synchronous_inclination_f32(
@@ -3098,7 +3355,19 @@ fn sun_synchronous_inclination_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::j2::sun_synchronous_inclination(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+        f32::from_bits(1065353216),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -3169,6 +3438,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -3186,6 +3456,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_i64(
                 9_007_199_254_740_993_i64,
@@ -3203,6 +3474,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio {
@@ -3223,6 +3495,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3240,6 +3513,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_i64(
                 1,
@@ -3257,6 +3531,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3277,6 +3552,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3294,6 +3570,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_i64(
                 1,
@@ -3311,6 +3588,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3331,6 +3609,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3348,6 +3627,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_i64(
                 1,
@@ -3365,6 +3645,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3385,6 +3666,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3402,6 +3684,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_i64(
                 1,
@@ -3419,6 +3702,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3439,6 +3723,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3456,6 +3741,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_i64(
                 1,
@@ -3473,6 +3759,7 @@ fn nodal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_nodal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3490,7 +3777,7 @@ fn nodal_period_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_nodal_period_f32(
@@ -3504,7 +3791,19 @@ fn nodal_period_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::j2::nodal_period(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -3575,6 +3874,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -3592,6 +3892,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_i64(
                 9_007_199_254_740_993_i64,
@@ -3609,6 +3910,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio {
@@ -3629,6 +3931,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3646,6 +3949,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_i64(
                 1,
@@ -3663,6 +3967,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3683,6 +3988,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3700,6 +4006,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_i64(
                 1,
@@ -3717,6 +4024,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3737,6 +4045,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3754,6 +4063,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_i64(
                 1,
@@ -3771,6 +4081,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3791,6 +4102,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3808,6 +4120,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_i64(
                 1,
@@ -3825,6 +4138,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3845,6 +4159,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3862,6 +4177,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_i64(
                 1,
@@ -3879,6 +4195,7 @@ fn apsidal_period_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_apsidal_period_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -3896,7 +4213,7 @@ fn apsidal_period_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_apsidal_period_f32(
@@ -3910,7 +4227,19 @@ fn apsidal_period_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::j2::apsidal_period(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -3990,6 +4319,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -4007,6 +4337,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_i64(
                 9_007_199_254_740_993_i64,
@@ -4024,6 +4355,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio {
@@ -4044,6 +4376,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4061,6 +4394,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_i64(
                 0,
@@ -4078,6 +4412,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4098,6 +4433,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4115,6 +4451,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_i64(
                 0,
@@ -4132,6 +4469,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4152,6 +4490,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4169,6 +4508,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_i64(
                 0,
@@ -4186,6 +4526,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4206,6 +4547,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4223,6 +4565,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_i64(
                 0,
@@ -4240,6 +4583,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4260,6 +4604,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4277,6 +4622,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_i64(
                 0,
@@ -4294,6 +4640,7 @@ fn sun_synchronous_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_sun_synchronous_semi_major_axis_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -4311,7 +4658,7 @@ fn sun_synchronous_semi_major_axis_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_sun_synchronous_semi_major_axis_f32(
@@ -4325,7 +4672,19 @@ fn sun_synchronous_semi_major_axis_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::j2::sun_synchronous_semi_major_axis(
+        f32::from_bits(0),
+        f32::from_bits(1056964608),
+        f32::from_bits(981668463),
+        f32::from_bits(1065353216),
+        f32::from_bits(981668463),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -4373,6 +4732,7 @@ fn eccentric_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_mean_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -4386,6 +4746,7 @@ fn eccentric_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_mean_i64(
                 9_007_199_254_740_993_i64,
@@ -4399,6 +4760,7 @@ fn eccentric_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_mean_ratio(
                 RmRatio {
@@ -4415,6 +4777,7 @@ fn eccentric_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_mean_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -4428,6 +4791,7 @@ fn eccentric_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_mean_i64(
                 1,
@@ -4441,6 +4805,7 @@ fn eccentric_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_eccentric_from_mean_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -4454,7 +4819,7 @@ fn eccentric_from_mean_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_eccentric_from_mean_f32(
@@ -4464,7 +4829,15 @@ fn eccentric_from_mean_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::kepler::eccentric_from_mean(
+        f32::from_bits(1065353216),
+        f32::from_bits(1056964608),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -4512,6 +4885,7 @@ fn hyperbolic_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_mean_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -4525,6 +4899,7 @@ fn hyperbolic_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_mean_i64(
                 9_007_199_254_740_993_i64,
@@ -4538,6 +4913,7 @@ fn hyperbolic_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_mean_ratio(
                 RmRatio {
@@ -4554,6 +4930,7 @@ fn hyperbolic_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_mean_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -4567,6 +4944,7 @@ fn hyperbolic_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_mean_i64(
                 1,
@@ -4580,6 +4958,7 @@ fn hyperbolic_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hyperbolic_from_mean_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -4593,7 +4972,7 @@ fn hyperbolic_from_mean_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_hyperbolic_from_mean_f32(
@@ -4603,7 +4982,15 @@ fn hyperbolic_from_mean_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::kepler::hyperbolic_from_mean(
+        f32::from_bits(1065353216),
+        f32::from_bits(1073741824),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -4651,6 +5038,7 @@ fn true_from_parabolic_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_parabolic_mean_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -4663,6 +5051,7 @@ fn true_from_parabolic_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_parabolic_mean_i64(
                 9_007_199_254_740_993_i64,
@@ -4675,6 +5064,7 @@ fn true_from_parabolic_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_parabolic_mean_ratio(
                 RmRatio {
@@ -4687,7 +5077,7 @@ fn true_from_parabolic_mean_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_true_from_parabolic_mean_f32(
@@ -4696,7 +5086,13 @@ fn true_from_parabolic_mean_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> =
+        ricemath_orbit::kepler::true_from_parabolic_mean(f32::from_bits(1068149419));
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -4744,6 +5140,7 @@ fn parabolic_mean_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_parabolic_mean_from_true_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -4756,6 +5153,7 @@ fn parabolic_mean_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_parabolic_mean_from_true_i64(
                 9_007_199_254_740_993_i64,
@@ -4768,6 +5166,7 @@ fn parabolic_mean_from_true_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_parabolic_mean_from_true_ratio(
                 RmRatio {
@@ -4780,7 +5179,7 @@ fn parabolic_mean_from_true_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_parabolic_mean_from_true_f32(
@@ -4789,7 +5188,13 @@ fn parabolic_mean_from_true_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> =
+        ricemath_orbit::kepler::parabolic_mean_from_true(f32::from_bits(1065353216));
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -4835,6 +5240,7 @@ fn true_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_mean_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -4848,6 +5254,7 @@ fn true_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_mean_i64(
                 9_007_199_254_740_993_i64,
@@ -4861,6 +5268,7 @@ fn true_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_mean_ratio(
                 RmRatio {
@@ -4877,6 +5285,7 @@ fn true_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_mean_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -4890,6 +5299,7 @@ fn true_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_mean_i64(
                 1,
@@ -4903,6 +5313,7 @@ fn true_from_mean_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_from_mean_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -4916,7 +5327,7 @@ fn true_from_mean_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_true_from_mean_f32(
@@ -4926,7 +5337,15 @@ fn true_from_mean_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::kepler::true_from_mean(
+        f32::from_bits(1065353216),
+        f32::from_bits(1056964608),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -5005,6 +5424,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -5024,6 +5444,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_i64(
                 9_007_199_254_740_993_i64,
@@ -5040,6 +5461,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio {
@@ -5062,6 +5484,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5081,6 +5504,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_i64(
                 7000,
@@ -5097,6 +5521,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5119,6 +5544,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5138,6 +5564,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_i64(
                 7000,
@@ -5154,6 +5581,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5176,6 +5604,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5195,6 +5624,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_i64(
                 7000,
@@ -5211,6 +5641,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5233,6 +5664,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5249,6 +5681,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_i64(
                 7000,
@@ -5265,6 +5698,7 @@ fn time_of_flight_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_time_of_flight_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5281,7 +5715,7 @@ fn time_of_flight_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_time_of_flight_f32(
@@ -5294,7 +5728,18 @@ fn time_of_flight_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::kepler::time_of_flight(
+        f32::from_bits(1171963904),
+        f32::from_bits(1036831949),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+        f32::from_bits(1220714766),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -5373,6 +5818,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -5392,6 +5838,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_i64(
                 9_007_199_254_740_993_i64,
@@ -5408,6 +5855,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio {
@@ -5430,6 +5878,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5449,6 +5898,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_i64(
                 7000,
@@ -5465,6 +5915,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5487,6 +5938,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5506,6 +5958,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_i64(
                 7000,
@@ -5522,6 +5975,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5544,6 +5998,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5563,6 +6018,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_i64(
                 7000,
@@ -5579,6 +6035,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5601,6 +6058,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5617,6 +6075,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_i64(
                 7000,
@@ -5633,6 +6092,7 @@ fn true_at_time_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_true_at_time_ratio(
                 RmRatio { num: 7000, den: 1 },
@@ -5649,7 +6109,7 @@ fn true_at_time_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_true_at_time_f32(
@@ -5662,7 +6122,18 @@ fn true_at_time_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::kepler::true_at_time(
+        f32::from_bits(1171963904),
+        f32::from_bits(1036831949),
+        f32::from_bits(0),
+        f32::from_bits(1120403456),
+        f32::from_bits(1220714766),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -5711,6 +6182,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -5725,6 +6197,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_i64(
                 9_007_199_254_740_993_i64,
@@ -5739,6 +6212,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_ratio(
                 RmRatio {
@@ -5756,6 +6230,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -5770,6 +6245,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_i64(
                 7,
@@ -5784,6 +6260,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -5801,6 +6278,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -5815,6 +6293,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_i64(
                 7,
@@ -5829,6 +6308,7 @@ fn edelbaum_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_delta_v_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -5843,7 +6323,7 @@ fn edelbaum_delta_v_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_edelbaum_delta_v_f32(
@@ -5854,7 +6334,16 @@ fn edelbaum_delta_v_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::low_thrust::edelbaum_delta_v(
+        f32::from_bits(1088421888),
+        f32::from_bits(1088421888),
+        f32::from_bits(1036831949),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -5904,6 +6393,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -5918,6 +6408,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_i64(
                 9_007_199_254_740_993_i64,
@@ -5932,6 +6423,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_ratio(
                 RmRatio {
@@ -5949,6 +6441,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -5963,6 +6456,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_i64(
                 7,
@@ -5977,6 +6471,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -5994,6 +6489,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -6008,6 +6504,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_i64(
                 7,
@@ -6022,6 +6519,7 @@ fn edelbaum_start_yaw_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_edelbaum_start_yaw_ratio(
                 RmRatio { num: 7, den: 1 },
@@ -6036,7 +6534,7 @@ fn edelbaum_start_yaw_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_edelbaum_start_yaw_f32(
@@ -6047,7 +6545,16 @@ fn edelbaum_start_yaw_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::low_thrust::edelbaum_start_yaw(
+        f32::from_bits(1088421888),
+        f32::from_bits(1088421888),
+        f32::from_bits(0),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -6101,6 +6608,7 @@ fn constant_acceleration_time_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_constant_acceleration_time_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -6114,6 +6622,7 @@ fn constant_acceleration_time_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_constant_acceleration_time_ratio(
                 RmRatio { num: 3, den: 1 },
@@ -6124,7 +6633,7 @@ fn constant_acceleration_time_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_constant_acceleration_time_f32(
@@ -6134,7 +6643,15 @@ fn constant_acceleration_time_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::low_thrust::constant_acceleration_time(
+        f32::from_bits(1077936128),
+        f32::from_bits(981668463),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -6209,6 +6726,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -6227,6 +6745,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_i64(
                 9_007_199_254_740_993_i64,
@@ -6242,6 +6761,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio {
@@ -6263,6 +6783,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -6281,6 +6802,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_i64(
                 0,
@@ -6296,6 +6818,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -6317,6 +6840,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -6335,6 +6859,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_i64(
                 0,
@@ -6350,6 +6875,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -6371,6 +6897,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -6386,6 +6913,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_i64(
                 0,
@@ -6401,6 +6929,7 @@ fn oberth_excess_speed_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_oberth_excess_speed_ratio(
                 RmRatio { num: 0, den: 1 },
@@ -6416,7 +6945,7 @@ fn oberth_excess_speed_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_oberth_excess_speed_f32(
@@ -6428,7 +6957,17 @@ fn oberth_excess_speed_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::low_thrust::oberth_excess_speed(
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+        f32::from_bits(1171963904),
+        f32::from_bits(1220714766),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -6493,6 +7032,7 @@ fn ground_track_shift_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_ground_track_shift_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -6509,6 +7049,7 @@ fn ground_track_shift_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_ground_track_shift_ratio(
                 RmRatio { num: 5400, den: 1 },
@@ -6519,7 +7060,7 @@ fn ground_track_shift_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_ground_track_shift_f32(
@@ -6529,7 +7070,15 @@ fn ground_track_shift_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::low_thrust::ground_track_shift(
+        f32::from_bits(1168687104),
+        f32::from_bits(949546304),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -6607,6 +7156,7 @@ fn repeat_ground_track_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_repeat_ground_track_semi_major_axis_ratio(
                 15,
@@ -6625,6 +7175,7 @@ fn repeat_ground_track_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_repeat_ground_track_semi_major_axis_i64(
                 15,
@@ -6640,6 +7191,7 @@ fn repeat_ground_track_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_repeat_ground_track_semi_major_axis_ratio(
                 15,
@@ -6661,6 +7213,7 @@ fn repeat_ground_track_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_repeat_ground_track_semi_major_axis_ratio(
                 15,
@@ -6679,6 +7232,7 @@ fn repeat_ground_track_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_repeat_ground_track_semi_major_axis_i64(
                 15,
@@ -6694,6 +7248,7 @@ fn repeat_ground_track_semi_major_axis_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_repeat_ground_track_semi_major_axis_ratio(
                 15,
@@ -6712,7 +7267,7 @@ fn repeat_ground_track_semi_major_axis_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_repeat_ground_track_semi_major_axis_f32(
@@ -6724,7 +7279,17 @@ fn repeat_ground_track_semi_major_axis_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::low_thrust::repeat_ground_track_semi_major_axis(
+        15,
+        1,
+        f32::from_bits(949546304),
+        f32::from_bits(1220714766),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -6770,6 +7335,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -6784,6 +7350,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_i64(
                 9_007_199_254_740_993_i64,
@@ -6798,6 +7365,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_ratio(
                 RmRatio {
@@ -6815,6 +7383,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -6829,6 +7398,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_i64(
                 1,
@@ -6843,6 +7413,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -6860,6 +7431,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -6874,6 +7446,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_i64(
                 1,
@@ -6888,6 +7461,7 @@ fn hohmann_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hohmann_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -6902,7 +7476,7 @@ fn hohmann_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f32>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_hohmann_f32(
@@ -6913,7 +7487,17 @@ fn hohmann_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<RmOrbitHohmann<f32>, _> = ricemath_orbit::maneuver::hohmann(
+        f32::from_bits(1065353216),
+        f32::from_bits(1073741824),
+        f32::from_bits(1065353216),
+    )
+    .map(Into::into);
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -6977,6 +7561,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -6992,6 +7577,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_i64(
                 9_007_199_254_740_993_i64,
@@ -7007,6 +7593,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio {
@@ -7025,6 +7612,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7040,6 +7628,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_i64(
                 1,
@@ -7055,6 +7644,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7073,6 +7663,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7088,6 +7679,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_i64(
                 1,
@@ -7103,6 +7695,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7121,6 +7714,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7136,6 +7730,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_i64(
                 1,
@@ -7151,6 +7746,7 @@ fn bielliptic_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_bielliptic_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7166,7 +7762,7 @@ fn bielliptic_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<RmOrbitBiElliptic<f32>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_bielliptic_f32(
@@ -7178,7 +7774,18 @@ fn bielliptic_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<RmOrbitBiElliptic<f32>, _> = ricemath_orbit::maneuver::bielliptic(
+        f32::from_bits(1065353216),
+        f32::from_bits(1077936128),
+        f32::from_bits(1073741824),
+        f32::from_bits(1065353216),
+    )
+    .map(Into::into);
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -7224,6 +7831,7 @@ fn plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_plane_change_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -7237,6 +7845,7 @@ fn plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_plane_change_i64(
                 9_007_199_254_740_993_i64,
@@ -7250,6 +7859,7 @@ fn plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_plane_change_ratio(
                 RmRatio {
@@ -7266,6 +7876,7 @@ fn plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_plane_change_ratio(
                 RmRatio { num: 15, den: 2 },
@@ -7279,6 +7890,7 @@ fn plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_plane_change_i64(
                 7,
@@ -7292,6 +7904,7 @@ fn plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_plane_change_ratio(
                 RmRatio { num: 15, den: 2 },
@@ -7305,7 +7918,7 @@ fn plane_change_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_plane_change_f32(
@@ -7315,7 +7928,15 @@ fn plane_change_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::maneuver::plane_change(
+        f32::from_bits(1089470464),
+        f32::from_bits(1036831949),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -7365,6 +7986,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -7379,6 +8001,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_i64(
                 9_007_199_254_740_993_i64,
@@ -7393,6 +8016,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_ratio(
                 RmRatio {
@@ -7410,6 +8034,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_ratio(
                 RmRatio { num: 3, den: 1 },
@@ -7424,6 +8049,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_i64(
                 3,
@@ -7438,6 +8064,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_ratio(
                 RmRatio { num: 3, den: 1 },
@@ -7455,6 +8082,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_ratio(
                 RmRatio { num: 3, den: 1 },
@@ -7469,6 +8097,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_i64(
                 3,
@@ -7483,6 +8112,7 @@ fn combined_plane_change_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_combined_plane_change_ratio(
                 RmRatio { num: 3, den: 1 },
@@ -7497,7 +8127,7 @@ fn combined_plane_change_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_combined_plane_change_f32(
@@ -7508,7 +8138,16 @@ fn combined_plane_change_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::maneuver::combined_plane_change(
+        f32::from_bits(1077936128),
+        f32::from_bits(1088421888),
+        f32::from_bits(0),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -7557,6 +8196,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -7571,6 +8211,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_i64(
                 9_007_199_254_740_993_i64,
@@ -7585,6 +8226,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_ratio(
                 RmRatio {
@@ -7602,6 +8244,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7616,6 +8259,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_i64(
                 1,
@@ -7630,6 +8274,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7647,6 +8292,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7661,6 +8307,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_i64(
                 1,
@@ -7675,6 +8322,7 @@ fn departure_delta_v_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_departure_delta_v_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7689,7 +8337,7 @@ fn departure_delta_v_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_departure_delta_v_f32(
@@ -7700,7 +8348,16 @@ fn departure_delta_v_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::maneuver::departure_delta_v(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -7764,6 +8421,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -7779,6 +8437,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_i64(
                 9_007_199_254_740_993_i64,
@@ -7794,6 +8453,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_ratio(
                 RmRatio {
@@ -7812,6 +8472,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7827,6 +8488,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_i64(
                 1,
@@ -7842,6 +8504,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7860,6 +8523,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7875,6 +8539,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_i64(
                 1,
@@ -7890,6 +8555,7 @@ fn phasing_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_phasing_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -7905,7 +8571,7 @@ fn phasing_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<RmOrbitHohmann<f32>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_phasing_f32(
@@ -7917,7 +8583,18 @@ fn phasing_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<RmOrbitHohmann<f32>, _> = ricemath_orbit::maneuver::phasing(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        2,
+        f32::from_bits(1065353216),
+    )
+    .map(Into::into);
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -7967,6 +8644,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -7981,6 +8659,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_i64(
                 9_007_199_254_740_993_i64,
@@ -7995,6 +8674,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_ratio(
                 RmRatio {
@@ -8012,6 +8692,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8026,6 +8707,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_i64(
                 1,
@@ -8040,6 +8722,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8057,6 +8740,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8071,6 +8755,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_i64(
                 1,
@@ -8085,6 +8770,7 @@ fn rendezvous_phase_angle_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_rendezvous_phase_angle_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8099,7 +8785,7 @@ fn rendezvous_phase_angle_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_rendezvous_phase_angle_f32(
@@ -8110,7 +8796,16 @@ fn rendezvous_phase_angle_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::maneuver::rendezvous_phase_angle(
+        f32::from_bits(1065353216),
+        f32::from_bits(1065353216),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -8178,6 +8873,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -8194,6 +8890,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_i64(
                 9_007_199_254_740_993_i64,
@@ -8210,6 +8907,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio {
@@ -8229,6 +8927,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8245,6 +8944,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_i64(
                 1,
@@ -8261,6 +8961,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8280,6 +8981,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8296,6 +8998,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_i64(
                 1,
@@ -8312,6 +9015,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8331,6 +9035,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8347,6 +9052,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_i64(
                 1,
@@ -8363,6 +9069,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8382,6 +9089,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8398,6 +9106,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_i64(
                 1,
@@ -8414,6 +9123,7 @@ fn universal_anomaly_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_universal_anomaly_ratio(
                 RmRatio { num: 1, den: 1 },
@@ -8430,7 +9140,7 @@ fn universal_anomaly_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_universal_anomaly_f32(
@@ -8443,7 +9153,18 @@ fn universal_anomaly_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::propagate::universal_anomaly(
+        f32::from_bits(1065353216),
+        f32::from_bits(0),
+        f32::from_bits(1065353216),
+        f32::from_bits(1073741824),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -8494,6 +9215,7 @@ fn cw_state_transition_forms() {
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cw_state_transition_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -8507,6 +9229,7 @@ fn cw_state_transition_forms() {
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cw_state_transition_i64(
                 9_007_199_254_740_993_i64,
@@ -8520,6 +9243,7 @@ fn cw_state_transition_forms() {
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cw_state_transition_ratio(
                 RmRatio {
@@ -8536,6 +9260,7 @@ fn cw_state_transition_forms() {
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cw_state_transition_ratio(
                 RmRatio {
@@ -8552,6 +9277,7 @@ fn cw_state_transition_forms() {
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cw_state_transition_i64(
                 0,
@@ -8565,6 +9291,7 @@ fn cw_state_transition_forms() {
     let mut out = core::mem::MaybeUninit::<[f64; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cw_state_transition_ratio(
                 RmRatio {
@@ -8581,7 +9308,7 @@ fn cw_state_transition_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<[f32; 36]>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_cw_state_transition_f32(
@@ -8591,7 +9318,14 @@ fn cw_state_transition_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<[f32; 36], _> =
+        ricemath_orbit::relative::cw_state_transition(f32::from_bits(982785154), f32::from_bits(0))
+            .map(|m| RmOrbitMatrix6::from(m).m);
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -8636,6 +9370,7 @@ fn hill_drift_per_orbit_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hill_drift_per_orbit_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -8648,6 +9383,7 @@ fn hill_drift_per_orbit_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hill_drift_per_orbit_i64(
                 9_007_199_254_740_993_i64,
@@ -8660,6 +9396,7 @@ fn hill_drift_per_orbit_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hill_drift_per_orbit_ratio(
                 RmRatio {
@@ -8672,7 +9409,7 @@ fn hill_drift_per_orbit_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_hill_drift_per_orbit_f32(
@@ -8681,7 +9418,13 @@ fn hill_drift_per_orbit_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> =
+        ricemath_orbit::relative::hill_drift_per_orbit(f32::from_bits(1065353216));
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -8734,6 +9477,7 @@ fn hill_drift_rate_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hill_drift_rate_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -8747,6 +9491,7 @@ fn hill_drift_rate_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_hill_drift_rate_ratio(
                 RmRatio { num: 1, den: 1000 },
@@ -8757,7 +9502,7 @@ fn hill_drift_rate_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_hill_drift_rate_f32(
@@ -8767,7 +9512,15 @@ fn hill_drift_rate_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::relative::hill_drift_rate(
+        f32::from_bits(981668463),
+        f32::from_bits(1092616192),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -8811,6 +9564,7 @@ fn stumpff_c2_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_stumpff_c2_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -8823,6 +9577,7 @@ fn stumpff_c2_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_stumpff_c2_i64(
                 9_007_199_254_740_993_i64,
@@ -8835,6 +9590,7 @@ fn stumpff_c2_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_stumpff_c2_ratio(
                 RmRatio {
@@ -8847,12 +9603,17 @@ fn stumpff_c2_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_stumpff_c2_f32(f32::from_bits(0), out.as_mut_ptr(), core::ptr::null_mut())
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::stumpff::stumpff_c2(f32::from_bits(0));
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -8896,6 +9657,7 @@ fn stumpff_c3_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_stumpff_c3_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -8908,6 +9670,7 @@ fn stumpff_c3_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_stumpff_c3_i64(
                 9_007_199_254_740_993_i64,
@@ -8920,6 +9683,7 @@ fn stumpff_c3_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_stumpff_c3_ratio(
                 RmRatio {
@@ -8932,12 +9696,17 @@ fn stumpff_c3_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_stumpff_c3_f32(f32::from_bits(0), out.as_mut_ptr(), core::ptr::null_mut())
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::stumpff::stumpff_c3(f32::from_bits(0));
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -8990,6 +9759,7 @@ fn cr3bp_mass_ratio_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_mass_ratio_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -9003,6 +9773,7 @@ fn cr3bp_mass_ratio_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_mass_ratio_ratio(
                 RmRatio { num: 81, den: 1 },
@@ -9013,7 +9784,7 @@ fn cr3bp_mass_ratio_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_cr3bp_mass_ratio_f32(
@@ -9023,7 +9794,15 @@ fn cr3bp_mass_ratio_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::three_body::cr3bp_mass_ratio(
+        f32::from_bits(1117913088),
+        f32::from_bits(1065353216),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -9076,6 +9855,7 @@ fn lagrange_points_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitLagrange<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_lagrange_points_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -9088,6 +9868,7 @@ fn lagrange_points_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitLagrange<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_lagrange_points_i64(
                 9_007_199_254_740_993_i64,
@@ -9100,6 +9881,7 @@ fn lagrange_points_forms() {
     let mut out = core::mem::MaybeUninit::<RmOrbitLagrange<f64>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_lagrange_points_ratio(
                 RmRatio {
@@ -9112,7 +9894,7 @@ fn lagrange_points_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<RmOrbitLagrange<f32>>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_lagrange_points_f32(
@@ -9121,7 +9903,13 @@ fn lagrange_points_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<RmOrbitLagrange<f32>, _> =
+        ricemath_orbit::three_body::lagrange_points(f32::from_bits(1011290944)).map(Into::into);
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -9186,6 +9974,7 @@ fn cr3bp_angular_rate_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_angular_rate_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -9202,6 +9991,7 @@ fn cr3bp_angular_rate_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_angular_rate_i64(
                 9_007_199_254_740_993_i64,
@@ -9215,6 +10005,7 @@ fn cr3bp_angular_rate_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_angular_rate_ratio(
                 RmRatio {
@@ -9234,6 +10025,7 @@ fn cr3bp_angular_rate_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_angular_rate_ratio(
                 RmRatio {
@@ -9250,6 +10042,7 @@ fn cr3bp_angular_rate_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_angular_rate_i64(
                 400000000000000,
@@ -9263,6 +10056,7 @@ fn cr3bp_angular_rate_forms() {
     let mut out = core::mem::MaybeUninit::<f64>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_angular_rate_ratio(
                 RmRatio {
@@ -9279,7 +10073,7 @@ fn cr3bp_angular_rate_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_cr3bp_angular_rate_f32(
@@ -9289,7 +10083,15 @@ fn cr3bp_angular_rate_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::three_body::cr3bp_angular_rate(
+        f32::from_bits(1471538721),
+        f32::from_bits(1303845632),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -9342,6 +10144,7 @@ fn cr3bp_time_to_si_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_time_to_si_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -9355,6 +10158,7 @@ fn cr3bp_time_to_si_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_time_to_si_ratio(
                 RmRatio { num: 2, den: 1 },
@@ -9365,7 +10169,7 @@ fn cr3bp_time_to_si_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_cr3bp_time_to_si_f32(
@@ -9375,7 +10179,15 @@ fn cr3bp_time_to_si_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::three_body::cr3bp_time_to_si(
+        f32::from_bits(1073741824),
+        f32::from_bits(1056964608),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
 
 #[test]
@@ -9428,6 +10240,7 @@ fn cr3bp_time_from_si_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_time_from_si_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -9441,6 +10254,7 @@ fn cr3bp_time_from_si_forms() {
     let mut out = core::mem::MaybeUninit::<RmRatio>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     assert_ne!(
+        // SAFETY: writable output storage and null detail satisfy the ABI.
         unsafe {
             rm_orbit_cr3bp_time_from_si_ratio(
                 RmRatio { num: 4, den: 1 },
@@ -9451,7 +10265,7 @@ fn cr3bp_time_from_si_forms() {
         },
         0
     );
-    let mut out = core::mem::MaybeUninit::uninit();
+    let mut out = core::mem::MaybeUninit::<f32>::uninit();
     // SAFETY: output is aligned and writable; null detail is permitted.
     let status = unsafe {
         rm_orbit_cr3bp_time_from_si_f32(
@@ -9461,5 +10275,13 @@ fn cr3bp_time_from_si_forms() {
             core::ptr::null_mut(),
         )
     };
-    assert!(status == 0 || status == RM_ORBIT_NO_VALUE);
+    let expected: Result<f32, _> = ricemath_orbit::three_body::cr3bp_time_from_si(
+        f32::from_bits(1082130432),
+        f32::from_bits(1056964608),
+    );
+    let expected = expected.unwrap();
+    assert_eq!(status, 0);
+    // SAFETY: success initialized the output.
+    let actual = unsafe { out.assume_init() };
+    assert_eq!(format!("{actual:?}"), format!("{expected:?}"));
 }
