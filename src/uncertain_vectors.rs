@@ -6,9 +6,9 @@
 //! (see `numeric_slope`); `scale_u` uses the one-line derivative.
 
 use crate::numeric_slope::std_devs;
-use crate::uncertain::{Measured, Uncertain, UncertainError};
 use crate::relative::{cw_propagate, cw_two_impulse};
 use crate::three_body::{cr3bp_acceleration, jacobi_constant};
+use crate::uncertain::{Measured, Uncertain, UncertainError};
 use crate::vector::scale;
 
 /// Splits 3-vectors of measured values into values and standard deviations.
@@ -34,7 +34,7 @@ fn join<const M: usize>(
     out
 }
 
-/// [`scale`](crate::vector::scale) for measured inputs: `s a`, with `u_i^2 = (a_i u_s)^2 + (s u_a)^2`.
+/// [`scale`] for measured inputs: `s a`, with `u_i^2 = (a_i u_s)^2 + (s u_a)^2`.
 ///
 /// The value is the plain result, bit for bit.
 ///
@@ -71,7 +71,7 @@ pub fn scale_u(
     Ok(out)
 }
 
-/// [`jacobi_constant`](crate::three_body::jacobi_constant) for measured inputs.
+/// [`jacobi_constant`] for measured inputs.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
@@ -114,7 +114,7 @@ pub fn jacobi_constant_u(
     })
 }
 
-/// [`cr3bp_acceleration`](crate::three_body::cr3bp_acceleration) for measured inputs.
+/// [`cr3bp_acceleration`] for measured inputs.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
@@ -144,9 +144,7 @@ pub fn cr3bp_acceleration_u(
     let x = [rv[0], rv[1], rv[2], vv[0], vv[1], vv[2], m.value()];
     let u = [rs[0], rs[1], rs[2], vs[0], vs[1], vs[2], m.std_dev()];
     let names = ["r", "r", "r", "v", "v", "v", "m"];
-    let f = |y: &[f64; 7]| {
-        cr3bp_acceleration([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6]).ok()
-    };
+    let f = |y: &[f64; 7]| cr3bp_acceleration([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6]).ok();
     let (spread, warning) = std_devs(f, &names, &x, &u)?;
     Ok(join(plain, spread, warning))
 }
@@ -191,7 +189,7 @@ fn relative_pair(
     Ok(join(value, spread, warning))
 }
 
-/// [`cw_propagate`](crate::relative::cw_propagate) for measured inputs: position then velocity.
+/// [`cw_propagate`] for measured inputs: position then velocity.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
@@ -227,7 +225,7 @@ pub fn cw_propagate_u(
     })
 }
 
-/// [`cw_two_impulse`](crate::relative::cw_two_impulse) for measured inputs: the two velocity changes.
+/// [`cw_two_impulse`] for measured inputs: the two velocity changes.
 ///
 /// # Errors
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
