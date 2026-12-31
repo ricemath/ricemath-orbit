@@ -4,3 +4,4 @@
 - Verify with --check (no list) and sha256; skip full gate (too long).
 - wrote tools/gen_number_forms.py; checking sha and --check
 - added gate part, AGENTS section, CHANGELOG.d part; check passes. next: commit
+- lint checks pass (ruff baseline, check_lints, parts); committing
