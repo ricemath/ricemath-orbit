@@ -9,7 +9,12 @@ extern "C" {
  * Positions start at zero; input struct fields count as their struct argument. Kinds: 0 ok,
  * 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic, 6 unknown_error.
  * Direction: 0 prograde, 1 retrograde. Units: L, t, mu in L^3 / t^2; angles radians.
- * Success writes *out; errors leave out untouched. out may equal an input struct of the same type.
+ * Scalar success writes *out; scalar errors leave out untouched. out may equal an input struct.
+ * Batch calls: each input pointer has a uint64_t length; out_len is the result length.
+ * All lengths must match; length errors leave out untouched and set expected/found in detail.
+ * Scalar row errors write NaN and continue; detail.index identifies the first failed row.
+ * Empty batch buffers may be NULL; nonempty buffers must be valid and aligned.
+ * Batch output and detail must be disjoint from every input and each other.
  * Null required inputs/outputs give null_pointer; others must be valid and aligned. Arrays: 3.
  * Null detail is allowed, never null_pointer; success zeros it. detail must not overlap other args.
  * One detail per active call; no state. Concurrent calls allowed. Static strings: never free.

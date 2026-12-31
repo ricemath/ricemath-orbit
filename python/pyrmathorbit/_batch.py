@@ -12,6 +12,9 @@ from ._native import PROTOTYPES, ErrorDetail
 def view(value: object, *, writable: bool = False) -> memoryview:
     """Check a one-dimensional native double buffer, preserving strided views."""
     result = memoryview(value)
+    native = "<d" if sys.byteorder == "little" else ">d"
+    if result.c_contiguous and result.format == native:
+        result = result.cast("B").cast("d")
     if (
         result.ndim != 1
         or result.itemsize != 8
