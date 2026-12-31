@@ -133,7 +133,9 @@ fn singular_and_body_edges<T: Float>() {
     let tiny = T::MIN_POSITIVE * T::EPSILON;
     for da in [tiny, -tiny, T::MIN_POSITIVE, -T::MIN_POSITIVE] {
         let drift = hill_drift_per_orbit(da).unwrap();
-        assert!(drift.is_finite() && drift * da <= T::ZERO);
+        assert!(drift.is_finite());
+        assert_eq!(drift < T::ZERO, da > T::ZERO);
+        assert!(drift.abs() >= da.abs());
         assert!(hill_drift_rate(T::ONE, da).unwrap().is_finite());
     }
     for da in [T::MAX, -T::MAX] {
