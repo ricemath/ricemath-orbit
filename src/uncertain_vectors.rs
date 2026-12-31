@@ -1,0 +1,237 @@
+//! Forms with uncertainty for functions that take or give 3-vectors.
+//!
+//! Each `_u` form takes one [`Measured`] for each real input and gives one [`Uncertain`] for each real
+//! output. The inputs are independent. The value is the plain result, bit for bit. The standard
+//! deviation is the first-order rule with slopes by central differences that are checked from both sides
+//! (see `numeric_slope`); `scale_u` uses the one-line derivative.
+
+use crate::numeric_slope::std_devs;
+use crate::uncertain::{Measured, Uncertain, UncertainError};
+use crate::{relative, three_body, vector};
+
+/// Splits 3-vectors of measured values into values and standard deviations.
+fn split<const N: usize>(parts: [Measured<f64>; N]) -> ([f64; N], [f64; N]) {
+    (parts.map(|p| p.value()), parts.map(|p| p.std_dev()))
+}
+
+/// Joins values and standard deviations, with the warning on the first output only.
+fn join<const M: usize>(
+    value: [f64; M],
+    spread: [f64; M],
+    warning: Option<crate::uncertain::Warning>,
+) -> [Uncertain<f64>; M] {
+    let mut out = [Uncertain {
+        value: 0.0,
+        std_dev: 0.0,
+        warning,
+    }; M];
+    for ((o, v), d) in out.iter_mut().zip(value).zip(spread) {
+        o.value = v;
+        o.std_dev = d;
+    }
+    out
+}
+
+/// [`scale`](crate::vector::scale) for measured inputs: `s a`, with `u_i^2 = (a_i u_s)^2 + (s u_a)^2`.
+///
+/// The value is the plain result, bit for bit.
+///
+/// # Errors
+/// None in practice; the type keeps the shape of the other `_u` forms.
+///
+/// # Usage
+/// ```
+/// use ricemath_orbit::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let a = [m(0.0, 0.0), m(7.5, 0.01), m(-0.5, 0.01)];
+/// let r = ricemath_orbit::uncertain_vectors::scale_u(m(10.0, 0.1), a).unwrap();
+/// assert!(r[1].std_dev > 0.0);
+/// ```
+pub fn scale_u(
+    s: Measured<f64>,
+    a: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError> {
+    let plain = vector::scale(s.value(), a.map(|p| p.value()));
+    let mut out = [Uncertain {
+        value: 0.0,
+        std_dev: 0.0,
+        warning: None,
+    }; 3];
+    for ((o, v), p) in out.iter_mut().zip(plain).zip(a) {
+        o.value = v;
+        o.std_dev = libm::hypot(p.value() * s.std_dev(), s.value() * p.std_dev());
+    }
+    Ok(out)
+}
+
+/// [`jacobi_constant`](crate::three_body::jacobi_constant) for measured inputs.
+///
+/// # Errors
+/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+///
+/// # Usage
+/// ```
+/// use ricemath_orbit::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = [m(0.5, 0.001), m(0.1, 0.001), m(0.0, 0.0)];
+/// let v = [m(0.0, 0.001), m(0.5, 0.001), m(0.0, 0.0)];
+/// let c = ricemath_orbit::uncertain_vectors::jacobi_constant_u(r, v, m(0.01215, 1e-5)).unwrap();
+/// assert!(c.std_dev > 0.0);
+/// ```
+pub fn jacobi_constant_u(
+    r: [Measured<f64>; 3],
+    v: [Measured<f64>; 3],
+    m: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    let (rv, rs) = split(r);
+    let (vv, vs) = split(v);
+    let plain = three_body::jacobi_constant(rv, vv, m.value())?;
+    let x = [rv[0], rv[1], rv[2], vv[0], vv[1], vv[2], m.value()];
+    let u = [rs[0], rs[1], rs[2], vs[0], vs[1], vs[2], m.std_dev()];
+    let names = ["r", "r", "r", "v", "v", "v", "m"];
+    let f = |y: &[f64; 7]| {
+        three_body::jacobi_constant([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6])
+            .ok()
+            .map(|c| [c])
+    };
+    let (spread, warning) = std_devs(f, &names, &x, &u)?;
+    Ok(Uncertain {
+        value: plain,
+        std_dev: spread[0],
+        warning,
+    })
+}
+
+/// [`cr3bp_acceleration`](crate::three_body::cr3bp_acceleration) for measured inputs.
+///
+/// # Errors
+/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+///
+/// # Usage
+/// ```
+/// use ricemath_orbit::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = [m(0.5, 0.001), m(0.1, 0.001), m(0.0, 0.0)];
+/// let v = [m(0.0, 0.001), m(0.5, 0.001), m(0.0, 0.0)];
+/// let a = ricemath_orbit::uncertain_vectors::cr3bp_acceleration_u(r, v, m(0.01215, 1e-5)).unwrap();
+/// assert!(a[0].std_dev > 0.0);
+/// ```
+pub fn cr3bp_acceleration_u(
+    r: [Measured<f64>; 3],
+    v: [Measured<f64>; 3],
+    m: Measured<f64>,
+) -> Result<[Uncertain<f64>; 3], UncertainError> {
+    let (rv, rs) = split(r);
+    let (vv, vs) = split(v);
+    let plain = three_body::cr3bp_acceleration(rv, vv, m.value())?;
+    let x = [rv[0], rv[1], rv[2], vv[0], vv[1], vv[2], m.value()];
+    let u = [rs[0], rs[1], rs[2], vs[0], vs[1], vs[2], m.std_dev()];
+    let names = ["r", "r", "r", "v", "v", "v", "m"];
+    let f = |y: &[f64; 7]| {
+        three_body::cr3bp_acceleration([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6]).ok()
+    };
+    let (spread, warning) = std_devs(f, &names, &x, &u)?;
+    Ok(join(plain, spread, warning))
+}
+
+/// Shared body of the two Clohessy-Wiltshire forms: the result is two 3-vectors.
+fn relative_pair(
+    plain: ([f64; 3], [f64; 3]),
+    r0: [Measured<f64>; 3],
+    v0: [Measured<f64>; 3],
+    n: Measured<f64>,
+    t: Measured<f64>,
+    g: impl Fn(&[f64; 8]) -> Option<([f64; 3], [f64; 3])>,
+) -> Result<[Uncertain<f64>; 6], UncertainError> {
+    let (rv, rs) = split(r0);
+    let (vv, vs) = split(v0);
+    let x = [
+        rv[0],
+        rv[1],
+        rv[2],
+        vv[0],
+        vv[1],
+        vv[2],
+        n.value(),
+        t.value(),
+    ];
+    let u = [
+        rs[0],
+        rs[1],
+        rs[2],
+        vs[0],
+        vs[1],
+        vs[2],
+        n.std_dev(),
+        t.std_dev(),
+    ];
+    let names = ["r0", "r0", "r0", "v0", "v0", "v0", "n", "t"];
+    let f = |y: &[f64; 8]| g(y).map(|(a, b)| [a[0], a[1], a[2], b[0], b[1], b[2]]);
+    let (spread, warning) = std_devs(f, &names, &x, &u)?;
+    let value = [
+        plain.0[0], plain.0[1], plain.0[2], plain.1[0], plain.1[1], plain.1[2],
+    ];
+    Ok(join(value, spread, warning))
+}
+
+/// [`cw_propagate`](crate::relative::cw_propagate) for measured inputs: position then velocity.
+///
+/// # Errors
+/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+///
+/// # Usage
+/// ```
+/// use ricemath_orbit::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r0 = [m(100.0, 0.1), m(-250.0, 0.1), m(40.0, 0.1)];
+/// let v0 = [m(0.2, 0.001), m(-0.1, 0.001), m(0.05, 0.001)];
+/// let s = ricemath_orbit::uncertain_vectors::cw_propagate_u(r0, v0, m(0.00113, 1e-6), m(1700.0, 1.0)).unwrap();
+/// assert!(s[0].std_dev > 0.0);
+/// ```
+pub fn cw_propagate_u(
+    r0: [Measured<f64>; 3],
+    v0: [Measured<f64>; 3],
+    n: Measured<f64>,
+    t: Measured<f64>,
+) -> Result<[Uncertain<f64>; 6], UncertainError> {
+    let plain = relative::cw_propagate(
+        r0.map(|p| p.value()),
+        v0.map(|p| p.value()),
+        n.value(),
+        t.value(),
+    )?;
+    relative_pair(plain, r0, v0, n, t, |y| {
+        relative::cw_propagate([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).ok()
+    })
+}
+
+/// [`cw_two_impulse`](crate::relative::cw_two_impulse) for measured inputs: the two velocity changes.
+///
+/// # Errors
+/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+///
+/// # Usage
+/// ```
+/// use ricemath_orbit::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r0 = [m(100.0, 0.1), m(0.0, 0.1), m(0.0, 0.0)];
+/// let v0 = [m(0.0, 0.001), m(0.0, 0.001), m(0.0, 0.0)];
+/// let s = ricemath_orbit::uncertain_vectors::cw_two_impulse_u(r0, v0, m(0.0011, 1e-6), m(2000.0, 1.0)).unwrap();
+/// assert!(s[0].std_dev >= 0.0);
+/// ```
+pub fn cw_two_impulse_u(
+    r0: [Measured<f64>; 3],
+    v0: [Measured<f64>; 3],
+    n: Measured<f64>,
+    tof: Measured<f64>,
+) -> Result<[Uncertain<f64>; 6], UncertainError> {
+    let plain = relative::cw_two_impulse(
+        r0.map(|p| p.value()),
+        v0.map(|p| p.value()),
+        n.value(),
+        tof.value(),
+    )?;
+    relative_pair(plain, r0, v0, n, tof, |y| {
+        relative::cw_two_impulse([y[0], y[1], y[2]], [y[3], y[4], y[5]], y[6], y[7]).ok()
+    })
+}
