@@ -12,8 +12,8 @@ use ricemath_orbit::{Error, Float, State};
 /// Given an unchecked statement, when follow-ups are read, then its disposition names evidence and a limit.
 #[test]
 fn every_unchecked_statement_has_a_repair_disposition() {
-    let report = include_str!("../docs/sverif/report.md");
-    let followups = include_str!("../docs/sverif/followups.md");
+    let report = include_str!("../../docs/sverif/report.md");
+    let followups = include_str!("../../docs/sverif/followups.md");
     for line in report.lines().filter(|line| line.starts_with("| D")) {
         let fields: Vec<_> = line.split('|').map(str::trim).collect();
         if matches!(fields.get(2), Some(&"SKIPPED" | &"no")) {
@@ -159,10 +159,10 @@ fn singular_times_body_positions_and_drift_extremes() {
 #[test]
 fn binding_guides_state_precision_and_provenance() {
     for guide in [
-        include_str!("../docs/c-api.md"),
-        include_str!("../docs/wasm.md"),
-        include_str!("../docs/python.md"),
-        include_str!("../docs/go.md"),
+        include_str!("../../docs/c-api.md"),
+        include_str!("../../docs/wasm.md"),
+        include_str!("../../docs/python.md"),
+        include_str!("../../docs/go.md"),
     ] {
         assert!(guide.contains("## Numerical precision and provenance"));
         assert!(guide.contains("read: none"));
