@@ -241,6 +241,11 @@ int32_t rm_orbit_tle_checksum(const char *line, uint64_t len, uint8_t *out, rm_o
 int32_t rm_orbit_parse_tle(const char *line1, uint64_t len1, const char *line2, uint64_t len2, rm_orbit_tle *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_sgp4_init(const rm_orbit_tle *tle, int32_t gravity, rm_orbit_sgp4 *out, rm_orbit_error_detail *detail);
 int32_t rm_orbit_sgp4_propagate(const rm_orbit_sgp4 *model, double minutes, rm_orbit_state *out, rm_orbit_error_detail *detail);
+/* anomaly/kepler: L, t, velocities L/t; angles radians; rates radians/t. */
+int32_t rm_orbit_eccentric_from_mean_batch(const double *mean_anomaly, uint64_t mean_anomaly_len, const double *e, uint64_t e_len, double *out, uint64_t out_len, rm_orbit_error_detail *detail);
+int32_t rm_orbit_true_from_mean_batch(const double *mean_anomaly, uint64_t mean_anomaly_len, const double *e, uint64_t e_len, double *out, uint64_t out_len, rm_orbit_error_detail *detail);
+int32_t rm_orbit_stumpff_c2_batch(const double *psi, uint64_t psi_len, double *out, uint64_t out_len, rm_orbit_error_detail *detail);
+int32_t rm_orbit_cr3bp_angular_rate_batch(const double *mu_total, uint64_t mu_total_len, const double *a, uint64_t a_len, double *out, uint64_t out_len, rm_orbit_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

@@ -192,6 +192,8 @@ def structures(source: str) -> list[str]:
 
 
 TEMPLATES = [
+    ("$a: *const f64, $alen: u64, $($b: *const f64, $blen: u64,)? "
+     "out: *mut f64, out_len: u64, detail: *mut RmOrbitErrorDetail,"),
     "$($arg: $t,)+ out: *mut $t, detail: *mut RmOrbitErrorDetail",
     ("$($pointer: *const $input<$t>,)* $($arg: $t,)* "
      "out: *mut $result<$t>, detail: *mut RmOrbitErrorDetail"),
@@ -205,7 +207,7 @@ def macro_exports(shape: str, raw: str) -> list[tuple[str, str, str, str]]:
     parts = split(raw)
     if shape == "lambert_export":
         name, scalar = parts
-        return [(name, TEMPLATES[2].replace("$t", scalar), "i32", "Lambert: L, t, L/t.")]
+        return [(name, TEMPLATES[3].replace("$t", scalar), "i32", "Lambert: L, t, L/t.")]
     if shape not in {"one", "two", "many", "structured"}:
         raise ValueError(shape)
     doc, name64, name32, _core, *rest = parts
@@ -297,9 +299,9 @@ def plain_exports(
         name, _core, *columns = split(match[1])
         args = []
         for column, length in zip(columns[::2], columns[1::2], strict=True):
-            args.extend([f"const double *{column}", f"uint64_t {length}"])
-        args.extend(["double *out", "uint64_t out_len", "rm_orbit_error_detail *detail"])
-        return [(name, "int32_t", ", ".join(args), "")]
+            args.extend([f"{column}: *const f64", f"{length}: u64"])
+        args.extend(["out: *mut f64", "out_len: u64", "detail: *mut RmOrbitErrorDetail"])
+        return [(name, ", ".join(args), "i32", "")]
     return [e for e in line_exports(number, line, sigs) if e[0] not in OPTIONAL_HEADER]
 
 

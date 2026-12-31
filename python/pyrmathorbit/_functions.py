@@ -9,6 +9,7 @@ from inspect import Parameter, Signature
 from pathlib import Path
 from typing import Any
 
+from ._batch import EXPORTS as BATCH
 from ._errors import ERRORS, OrbitError, check
 from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
 from ._tle import CUSTOM, Sgp4, Tle
@@ -135,8 +136,9 @@ PUBLIC = {
 EXPORTS = {
     name: factory(name, params, output)
     for name, (params, output) in DECLARATIONS.items()
-    if name.removesuffix("_f32") in PUBLIC and name not in CUSTOM and name not in MATRICES
+    if name.removesuffix("_f32") in PUBLIC and name not in CUSTOM and name not in MATRICES and name not in BATCH
 }
+EXPORTS.update(BATCH)
 EXPORTS.update(MATRICES)
 EXPORTS.update(CUSTOM)
 EXPORTS.update(MeasuredTuple=MeasuredTuple, NearLimitWarning=NearLimitWarning)
