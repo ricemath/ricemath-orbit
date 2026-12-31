@@ -100,8 +100,8 @@ fn singular_and_body_edges<T: Float>() {
         assert!(matches!(cw_two_impulse([T::ONE; 3], [T::ZERO; 3], T::ONE, time), Err(Error::NoValue { .. })));
     }
     for body in [[-half, T::ZERO, T::ZERO], [half, T::ZERO, T::ZERO]] {
-        assert!(matches!(cr3bp_acceleration(body, [T::ZERO; 3], half), Err(Error::NoValue { .. })));
-        assert!(matches!(jacobi_constant(body, [T::ZERO; 3], half), Err(Error::NoValue { .. })));
+        assert!(matches!(cr3bp_acceleration(body, [T::ZERO; 3], half), Err(Error::InvalidInput { name: "r", .. })));
+        assert!(matches!(jacobi_constant(body, [T::ZERO; 3], half), Err(Error::InvalidInput { name: "r", .. })));
     }
     let tiny = T::MIN_POSITIVE * T::EPSILON;
     for da in [tiny, -tiny, T::MIN_POSITIVE, -T::MIN_POSITIVE] {
