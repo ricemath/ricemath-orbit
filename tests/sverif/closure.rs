@@ -382,7 +382,7 @@ fn oddness_and_turns<T: Float>() {
                 }
             }
         }
-        hyperbolic_oddness(angle, &check);
+        hyperbolic_oddness(angle, check);
         check(
             kepler::true_from_parabolic_mean(angle).unwrap(),
             kepler::true_from_parabolic_mean(-angle).unwrap(),
