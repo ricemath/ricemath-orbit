@@ -121,3 +121,45 @@ fn singular_times_body_positions_and_drift_extremes() {
     singular_and_body_edges::<f32>();
     singular_and_body_edges::<f64>();
 }
+
+/// Given binding guides, when their shared numerical contract is read, then precision and provenance are explicit.
+#[test]
+fn binding_guides_state_precision_and_provenance() {
+    for guide in [
+        include_str!("../docs/c-api.md"),
+        include_str!("../docs/wasm.md"),
+        include_str!("../docs/python.md"),
+        include_str!("../docs/go.md"),
+    ] {
+        assert!(guide.contains("## Numerical precision and provenance"));
+        assert!(guide.contains("read: none"));
+        assert!(guide.contains("locator: missing"));
+        assert!(guide.contains("docs/methods/"));
+    }
+}
+
+/// Given a circular orbit, when all four Lagrange coefficients are reconstructed, then analytic rotation and unit determinant agree.
+#[test]
+fn circular_lagrange_coefficients_match_analytic_rotation() {
+    use ricemath_orbit::{propagate, universal_anomaly};
+    let state = State { r: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+    for time in [-2.0_f64, -0.1, 0.0, 0.1, 2.0] {
+        let chi = universal_anomaly(1.0, 0.0, 1.0, time, 1.0).unwrap();
+        let psi = chi * chi;
+        let c2 = ricemath_orbit::stumpff_c2(psi).unwrap();
+        let c3 = ricemath_orbit::stumpff_c3(psi).unwrap();
+        let f = 1.0 - psi * c2;
+        let g = time - chi * psi * c3;
+        let fdot = chi * (psi * c3 - 1.0);
+        let gdot = 1.0 - psi * c2;
+        let expected = [time.cos(), time.sin(), -time.sin(), time.cos()];
+        let actual = [f, g, fdot, gdot];
+        let end = propagate(state, time, 1.0).unwrap();
+        for ((got, want), component) in actual.into_iter().zip(expected).zip([end.r[0], end.r[1], end.v[0], end.v[1]]) {
+            // Unit radius and rate give unit scales; 64 rounding units cover series evaluation.
+            assert!((got - want).abs() <= 64.0 * f64::EPSILON);
+            assert!((component - want).abs() <= 64.0 * f64::EPSILON);
+        }
+        assert!((f * gdot - fdot * g - 1.0).abs() <= 64.0 * f64::EPSILON);
+    }
+}
