@@ -293,7 +293,7 @@ def aggregate_float_test(row: dict[str, str], export: tuple[str, str, str, str])
             declarations.append(f"let abi{i}: {target} = {convert};")
             call.append(f"&raw const abi{i}")
         elif kind == "Direction":
-            call.append(f"if {name} == Direction::Prograde {{ 0 }} else {{ 1 }}")
+            call.append(f"i32::from({name} != Direction::Prograde)")
         elif kind == "bool":
             call.append(f"i32::from({name})")
         else:

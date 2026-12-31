@@ -7922,7 +7922,7 @@ fn lambert_aggregate_f32_example() {
             &raw const abi1,
             input2,
             input3,
-            if input4 == Direction::Prograde { 0 } else { 1 },
+            i32::from(input4 != Direction::Prograde),
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -7967,7 +7967,7 @@ fn lambert_multi_aggregate_f32_example() {
             &raw const abi1,
             input2,
             input3,
-            if input4 == Direction::Prograde { 0 } else { 1 },
+            i32::from(input4 != Direction::Prograde),
             input5,
             i32::from(input6),
             out.as_mut_ptr(),
@@ -8012,7 +8012,7 @@ fn lambert_min_energy_aggregate_f32_example() {
             &raw const abi0,
             &raw const abi1,
             input2,
-            if input3 == Direction::Prograde { 0 } else { 1 },
+            i32::from(input3 != Direction::Prograde),
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -8054,7 +8054,7 @@ fn lambert_parabolic_time_aggregate_f32_example() {
             &raw const abi0,
             &raw const abi1,
             input2,
-            if input3 == Direction::Prograde { 0 } else { 1 },
+            i32::from(input3 != Direction::Prograde),
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -8097,7 +8097,7 @@ fn lambert_izzo_aggregate_f32_example() {
             &raw const abi1,
             input2,
             input3,
-            if input4 == Direction::Prograde { 0 } else { 1 },
+            i32::from(input4 != Direction::Prograde),
             out.as_mut_ptr(),
             core::ptr::null_mut(),
         )
@@ -8143,7 +8143,7 @@ fn lambert_izzo_multi_aggregate_f32_example() {
             &raw const abi1,
             input2,
             input3,
-            if input4 == Direction::Prograde { 0 } else { 1 },
+            i32::from(input4 != Direction::Prograde),
             input5,
             i32::from(input6),
             out.as_mut_ptr(),

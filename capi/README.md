@@ -38,4 +38,3 @@ Functions with floating-point struct or array inputs keep their existing forms:
 the ABI has no ratio/integer layout or conversion buffer for those inputs.
 The [exclusion list](../docs/c-number-form-exclusions.md) names these functions and their
 reasons. A dash in the shared list also means that form is absent.
-
