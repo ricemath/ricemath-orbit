@@ -324,8 +324,8 @@ SEXP rmo_parse_tle(SEXP line1, SEXP line2)
     SEXP labels = PROTECT(Rf_allocVector(STRSXP, 17));
     for (int k = 0; k < 17; k++) SET_STRING_ELT(labels, k, Rf_mkChar(names[k]));
     for (int k = 0; k < 15; k++) SET_VECTOR_ELT(value, k, Rf_ScalarReal(numbers[k]));
-    SET_VECTOR_ELT(value, 15, Rf_ScalarString(Rf_mkCharLen((const char *)&out.classification, 1)));
-    SET_VECTOR_ELT(value, 16, Rf_ScalarString(Rf_mkCharLen((const char *)out.designator, 8)));
+    SET_VECTOR_ELT(value, 15, Rf_ScalarString(Rf_mkCharLen(status == 0 ? (const char *)&out.classification : "", status == 0 ? 1 : 0)));
+    SET_VECTOR_ELT(value, 16, Rf_ScalarString(Rf_mkCharLen(status == 0 ? (const char *)out.designator : "", status == 0 ? 8 : 0)));
     Rf_setAttrib(value, R_NamesSymbol, labels);
     SEXP reply = rmo_tle_result(status, detail, value);
     UNPROTECT(2);

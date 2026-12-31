@@ -48,3 +48,25 @@ test_that("TLE wrappers validate types and report native details", {
   tle$satnum <- -1
   expect_error(sgp4_init(tle), "satnum")
 })
+
+# Given published SGP4 input rows, when initialized, then a deterministic model is returned.
+test_that("SGP4 initialization replays published inputs", {
+  rows <- readLines(file.path("..", "..", "..", "tests", "data", "sgp4.tsv"))
+  rows <- rows[startsWith(rows, "sgp4_init\t")]
+  expect_gt(length(rows), 0L)
+  for (row in rows) {
+    f <- strsplit(row, "\t", fixed = TRUE)[[1L]]
+    tle <- list(satnum = as.numeric(f[3]), classification = "U", designator = "        ",
+                epoch_year = 2000, epoch_day = 179.78495062, ndot = 0, nddot = 0,
+                bstar = as.numeric(f[10]), ephemeris_type = 0, element_number = 0,
+                inclination = as.numeric(f[4]), raan = as.numeric(f[5]),
+                eccentricity = as.numeric(f[6]) * 1e-7, arg_perigee = as.numeric(f[7]),
+                mean_anomaly = as.numeric(f[8]), mean_motion = as.numeric(f[9]), rev_number = 0)
+    model <- sgp4_init(tle)
+    expect_identical(model, sgp4_init(tle))
+    expect_true(any(model != as.raw(0)))
+    expect_false(identical(model, sgp4_init(tle, 1)))
+    tle$mean_motion <- 1
+    expect_error(sgp4_init(tle), class = "ricemath_orbit_error")
+  }
+})
