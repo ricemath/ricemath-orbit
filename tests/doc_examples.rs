@@ -2170,5 +2170,36 @@ fn worked_examples_printed_results_match_page() -> Result<(), Box<dyn core::erro
         take_out(),
         worked_output_after("## Raise an Earth orbit\n")?
     );
+
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md"))?;
+    let library = root.join("target/release/libricemath_orbit_capi.so");
+    let mut python_examples = 0;
+    for section in page.split("```python\n").skip(1) {
+        let (code, tail) = section
+            .split_once("```")
+            .ok_or("unterminated Python example")?;
+        let (_, tail) = tail
+            .split_once("Printed result:\n\n```text\n")
+            .ok_or("missing Python example result")?;
+        let (expected, _) = tail
+            .split_once("\n```")
+            .ok_or("unterminated Python example result")?;
+        let output = std::process::Command::new("python3")
+            .arg("-c")
+            .arg(code)
+            .current_dir(root)
+            .env("PYTHONPATH", root.join("python"))
+            .env("RICEMATH_ORBIT_LIB", &library)
+            .output()?;
+        assert!(
+            output.status.success(),
+            "Python example failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8(output.stdout)?;
+        assert_eq!(stdout, format!("{expected}\n"));
+        python_examples += 1;
+    }
+    assert_eq!(python_examples, 3, "expected all Python examples to run");
     Ok(())
 }
