@@ -178,6 +178,24 @@ def formatted(content: str) -> str:
     ).stdout
 
 
+def api_page(rows: dict[str, dict]) -> str:
+    """Add scalar forms to existing API rows without duplicating their descriptions."""
+    api = ROOT / "docs/python.md"
+    api_text = api.read_text()
+    for name, row in rows.items():
+        if row["ratio"] != "-":
+            pattern = rf"(?m)^\| `{name}`, `{name}_f32`(?:, `{name}_ratio`, `{name}_i64`)? \|"
+            replacement = f"| `{name}`, `{name}_f32`, `{name}_ratio`, `{name}_i64` |"
+            api_text = re.sub(pattern, replacement, api_text)
+            if row["ratio"] == "exact":
+                api_text = re.sub(
+                    rf"(?m)^(\| `{name}`, .*? \| `rm_orbit_{name}` \| )float(?: or `Fraction`)?( \|)$",
+                    r"\1float or `Fraction`\2",
+                    api_text,
+                )
+    return api_text
+
+
 def main() -> None:
     """Write generated files, or verify that they match their inputs."""
     rows = inventory()
@@ -266,20 +284,7 @@ than the real-number interface.
     files["python/README.md"] = (
         before + "## Number types\n" + section + "## Numbers with an uncertainty\n" + after
     )
-    api = ROOT / "docs/python.md"
-    api_text = api.read_text()
-    for name, row in rows.items():
-        if row["ratio"] != "-":
-            pattern = rf"(?m)^\| `{name}`, `{name}_f32`(?:, `{name}_ratio`, `{name}_i64`)? \|"
-            replacement = f"| `{name}`, `{name}_f32`, `{name}_ratio`, `{name}_i64` |"
-            api_text = re.sub(pattern, replacement, api_text)
-            if row["ratio"] == "exact":
-                api_text = re.sub(
-                    rf"(?m)^(\| `{name}`, .*? \| `rm_orbit_{name}` \| )float(?: or `Fraction`)?( \|)$",
-                    r"\1float or `Fraction`\2",
-                    api_text,
-                )
-    files["docs/python.md"] = api_text
+    files["docs/python.md"] = api_page(rows)
     stale = []
     for name, content in files.items():
         path = ROOT / name
