@@ -77,7 +77,9 @@ fn module_paths(lib: &str) -> Vec<(String, String)> {
             declared_path = Some(path.to_owned());
         } else if let Some(module) = line.strip_prefix("pub mod ") {
             let module = module.trim_end_matches(';');
-            let path = declared_path.take().unwrap_or_else(|| format!("{module}.rs"));
+            let path = declared_path
+                .take()
+                .unwrap_or_else(|| format!("{module}.rs"));
             paths.push((module.to_owned(), path));
         } else if !line.starts_with("#[") {
             declared_path = None;
@@ -92,8 +94,8 @@ fn signatures(root: &Path) -> Rows {
     rows.extend(rust_signatures("lib", &lib));
     for (module, path) in module_paths(&lib) {
         let path = root.join("src").join(path);
-        let source = fs::read_to_string(&path)
-            .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        let source =
+            fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
         rows.extend(rust_signatures(&module, &source));
     }
     let source = fs::read_to_string(root.join("src/float.rs")).unwrap();
@@ -504,6 +506,21 @@ mod tests {
             return Err("empty plain API snapshot".into());
         }
         Ok(())
+    }
+
+    #[test]
+    fn given_module_paths_when_read_then_default_and_explicit_paths_are_kept() {
+        let lib = "pub mod plain;\n#[path = \"generated/forms.rs\"]\n#[doc = \"forms\"]\npub mod forms;\npub mod next;\n#[path = \"private.rs\"]\nmod private;\npub mod last;\n";
+        let paths = module_paths(lib);
+        assert_eq!(
+            paths,
+            [
+                ("plain".into(), "plain.rs".into()),
+                ("forms".into(), "generated/forms.rs".into()),
+                ("next".into(), "next.rs".into()),
+                ("last".into(), "last.rs".into()),
+            ]
+        );
     }
 
     #[test]
