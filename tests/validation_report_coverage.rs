@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 /// Documented functions that are not in the report. They have no reference rows: each is checked
 /// by properties, Monte Carlo, or analytic derivatives, or it is a helper or a method of `Float`.
 /// A function that is in the report must not be here. No function is listed here for an "open fault".
-const NOT_IN_REPORT: [(&str, &str); 74] = [
+const NOT_IN_REPORT: [(&str, &str); 79] = [
     (
         "add_u",
         "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
