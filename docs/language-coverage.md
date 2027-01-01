@@ -7,6 +7,7 @@ technical reason. The tool `tools/check_language_functions.py` checks the table 
 
 | language | function | reason |
 | --- | --- | --- |
+| wasm | *_i64 | bigint integers use the same Ratio entry points as exact ratios; JavaScript has no separate i64 input type |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |
