@@ -124,7 +124,7 @@ def wrap(
 
 def install(namespace: dict[str, Any], translate: Callable[[OrbitError], BaseException]) -> None:
     """Install generated forms after backend selection and measured-number support."""
-    original = dict(namespace)
+    original = namespace.copy()
     for base, row in FORMS.items():
         for name in (base, base + "_f32") if row["f32"] != "-" else (base,):
             namespace[name] = wrap(name, original[name], original, translate)
