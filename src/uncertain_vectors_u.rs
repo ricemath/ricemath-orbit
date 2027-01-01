@@ -349,7 +349,7 @@ pub fn lambert_parabolic_time_u(
     })
 }
 
-/// [`add`] for independent measured vector components.
+/// [`add`] for independent measured vector components. Use it to estimate uncertainty in `add`.
 ///
 /// Each component has variance `u_ai^2 + u_bi^2`.
 /// The value is the plain result, bit for bit. Units and frame are those of [`add`].
@@ -378,7 +378,8 @@ pub fn lambert_parabolic_time_u(
 /// [`add`] gives the value without uncertainty.
 ///
 /// # References
-/// - Method: `docs/methods/vector.md#add_u`.
+///
+/// - Same method as [`add`]; see its references.
 /// - Status: complete.
 pub fn add_u(
     a: [Measured<f64>; 3],
@@ -393,7 +394,7 @@ pub fn add_u(
     finite_vector(value, spread)
 }
 
-/// [`sub`] for independent measured vector components.
+/// [`sub`] for independent measured vector components. Use it to estimate uncertainty in `sub`.
 ///
 /// Each component has variance `u_ai^2 + u_bi^2`.
 /// The value is the plain result, bit for bit. Units and frame are those of [`sub`].
@@ -422,7 +423,8 @@ pub fn add_u(
 /// [`sub`] gives the value without uncertainty.
 ///
 /// # References
-/// - Method: `docs/methods/vector.md#sub_u`.
+///
+/// - Same method as [`sub`]; see its references.
 /// - Status: complete.
 pub fn sub_u(
     a: [Measured<f64>; 3],
@@ -437,7 +439,7 @@ pub fn sub_u(
     finite_vector(value, spread)
 }
 
-/// [`dot`] for independent measured vector components.
+/// [`dot`] for independent measured vector components. Use it to estimate uncertainty in `dot`.
 ///
 /// The derivatives are `b_i` with respect to `a_i` and `a_i` with respect to `b_i`.
 /// The value is the plain result, bit for bit. Units and frame are those of [`dot`].
@@ -466,7 +468,8 @@ pub fn sub_u(
 /// [`dot`] gives the value without uncertainty.
 ///
 /// # References
-/// - Method: `docs/methods/vector.md#dot_u`.
+///
+/// - Same method as [`dot`]; see its references.
 /// - Status: complete.
 pub fn dot_u(
     a: [Measured<f64>; 3],
@@ -482,7 +485,7 @@ pub fn dot_u(
     Ok(result)
 }
 
-/// [`cross`] for independent measured vector components.
+/// [`cross`] for independent measured vector components. Use it to estimate uncertainty in `cross`.
 ///
 /// For component `a_j b_k - a_k b_j`, the derivatives are `b_k`, `-b_j`, `-a_k`, `a_j`.
 /// The value is the plain result, bit for bit. Units and frame are those of [`cross`].
@@ -511,7 +514,8 @@ pub fn dot_u(
 /// [`cross`] gives the value without uncertainty.
 ///
 /// # References
-/// - Method: `docs/methods/vector.md#cross_u`.
+///
+/// - Same method as [`cross`]; see its references.
 /// - Status: complete.
 pub fn cross_u(
     a: [Measured<f64>; 3],
@@ -534,7 +538,7 @@ pub fn cross_u(
     finite_vector(value, spread)
 }
 
-/// [`norm`] for independent measured vector components.
+/// [`norm`] for independent measured vector components. Use it to estimate uncertainty in `norm`.
 ///
 /// Away from zero the derivative with respect to `a_i` is `a_i / norm(a)`.
 /// The value is the plain result, bit for bit. Units and frame are those of [`norm`].
@@ -563,7 +567,8 @@ pub fn cross_u(
 /// [`norm`] gives the value without uncertainty.
 ///
 /// # References
-/// - Method: `docs/methods/vector.md#norm_u`.
+///
+/// - Same method as [`norm`]; see its references.
 /// - Status: complete.
 pub fn norm_u(a: [Measured<f64>; 3]) -> Result<Uncertain<f64>, UncertainError> {
     let value = norm(a.map(|p| p.value()));

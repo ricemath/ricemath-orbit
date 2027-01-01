@@ -7,6 +7,26 @@ use std::collections::BTreeSet;
 /// by properties, Monte Carlo, or analytic derivatives, or it is a helper or a method of `Float`.
 /// A function that is in the report must not be here. No function is listed here for an "open fault".
 const NOT_IN_REPORT: [(&str, &str); 74] = [
+    (
+        "add_u",
+        "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
+    ),
+    (
+        "sub_u",
+        "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
+    ),
+    (
+        "dot_u",
+        "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
+    ),
+    (
+        "cross_u",
+        "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
+    ),
+    (
+        "norm_u",
+        "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
+    ),
     ("add", "vector helper, checked by properties"),
     ("sub", "vector helper, checked by properties"),
     ("scale", "vector helper, checked by properties"),

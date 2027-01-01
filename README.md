@@ -5051,6 +5051,110 @@ Printed result:
 ok
 ```
 
+### `add_u`
+**In plain words:** Estimates the uncertainty in `add` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; correlations between output components are not returned.
+**How it fits:** Use [`add`](#add) for the value without uncertainty.
+**Inputs:** A measured value and nonnegative standard deviation for each component of both vectors, in the units and frame of [`add`](#add).
+**Result:** Three marginal results with the plain value and its standard deviation in the same units.
+**It fails when:** A result or standard deviation is not finite.
+**Method:** Analytic derivatives of the elementary vector identity, accumulated with `libm::hypot` for independent inputs.
+**Precision:** Values match the plain call bit for bit. Standard deviations are local first-order approximations; use a full covariance calculation when correlations matter.
+**Rust:** `ricemath_orbit::uncertain_vectors::add_u`.
+**Sources:** [Method](https://github.com/ricemath/ricemath-orbit/blob/main/docs/methods/vector.md#add_u); complete.
+**Call:**
+```rust
+pub fn add_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::add_u`.
+
+### `sub_u`
+**In plain words:** Estimates the uncertainty in `sub` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; correlations between output components are not returned.
+**How it fits:** Use [`sub`](#sub) for the value without uncertainty.
+**Inputs:** A measured value and nonnegative standard deviation for each component of both vectors, in the units and frame of [`sub`](#sub).
+**Result:** Three marginal results with the plain value and its standard deviation in the same units.
+**It fails when:** A result or standard deviation is not finite.
+**Method:** Analytic derivatives of the elementary vector identity, accumulated with `libm::hypot` for independent inputs.
+**Precision:** Values match the plain call bit for bit. Standard deviations are local first-order approximations; use a full covariance calculation when correlations matter.
+**Rust:** `ricemath_orbit::uncertain_vectors::sub_u`.
+**Sources:** [Method](https://github.com/ricemath/ricemath-orbit/blob/main/docs/methods/vector.md#sub_u); complete.
+**Call:**
+```rust
+pub fn sub_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::sub_u`.
+
+### `dot_u`
+**In plain words:** Estimates the uncertainty in `dot` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; correlations between output components are not returned.
+**How it fits:** Use [`dot`](#dot) for the value without uncertainty.
+**Inputs:** A measured value and nonnegative standard deviation for each component of both vectors, in the units and frame of [`dot`](#dot).
+**Result:** One result with the plain value and its standard deviation in the same units.
+**It fails when:** A result or standard deviation is not finite.
+**Method:** Analytic derivatives of the elementary vector identity, accumulated with `libm::hypot` for independent inputs.
+**Precision:** Values match the plain call bit for bit. Standard deviations are local first-order approximations; use a full covariance calculation when correlations matter.
+**Rust:** `ricemath_orbit::uncertain_vectors::dot_u`.
+**Sources:** [Method](https://github.com/ricemath/ricemath-orbit/blob/main/docs/methods/vector.md#dot_u); complete.
+**Call:**
+```rust
+pub fn dot_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::dot_u`.
+
+### `cross_u`
+**In plain words:** Estimates the uncertainty in `cross` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; correlations between output components are not returned.
+**How it fits:** Use [`cross`](#cross) for the value without uncertainty.
+**Inputs:** A measured value and nonnegative standard deviation for each component of both vectors, in the units and frame of [`cross`](#cross).
+**Result:** Three marginal results with the plain value and its standard deviation in the same units.
+**It fails when:** A result or standard deviation is not finite.
+**Method:** Analytic derivatives of the elementary vector identity, accumulated with `libm::hypot` for independent inputs.
+**Precision:** Values match the plain call bit for bit. Standard deviations are local first-order approximations; use a full covariance calculation when correlations matter.
+**Rust:** `ricemath_orbit::uncertain_vectors::cross_u`.
+**Sources:** [Method](https://github.com/ricemath/ricemath-orbit/blob/main/docs/methods/vector.md#cross_u); complete.
+**Call:**
+```rust
+pub fn cross_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::cross_u`.
+
+### `norm_u`
+**In plain words:** Estimates the uncertainty in `norm` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; correlations between output components are not returned.
+**How it fits:** Use [`norm`](#norm) for the value without uncertainty.
+**Inputs:** A measured value and nonnegative standard deviation for each component of the vector, in the units and frame of [`norm`](#norm).
+**Result:** One result with the plain value and its standard deviation in the same units.
+**It fails when:** A result or standard deviation is not finite. At zero norm, any uncertain component has no single derivative.
+**Method:** Analytic derivatives of the elementary vector identity, accumulated with `libm::hypot` for independent inputs.
+**Precision:** Values match the plain call bit for bit. Standard deviations are local first-order approximations; use a full covariance calculation when correlations matter.
+**Rust:** `ricemath_orbit::uncertain_vectors::norm_u`.
+**Sources:** [Method](https://github.com/ricemath/ricemath-orbit/blob/main/docs/methods/vector.md#norm_u); complete.
+**Call:**
+```rust
+pub fn norm_u(
+    a: [Measured<f64>; 3],
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::norm_u`.
+
 ### `scale_u`
 **In plain words:** Estimates the uncertainty in `scale` from independent measured inputs.
 **More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
