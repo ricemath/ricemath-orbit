@@ -73,3 +73,32 @@ Steps: find m = max(|a_x|, |a_y|, |a_z|); if any component is NaN return NaN; if
 Valid range: any components. An infinite component gives infinity. No error.
 
 Definition. The Euclidean length of a vector is the square root of the sum of the squares of the components. Dividing by m before squaring and multiplying after gives the same value in exact arithmetic. This function applies that definition.
+
+## add_u
+
+First-order propagation for independent components: each output variance is u_ai^2 + u_bi^2.
+The value calls add unchanged. Marginal standard deviations do not encode output correlations.
+
+## sub_u
+
+The derivatives are 1 and -1, so each output variance is u_ai^2 + u_bi^2.
+The value calls sub unchanged.
+
+## dot_u
+
+The derivatives with respect to a_i and b_i are b_i and a_i. Accumulate their weighted squares
+with libm::hypot. The value calls dot unchanged. Inputs must be independent.
+
+## cross_u
+
+For output component a_j b_k - a_k b_j, the four derivatives are b_k, -b_j, -a_k, a_j.
+Accumulate their weighted squares with libm::hypot. The value calls cross unchanged.
+Outputs can be correlated even when inputs are independent; only marginal standard deviations are returned.
+
+## norm_u
+
+For a nonzero vector, the derivative in component i is a_i / norm(a). Accumulate the weighted
+squares with libm::hypot. The value calls norm unchanged. At the zero vector, return zero uncertainty
+only when all inputs are exact; otherwise the derivative is undefined and the call returns Unavailable.
+All five forms reject non-finite values or standard deviations. These are analytic derivatives of
+the elementary identities above; no additional source text was read.

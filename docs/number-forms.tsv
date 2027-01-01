@@ -81,9 +81,9 @@ three_body	cr3bp_time_to_si	yes	native	yes	exact	yes	t / n	2.0_f64, 0.5
 three_body	cr3bp_time_from_si	yes	native	yes	exact	yes	t * n	4.0_f64, 0.5	
 tle	tle_checksum	-	-	-	-	-			no real number
 tle	parse_tle	-	-	-	-	-			no real number
-vector	add	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
-vector	sub	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+vector	add	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+vector	sub	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 vector	scale	yes	native	yes	rounded	yes		2.0_f64, [1.0, 2.0, 3.0]	
-vector	dot	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
-vector	cross	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
-vector	norm	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+vector	dot	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+vector	cross	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+vector	norm	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in

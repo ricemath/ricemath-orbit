@@ -2599,3 +2599,63 @@ fn readme_example_lambert_parabolic_time_u() -> Result<(), Box<dyn core::error::
     );
     Ok(())
 }
+
+#[test]
+fn readme_example_add_u() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v| Measured::new(v, 0.01).unwrap();
+    let a = [m(3.0), m(4.0), m(1.0)];
+    let r = ricemath_orbit::uncertain_vectors::add_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+    assert!(r[0].std_dev > 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `add_u`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_sub_u() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v| Measured::new(v, 0.01).unwrap();
+    let a = [m(3.0), m(4.0), m(1.0)];
+    let r = ricemath_orbit::uncertain_vectors::sub_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+    assert!(r[0].std_dev > 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `sub_u`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_dot_u() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v| Measured::new(v, 0.01).unwrap();
+    let a = [m(3.0), m(4.0), m(1.0)];
+    let r = ricemath_orbit::uncertain_vectors::dot_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+    assert!(r.std_dev > 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `dot_u`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_cross_u() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v| Measured::new(v, 0.01).unwrap();
+    let a = [m(3.0), m(4.0), m(1.0)];
+    let r = ricemath_orbit::uncertain_vectors::cross_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+    assert!(r[0].std_dev > 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `cross_u`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_norm_u() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v| Measured::new(v, 0.01).unwrap();
+    let a = [m(3.0), m(4.0), m(1.0)];
+    let r = ricemath_orbit::uncertain_vectors::norm_u(a).unwrap();
+    assert!(r.std_dev > 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `norm_u`\n")?);
+    Ok(())
+}

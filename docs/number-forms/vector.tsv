@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-add	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
-sub	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+add	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+sub	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 scale	yes	native	yes	rounded	yes		2.0_f64, [1.0, 2.0, 3.0]	
-dot	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
-cross	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
-norm	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+dot	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+cross	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+norm	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in

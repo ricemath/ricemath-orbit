@@ -2277,7 +2277,11 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Sources:** [norm method](../docs/methods/vector.md#norm); complete.
 
+<<<<<<< HEAD
 Not in this language: `abs`, `acos`, `asin`, `asinh`, `atan2`, `atan`, `atanh`, `cbrt`, `constant_acceleration_time_u`, `copysign`, `cos`, `cosh`, `cr3bp_acceleration_u`, `cr3bp_angular_rate_batch`, `cr3bp_angular_rate_u`, `cr3bp_mass_ratio_u`, `cr3bp_time_from_si_u`, `cr3bp_time_to_si_u`, `cw_propagate_u`, `cw_two_impulse_u`, `eccentric_from_mean_batch`, `edelbaum_delta_v_u`, `edelbaum_start_yaw_u`, `exp_m1`, `exp`, `ground_track_shift_u`, `hill_drift_per_orbit_u`, `hill_drift_rate_u`, `hypot`, `is_finite`, `is_nan`, `jacobi_constant_u`, `lambert_parabolic_time_u`, `ln_1p`, `ln`, `max`, `min`, `oberth_excess_speed_u`, `repeat_ground_track_semi_major_axis_u`, `round`, `scale_u`, `sin`, `sinh`, `sqrt`, `stumpff_c2_batch`, `tan`, `tanh`, `to_f64`, `true_from_mean_batch`
+=======
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `edelbaum_delta_v_u`, `edelbaum_start_yaw_u`, `constant_acceleration_time_u`, `oberth_excess_speed_u`, `ground_track_shift_u`, `repeat_ground_track_semi_major_axis_u`, `hill_drift_per_orbit_u`, `hill_drift_rate_u`, `cr3bp_mass_ratio_u`, `cr3bp_angular_rate_u`, `cr3bp_time_to_si_u`, `cr3bp_time_from_si_u`, `add_u`, `sub_u`, `dot_u`, `cross_u`, `norm_u`, `scale_u`, `jacobi_constant_u`, `cr3bp_acceleration_u`, `cw_propagate_u`, `cw_two_impulse_u`, `lambert_parabolic_time_u`
+>>>>>>> origin/dev-001
 
 <!-- php-sections:end -->
 
@@ -2285,7 +2289,7 @@ Not in this language: `abs`, `acos`, `asin`, `asinh`, `atan2`, `atan`, `atanh`, 
 
 The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
 
-Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u
+Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u, add_u, sub_u, dot_u, cross_u, norm_u
 
 ## Release notes
 
