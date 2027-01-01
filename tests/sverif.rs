@@ -426,7 +426,7 @@ fn anomaly_round_trip_elliptic() {
 
 /// Izzo, the TLE parser, the relative-motion module and the low-thrust module are Rust-only
 /// until a later language row (their reference rows are in `tests/data/relative.tsv`). The
-/// binding audit stays 55 functions.
+/// binding audit includes 55 scalar functions and four f64 batch calls.
 fn audited_rust_source(path: &std::path::Path) -> bool {
     path.extension().is_some_and(|ext| ext == "rs")
         && path.file_name().is_some_and(|name| {
@@ -476,8 +476,8 @@ fn public_function_documentation_audit_is_complete() {
         }
     }
     assert_eq!(
-        count, 55,
-        "49 specified numerical functions and six vector helpers"
+        count, 59,
+        "49 specified numerical functions, six vector helpers and four f64 batches"
     );
 }
 
@@ -493,6 +493,18 @@ fn reported_kepler_panic_is_test_only() {
     assert!(include_str!("../docs/sverif/report.md").contains("panic is inside test code"));
 }
 
+/// Batch columns have their own replay harness; scalar fixtures use scalar dispatch.
+fn c_replay_covers(name: &str) -> bool {
+    let source = if name.ends_with("_batch") {
+        include_str!("../capi/tests/batch.rs")
+    } else {
+        include_str!("../capi/tests/replay.rs")
+    };
+    [",", "("]
+        .iter()
+        .any(|suffix| source.contains(&format!("rm_orbit_{name}{suffix}")))
+}
+
 /// Given the C dispatch and Python table, when compared to core functions,
 /// then both inventories omit no operation and the report retains unwitnessed errors.
 #[test]
@@ -503,7 +515,6 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
         .find(|row| row.starts_with("| C ABI replay |"))
         .expect("C replay gap inventory");
     let python = include_str!("../python/tests/test_replay.py");
-    let dispatch = include_str!("../capi/tests/replay.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut gaps = 0;
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
@@ -514,13 +525,19 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
         for line in std::fs::read_to_string(path).unwrap().lines() {
             if let Some(signature) = line.strip_prefix("pub fn ") {
                 let name = signature.split(['<', '(']).next().unwrap();
-                assert!(
-                    ["\"", ";", " "]
-                        .iter()
-                        .any(|lead| python.contains(&format!("{lead}{name} "))),
-                    "Python: {name}"
-                );
-                if !dispatch.contains(&format!("rm_orbit_{name},")) {
+                if let Some(scalar) = name.strip_suffix("_batch") {
+                    let batch = include_str!("../python/tests/test_batch.py");
+                    assert!(batch.contains(&format!("(\"{scalar}\",")), "Python: {name}");
+                    assert!(batch.contains("getattr(orbit, name + \"_batch\")"));
+                } else {
+                    assert!(
+                        ["\"", ";", " "]
+                            .iter()
+                            .any(|lead| python.contains(&format!("{lead}{name} "))),
+                        "Python: {name}"
+                    );
+                }
+                if !c_replay_covers(name) {
                     assert!(
                         gap_row.contains(&format!("`{name}`")),
                         "unreported C gap: {name}"
@@ -531,7 +548,7 @@ fn binding_replay_audit_names_c_gaps_and_checks_python_inventory() {
         }
     }
     assert_eq!(gaps, 0);
-    assert!(gap_row.contains("None (55, both precisions)"));
+    assert!(gap_row.contains("None (55 scalar calls in both precisions; four f64 batch calls)"));
     for variant in ["Panic", "UnknownError"] {
         assert!(
             gap_row.contains(variant),
@@ -649,7 +666,6 @@ fn recheck_f1_all_spec_functions_have_fresh_points() {
 /// Given public core APIs, the C replay must dispatch every operation.
 #[test]
 fn recheck_f2_c_replay_covers_all_core_functions() {
-    let dispatch = include_str!("../capi/tests/replay.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut missing = Vec::new();
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
@@ -661,7 +677,7 @@ fn recheck_f2_c_replay_covers_all_core_functions() {
         for line in source.lines() {
             if let Some(signature) = line.strip_prefix("pub fn ") {
                 let name = signature.split(['<', '(']).next().unwrap();
-                if !dispatch.contains(&format!("rm_orbit_{name},")) {
+                if !c_replay_covers(name) {
                     missing.push(name.to_string());
                 }
             }
@@ -714,8 +730,8 @@ fn recheck_f3_function_docs_state_precision_and_provenance() {
         }
     }
     assert_eq!(
-        count, 55,
-        "49 specified numerical functions and six vector helpers"
+        count, 59,
+        "49 specified numerical functions, six vector helpers and four f64 batches"
     );
     assert!(
         missing.is_empty(),

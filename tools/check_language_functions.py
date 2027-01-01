@@ -109,7 +109,10 @@ def names(root: Path, language: str) -> set[str]:
         name = str(path.relative_to(folder))
         if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
-        for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if path.suffix == ".md":
+            text = re.sub(r"(?m)^Not in this language:.*$", "", text)
+        for word in {path.stem, *WORD.findall(text)}:
             pieces = word.split("_")
             found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
     return found
@@ -252,6 +255,17 @@ git merge -q --no-edit go
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
     out = []
+    # An explicit documentation omission must never prove an implementation exists.
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        (root / "cobol").mkdir()
+        page = root / "cobol/README.md"
+        page.write_text("Not in this language: example_batch\n", encoding="utf-8")
+        if "examplebatch" in names(root, "cobol"):
+            out.append("self-test: COBOL omission counted as an implementation")
+        page.write_text('**Call:** `CALL STATIC "rm_orbit_example_batch"`\n', encoding="utf-8")
+        if "examplebatch" not in names(root, "cobol"):
+            out.append("self-test: COBOL call was not found")
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
         if name is None:

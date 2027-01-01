@@ -172,8 +172,10 @@ def field(body: str, name: str) -> str:
 
 
 def functions(text: str, header: str) -> tuple[str, list[str]]:
-    """Return the function sections and the names that C does not have."""
-    c_names = set(re.findall(r"^int32_t rm_orbit_(\w+)\(", header, re.MULTILINE))
+    """Return the function sections and the names that COBOL does not expose."""
+    # COBOL scalar wrappers do not expose the caller-buffer batch API.
+    c_names = {n for n in re.findall(r"^int32_t rm_orbit_(\w+)\(", header, re.MULTILINE)
+               if not n.endswith("_batch")}
     out, omitted = [], []
     for heading, body in check_pages.sections(text.split("## Technical notes", 1)[0]):
         token = re.split(r"[\s(]", heading.strip("` "), maxsplit=1)[0].strip("`")
@@ -205,8 +207,8 @@ def build() -> str:
     note = ""
     if omitted:
         note = (
-            "Plain maths helpers of the Rust library are not offered: "
-            "COBOL has its own `FUNCTION` set.\n\n"
+            "Some Rust calls are not offered: COBOL has its own `FUNCTION` set for "
+            "plain maths helpers; use scalar calls for table rows.\n\n"
             f"Not in this language: {', '.join(sorted(omitted))}\n\n"
         )
     if any(name.endswith("_u") for name in omitted):

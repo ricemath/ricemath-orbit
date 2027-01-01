@@ -1,0 +1,2 @@
+- Preserve f64 batch buffer signatures alongside generated Python number forms and keep the R scalar wrapper generator compatible with batch C exports.
+- Record the four caller-buffer batch exclusions in the Swift C-header coverage list, consistent with the Swift page and generator.

@@ -274,6 +274,34 @@ process.exitCode = Number(bad.length !== 0);
 }
 
 #[test]
+fn given_batch_calls_when_benchmark_page_is_read_then_each_has_a_simd_reason() {
+    let page = include_str!("../docs/benchmarks.md");
+    let source = include_str!("../src/batch.rs");
+    let names: Vec<_> = source
+        .lines()
+        .filter_map(|line| line.strip_prefix("pub fn "))
+        .map(|line| line.split('(').next().unwrap())
+        .collect();
+    assert!(!names.is_empty() && names.len() <= 12);
+    for name in names {
+        let rows: Vec<_> = page
+            .lines()
+            .filter(|line| line.starts_with("| ") && line.contains(&format!("`{name}`")))
+            .collect();
+        assert_eq!(rows.len(), 1, "{name}: needs one decision row");
+        let cells: Vec<_> = rows[0].split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 5, "{name}: needs choice, reason and decision");
+        assert!(!cells[2].is_empty(), "{name}: needs a selection reason");
+        let decision = cells[3];
+        let reason = decision
+            .strip_prefix("Yes:")
+            .or_else(|| decision.strip_prefix("No:"))
+            .unwrap_or_else(|| panic!("{name}: needs a SIMD decision"));
+        assert!(!reason.trim().is_empty(), "{name}: needs a SIMD reason");
+    }
+}
+
+#[test]
 fn given_requested_uncertainty_scope_when_checked_then_each_has_a_form_or_reason() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let groups = [

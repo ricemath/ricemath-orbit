@@ -145,7 +145,9 @@ def parse_header(text: str, model: Model) -> None:
         if found:
             shape = (int(found.group(1)), int(found.group(2)))
         match = FUNC_RE.match(line)
+        # Caller-buffer batches and exact-number forms have separate binding scope.
         if (match and match.group(1) not in SPECIAL_FUNCTIONS
+                and not match.group(1).endswith("_batch")
                 and (not match.group(1).endswith(("_ratio", "_i64"))
                      or match.group(1) == "rm_orbit_cr3bp_mass_ratio")):
             func = Func(match.group(1), parse_params(match.group(2)), group, *shape)

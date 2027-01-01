@@ -64,6 +64,7 @@ pub mod uncertain_rest;
 pub mod uncertain_vectors;
 
 pub mod anomaly;
+pub mod batch;
 pub mod classical;
 pub mod covariance;
 pub mod equinoctial;

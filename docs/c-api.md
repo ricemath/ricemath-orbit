@@ -4374,6 +4374,62 @@ The Rust core was compared with a reference calculation that uses 60 decimal dig
 
 The C library adds no error. Each successful C result has the same bits as the Rust result. See [the validation report](https://github.com/ricemath/ricemath-orbit/blob/main/docs/validation-report.json).
 
+### `rm_orbit_eccentric_from_mean_batch`
+
+**In plain words:** Finds the helper-circle angles for a table of mean anomalies.
+
+**Call:** `rm_orbit_eccentric_from_mean_batch` takes each input pointer followed by its `uint64_t` length, then `out`, `out_len`, and caller-owned `detail` (which may be NULL).
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless `e` in `[0, 1)`; all lengths must equal `out_len`. Empty buffers may be NULL. Nonempty buffers must be valid and aligned, with output and detail disjoint from inputs and each other.
+
+**Result:** Writes scalar results with identical bits and returns status zero on success. Row failures write NaN and finish the table before returning the first scalar error status, with `detail.index` and its validity bit set.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. Length errors set `detail.expected` and `detail.found`; null nonempty buffers fail before evaluation.
+
+**Method:** Calls `eccentric_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `rm_orbit_true_from_mean_batch`
+
+**In plain words:** Finds the direction angles for a table of mean anomalies.
+
+**Call:** `rm_orbit_true_from_mean_batch` takes each input pointer followed by its `uint64_t` length, then `out`, `out_len`, and caller-owned `detail` (which may be NULL).
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless nonnegative `e`; all lengths must equal `out_len`. Empty buffers may be NULL. Nonempty buffers must be valid and aligned, with output and detail disjoint from inputs and each other.
+
+**Result:** Writes scalar results with identical bits and returns status zero on success. Row failures write NaN and finish the table before returning the first scalar error status, with `detail.index` and its validity bit set.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. Length errors set `detail.expected` and `detail.found`; null nonempty buffers fail before evaluation.
+
+**Method:** Calls `true_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `rm_orbit_stumpff_c2_batch`
+
+**In plain words:** Finds the Stumpff c2 coefficients for a table of universal variables.
+
+**Call:** `rm_orbit_stumpff_c2_batch` takes each input pointer followed by its `uint64_t` length, then `out`, `out_len`, and caller-owned `detail` (which may be NULL).
+
+**Inputs:** Columns of dimensionless `psi`; all lengths must equal `out_len`. Empty buffers may be NULL. Nonempty buffers must be valid and aligned, with output and detail disjoint from inputs and each other.
+
+**Result:** Writes scalar results with identical bits and returns status zero on success. Row failures write NaN and finish the table before returning the first scalar error status, with `detail.index` and its validity bit set.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. Length errors set `detail.expected` and `detail.found`; null nonempty buffers fail before evaluation.
+
+**Method:** Calls `stumpff_c2` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `rm_orbit_cr3bp_angular_rate_batch`
+
+**In plain words:** Finds the angular rates for a table of gravitational scales.
+
+**Call:** `rm_orbit_cr3bp_angular_rate_batch` takes each input pointer followed by its `uint64_t` length, then `out`, `out_len`, and caller-owned `detail` (which may be NULL).
+
+**Inputs:** Columns of positive `mu_total` in L^3/t^2 and positive separation `a` in L; all lengths must equal `out_len`. Empty buffers may be NULL. Nonempty buffers must be valid and aligned, with output and detail disjoint from inputs and each other.
+
+**Result:** Writes scalar results with identical bits and returns status zero on success. Row failures write NaN and finish the table before returning the first scalar error status, with `detail.index` and its validity bit set.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. Length errors set `detail.expected` and `detail.found`; null nonempty buffers fail before evaluation.
+
+**Method:** Calls `cr3bp_angular_rate` once per row, without changing arithmetic order or using fused multiply-add.
+
 ## Forms with uncertainty
 
 The following Rust forms are not exported in this language. The binding requires its own measured-value interface.

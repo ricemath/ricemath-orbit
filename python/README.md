@@ -3106,7 +3106,11 @@ Type hints describe the accepted number types, including the structural `Float32
 States, vectors and element sets keep the existing flat sequence input and tuple output.
 Structures and arrays have no ratio layout in the current C interface, so their calls
 keep the plain and `_f32` forms. Their integer members are checked before conversion.
-The following functions have no ratio or integer form: `classical_to_state_ratio`, `classical_to_state_i64`,
+The following functions have no ratio or integer form: `eccentric_from_mean_batch_ratio`, `eccentric_from_mean_batch_i64`,
+`true_from_mean_batch_ratio`, `true_from_mean_batch_i64`,
+`stumpff_c2_batch_ratio`, `stumpff_c2_batch_i64`,
+`cr3bp_angular_rate_batch_ratio`, `cr3bp_angular_rate_batch_i64`,
+`classical_to_state_ratio`, `classical_to_state_i64`,
 `state_to_classical_ratio`, `state_to_classical_i64`,
 `classical_to_delaunay_ratio`, `classical_to_delaunay_i64`,
 `delaunay_to_classical_ratio`, `delaunay_to_classical_i64`,
@@ -3137,6 +3141,8 @@ The following functions have no ratio or integer form: `classical_to_state_ratio
 `dot_ratio`, `dot_i64`,
 `cross_ratio`, `cross_i64`,
 `norm_ratio`, `norm_i64`.
+Batch calls keep their f64 buffer interface and do not select scalar number forms.
+Their dedicated buffer tests cover the table examples and scalar bit parity.
 No single or ratio forms exist for `parse_tle`, `tle_checksum`, or `sgp4_init`;
 `sgp4_propagate` is not bound in this language. These use text or an opaque model rather
 than the real-number interface.
@@ -3234,6 +3240,62 @@ The 28 root functions have 2,791 `f64` rows (405 error rows) and 2,776 `f32` row
 The reference values come from mpmath at 60 digits.
 For the 28 root functions the largest error divided by `eps * scale` is 49.92 for `f64` and 4.562 for `f32`.
 Each row has its own bound `k * eps * scale`. These numbers do not guarantee a global accuracy.
+
+### `eccentric_from_mean_batch`
+
+**In plain words:** Finds the helper-circle angles for a table of mean anomalies.
+
+**Call:** `eccentric_from_mean_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless `e` in `[0, 1)`; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `eccentric_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `true_from_mean_batch`
+
+**In plain words:** Finds the direction angles for a table of mean anomalies.
+
+**Call:** `true_from_mean_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of `mean_anomaly` in radians and dimensionless nonnegative `e`; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `true_from_mean` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `stumpff_c2_batch`
+
+**In plain words:** Finds the Stumpff c2 coefficients for a table of universal variables.
+
+**Call:** `stumpff_c2_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of dimensionless `psi`; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `stumpff_c2` once per row, without changing arithmetic order or using fused multiply-add.
+
+### `cr3bp_angular_rate_batch`
+
+**In plain words:** Finds the angular rates for a table of gravitational scales.
+
+**Call:** `cr3bp_angular_rate_batch(..., out)` takes one double buffer per scalar input, then a writable output buffer. `out` can also be a keyword argument.
+
+**Inputs:** Columns of positive `mu_total` in L^3/t^2 and positive separation `a` in L; all lengths must equal the output length. Native double buffers can be read-only or strided for inputs; output must be writable.
+
+**Result:** Writes scalar results with identical bits and returns `None`. Empty buffers succeed. Input copies permit aliases; strided output is copied back.
+
+**It fails when:** Input and output lengths differ, or a scalar row fails its input or calculation checks. Length errors leave the output untouched; row errors return the first failed index after the complete table is written. An `OrbitError` reports `.index` for a failed row; an unsupported buffer raises `TypeError`.
+
+**Method:** Calls `cr3bp_angular_rate` once per row, without changing arithmetic order or using fused multiply-add.
 
 ## Release notes
 

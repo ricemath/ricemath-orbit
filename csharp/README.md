@@ -1362,11 +1362,19 @@ Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{w.Value:F6} +/-
 
 Plain calls do not change. The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
 
+These caller-buffer batch calls are exposed by Rust, C and Python. C# callers
+use the scalar methods for each table row:
+
+- `eccentric_from_mean_batch`: use `Orbit.EccentricFromMean` for each row.
+- `true_from_mean_batch`: use `Orbit.TrueFromMean` for each row.
+- `stumpff_c2_batch`: use `Orbit.StumpffC2` for each row.
+- `cr3bp_angular_rate_batch`: use `Orbit.Cr3bpAngularRate` for each row.
+
 ## Forms with uncertainty
 
 The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
 
-Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u, add_u, sub_u, dot_u, cross_u, norm_u
+Not in this language: add_u, constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_batch, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cross_u, cw_propagate_u, cw_two_impulse_u, dot_u, eccentric_from_mean_batch, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, norm_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u, stumpff_c2_batch, sub_u, true_from_mean_batch
 
 ## Release notes
 

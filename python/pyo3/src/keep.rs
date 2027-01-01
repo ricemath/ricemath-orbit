@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 434] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 438] = [
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_add as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_add_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_apsidal_period as *mut ()),
@@ -58,6 +58,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 434] = [
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_cr3bp_acceleration as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_cr3bp_acceleration_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_cr3bp_angular_rate as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::rm_orbit_cr3bp_angular_rate_batch as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_cr3bp_angular_rate_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_cr3bp_angular_rate_i64 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_cr3bp_angular_rate_ratio as *mut ()),
@@ -104,6 +105,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 434] = [
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_dot as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_dot_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_eccentric_from_mean as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::rm_orbit_eccentric_from_mean_batch as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_eccentric_from_mean_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_eccentric_from_mean_f32_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_eccentric_from_mean_i64 as *mut ()),
@@ -334,6 +336,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 434] = [
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_state_transition_matrix as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_state_transition_matrix_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_stumpff_c2 as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::rm_orbit_stumpff_c2_batch as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_stumpff_c2_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_stumpff_c2_f32_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_stumpff_c2_i64 as *mut ()),
@@ -409,6 +412,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 434] = [
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_true_from_hyperbolic_ratio as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_true_from_hyperbolic_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_true_from_mean as *mut ()),
+    AtomicPtr::new(ricemath_orbit_capi::rm_orbit_true_from_mean_batch as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_true_from_mean_f32 as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::measured_c::exports::rm_orbit_true_from_mean_f32_u as *mut ()),
     AtomicPtr::new(ricemath_orbit_capi::rm_orbit_true_from_mean_i64 as *mut ()),

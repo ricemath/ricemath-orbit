@@ -258,7 +258,8 @@ def php_orbit(funcs: list[Func]) -> str:
     head = (f"<?php\n\n// {BANNER}\n\ndeclare(strict_types=1);\n\n"
             "namespace RiceMath\\Orbit;\n\n/** Functions of the C library. */\n"
             "final class Orbit\n{\n    private function __construct()\n    {\n    }\n\n")
-    body = "\n".join(php_function(f) for f in funcs if not is_matrix(f))
+    body = "\n".join(php_function(f) for f in funcs
+                     if not is_matrix(f) and not f.name.endswith("_batch"))
     return head + body + "}\n"
 
 
@@ -266,6 +267,8 @@ def skipped(funcs: list[Func]) -> str:
     """Return the text of the list of functions that are not in the package."""
     lines = [f"# {BANNER}", "# function\treason"]
     lines += [f"{f.name}\t{SKIP_REASON}" for f in funcs if is_matrix(f)]
+    lines += [f"{f.name}\tcaller-buffer batches are exposed by Rust, C and Python; "
+              "use scalar calls in PHP" for f in funcs if f.name.endswith("_batch")]
     return "\n".join(lines) + "\n"
 
 
@@ -336,7 +339,8 @@ def section_text(name: str, body: str) -> str:
 
 def sections(funcs: list[Func]) -> str:
     """Return the function sections of the page and the line of omitted functions."""
-    have = {base_name(f.name) for f in funcs if not is_matrix(f)}
+    have = {base_name(f.name) for f in funcs
+            if not is_matrix(f) and not f.name.endswith("_batch")}
     shared = shared_sections()
     out = [section_text(n, b[0]) for n, b in shared.items() if n in have]
     omitted = [f"`{n}`" for n in shared if n not in have]

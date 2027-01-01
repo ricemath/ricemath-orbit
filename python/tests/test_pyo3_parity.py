@@ -25,6 +25,13 @@ BASE += "propagate_covariance_with_noise"
 PENDING = {name + suffix for name in BASE.split() for suffix in ("", "_f32")}
 # The TLE names are written by hand in pyrmathorbit/_tle.py; the pyo3 module has none of them.
 PENDING |= {"parse_tle", "sgp4_init", "tle_checksum", "Tle", "Sgp4"}
+# Batch tables use the ctypes buffer boundary for either public backend.
+PENDING |= {
+    "eccentric_from_mean_batch",
+    "true_from_mean_batch",
+    "stumpff_c2_batch",
+    "cr3bp_angular_rate_batch",
+}
 # Exact forms use the checked ctypes ABI retained in the pyo3 module file.
 PENDING |= {
     name + suffix

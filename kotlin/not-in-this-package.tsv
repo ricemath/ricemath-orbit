@@ -225,3 +225,7 @@ rm_orbit_cr3bp_time_to_si_ratio	the forms of this language come with its own tas
 rm_orbit_cr3bp_time_to_si_i64	the forms of this language come with its own task
 rm_orbit_cr3bp_time_from_si_ratio	the forms of this language come with its own task
 rm_orbit_cr3bp_time_from_si_i64	the forms of this language come with its own task
+rm_orbit_eccentric_from_mean_batch	Variable-length caller-buffer tables are exposed in Rust, C and Python; use eccentricFromMean for each Kotlin row.
+rm_orbit_true_from_mean_batch	Variable-length caller-buffer tables are exposed in Rust, C and Python; use trueFromMean for each Kotlin row.
+rm_orbit_stumpff_c2_batch	Variable-length caller-buffer tables are exposed in Rust, C and Python; use stumpffC2 for each Kotlin row.
+rm_orbit_cr3bp_angular_rate_batch	Variable-length caller-buffer tables are exposed in Rust, C and Python; use cr3bpAngularRate for each Kotlin row.

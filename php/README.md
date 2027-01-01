@@ -221,6 +221,10 @@ Each section below it has the plain words of the shared function page. A list of
 | `parseTle` | `line1`: line 1, 69 ASCII characters with a correct check digit.<br>`line2`: line 2, 69 ASCII characters with a correct check digit and the same satellite number. | The fields in the units of the file: angles in degrees, mean motion in rev/day, drag term `bstar` in 1/earth radii, and the epoch as a four-digit year and a day of the year with fraction. | none |
 | `sgp4Init` | none | An immutable `Sgp4` model for TEME position in km and velocity in km/s. | none |
 | `sgp4Propagate` | none | `State<f64>` in the TEME frame of date, with position in km and velocity in km/s. The supported recovered period is below 225 minutes. | none |
+| `eccentricFromMeanBatch` | none | Writes one scalar result per row | none |
+| `trueFromMeanBatch` | none | Writes one scalar result per row | none |
+| `stumpffC2Batch` | none | Writes one scalar result per row | none |
+| `cr3bpAngularRateBatch` | none | Writes one scalar result per row | none |
 | `noteText` | none | see the page of C | none |
 | `trueFromEccentricPropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
 | `eccentricFromTruePropagate` | not in this package | matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U | |
@@ -2273,7 +2277,7 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Sources:** [norm method](../docs/methods/vector.md#norm); complete.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `edelbaum_delta_v_u`, `edelbaum_start_yaw_u`, `constant_acceleration_time_u`, `oberth_excess_speed_u`, `ground_track_shift_u`, `repeat_ground_track_semi_major_axis_u`, `hill_drift_per_orbit_u`, `hill_drift_rate_u`, `cr3bp_mass_ratio_u`, `cr3bp_angular_rate_u`, `cr3bp_time_to_si_u`, `cr3bp_time_from_si_u`, `add_u`, `sub_u`, `dot_u`, `cross_u`, `norm_u`, `scale_u`, `jacobi_constant_u`, `cr3bp_acceleration_u`, `cw_propagate_u`, `cw_two_impulse_u`, `lambert_parabolic_time_u`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `eccentric_from_mean_batch`, `true_from_mean_batch`, `stumpff_c2_batch`, `cr3bp_angular_rate_batch`, `is_finite`, `edelbaum_delta_v_u`, `edelbaum_start_yaw_u`, `constant_acceleration_time_u`, `oberth_excess_speed_u`, `ground_track_shift_u`, `repeat_ground_track_semi_major_axis_u`, `hill_drift_per_orbit_u`, `hill_drift_rate_u`, `cr3bp_mass_ratio_u`, `cr3bp_angular_rate_u`, `cr3bp_time_to_si_u`, `cr3bp_time_from_si_u`, `add_u`, `sub_u`, `dot_u`, `cross_u`, `norm_u`, `scale_u`, `jacobi_constant_u`, `cr3bp_acceleration_u`, `cw_propagate_u`, `cw_two_impulse_u`, `lambert_parabolic_time_u`
 
 <!-- php-sections:end -->
 
