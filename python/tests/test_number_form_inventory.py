@@ -31,7 +31,7 @@ def split(text: str) -> list[str]:
     return [*parts, text[start:].strip()] if text else []
 
 
-def value(text: str, convert: Callable[[Fraction], Any]) -> Any:
+def value(text: str, convert: Callable[[Fraction], Any]) -> object:
     """Read only the literal and arithmetic grammar of the indexed Rust examples."""
     text = text.replace("_f64", "").replace("_", "").replace("&", "").strip()
     if "::" in text:
@@ -73,7 +73,7 @@ def arguments(name: str, convert: Callable[[Fraction], Any]) -> list[Any]:
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == name
         )
         return [ast.literal_eval(arg) for arg in call.args]
-    args = [value(part, convert) for part in split(example)]
+    args: list[Any] = [value(part, convert) for part in split(example)]
     if name in ("cw_propagate", "cw_two_impulse"):
         args = [args[0] + args[1], *args[2:]]
     for i, _parameter in enumerate(FORMS[name]["params"]):

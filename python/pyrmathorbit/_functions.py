@@ -133,7 +133,7 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             return Fraction(output.num, output.den)
         if result:
             assert isinstance(output, c.Structure)
-            return result(*(getattr(output, f) for f, _ in output._fields_))
+            return result(*(getattr(output, f) for f, *_ in output._fields_))
         if isinstance(output, c.Array):
             return tuple(output)
         return flatten(output) if hasattr(output, "_fields_") else output.value

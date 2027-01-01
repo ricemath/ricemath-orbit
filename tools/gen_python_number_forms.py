@@ -39,6 +39,12 @@ def inventory() -> dict[str, dict]:
     return result
 
 
+def type_name(node: ast.expr | None) -> str:
+    """Render a required annotation after checking the stub supplies it."""
+    assert node is not None
+    return ast.unparse(node)
+
+
 def stubs(rows: dict[str, dict]) -> str:
     """Add exact-number overloads and explicit suffix forms to the existing signatures."""
     source = (ROOT / "python/typing/base.pyi").read_text()
@@ -77,8 +83,7 @@ __version__: str""",
             continue
         for suffix, real in (("_ratio", "int | Fraction"), ("_i64", "int")):
             params = ", ".join(
-                f"{a.arg}: "
-                f"{real if i in row['reals'] else ast.unparse(a.annotation or ast.Name(id='object'))}"
+                f"{a.arg}: {real if i in row['reals'] else type_name(a.annotation)}"
                 for i, a in enumerate(original.args.args)
             )
             output = "Fraction" if row["ratio"] == "exact" else original_result
@@ -104,10 +109,7 @@ def single_stubs(tree: ast.Module, rows: dict[str, dict]) -> str:
             for n in ast.parse((ROOT / "python/typing/base.pyi").read_text()).body
             if isinstance(n, ast.FunctionDef) and n.name == name
         )
-        params = ", ".join(
-            f"{a.arg}: {ast.unparse(a.annotation or ast.Name(id='object'))}"
-            for a in original.args.args
-        )
+        params = ", ".join(f"{a.arg}: {type_name(a.annotation)}" for a in original.args.args)
         assert original.returns is not None
         tree.body[i] = ast.parse(
             f"def {name}_f32({params}) -> {ast.unparse(original.returns)}: ..."
