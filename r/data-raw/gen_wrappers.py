@@ -164,7 +164,8 @@ def build_model() -> tuple[list, dict]:
     structs, functions = read_header()
     model = []
     for full, raw in functions.items():
-        if full.endswith("_f32"):
+        if full.endswith(("_f32", "_i64")) or (
+                full.endswith("_ratio") and full != "rm_orbit_cr3bp_mass_ratio"):
             continue
         name = full.removeprefix("rm_orbit_")
         args, outrec = parse_args(raw, structs)

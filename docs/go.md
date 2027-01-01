@@ -446,3 +446,11 @@ SGP4 deep-space orbits (period >= 225 minutes) are not supported
 For satellite 5 and `Sgp4Propagate(model, 360)`, `R` is `-7154.031202, -3783.176825, -3536.194123` km and `V` is `4.741887, -4.151818, -2.093935` km/s. This agrees with the published vector to 1e-8 km.
 
 **Method:** Secular and drag terms, a Kepler solve, then short-period terms. A native port of the Rust function.
+
+## Numerical precision and provenance
+
+The pure Go API evaluates float32 transcendental functions through the Go standard library in float64, then rounds to float32. The cgo API calls the Rust implementation through the C ABI.
+
+The numerical domains, units, singularities and error rules are those of the corresponding core function and its spec under `spec/`. Each method and its citation status are indexed under `docs/methods/` and `docs/bibliography/`. A binding transport test establishes agreement with the core, not an independent mathematical reference. Fresh oracle tests are identified separately in `docs/sverif/report.md`.
+
+For the original two-body relations, source-text provenance is `read: none`, `locator: missing`. Later methods can have a different recorded read status; consult the method entry rather than assuming a source was read. No citation locator is supplied by this shared binding convention.

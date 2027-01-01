@@ -255,7 +255,8 @@ fn safe_newton<T: Float>(
 ///
 /// # Errors
 ///
-/// `InvalidInput` (`"m"`) outside `(0, 1/2]`; `NoConvergence` after 200 steps.
+/// `InvalidInput` (`"m"`) outside `(0, 1/2]`; `NoValue` when a collinear
+/// separation cannot be represented or an iterate is not finite; `NoConvergence` after 200 steps.
 ///
 /// # Examples
 ///
@@ -278,6 +279,13 @@ pub fn lagrange_points<T: Float>(m: T) -> Result<LagrangePoints<T>, Error> {
     let one = T::ONE;
     let third = one / T::from(3_u16);
     let g0 = (m * third).cbrt();
+    // The leading separation is (m/3)^(1/3). If both offsets round to one,
+    // the returned coordinates cannot distinguish L1 and L2 from body 2.
+    if one - g0 == one && one + g0 == one {
+        return Err(no_value(
+            "the collinear separation is below coordinate resolution",
+        ));
+    }
     // L1: f(g) = (1-m-g) - (1-m)/(1-g)^2 + m/g^2, falling.
     let g1 = safe_newton(
         |g| {
@@ -321,12 +329,21 @@ pub fn lagrange_points<T: Float>(m: T) -> Result<LagrangePoints<T>, Error> {
         one,
         one - seven_twelfths * m,
     )?;
+    let secondary = one - m;
+    let x1 = secondary - g1;
+    let x2 = secondary + g2;
+    let x3 = -m - g3;
+    if !(x1 > -m && x1 < secondary && x2 > secondary && x3 < -m) {
+        return Err(no_value(
+            "the collinear separation is below coordinate resolution",
+        ));
+    }
     let h = T::from(3_u16).sqrt() * T::HALF;
     let x45 = T::HALF - m;
     Ok(LagrangePoints {
-        l1: [one - m - g1, T::ZERO, T::ZERO],
-        l2: [one - m + g2, T::ZERO, T::ZERO],
-        l3: [-m - g3, T::ZERO, T::ZERO],
+        l1: [x1, T::ZERO, T::ZERO],
+        l2: [x2, T::ZERO, T::ZERO],
+        l3: [x3, T::ZERO, T::ZERO],
         l4: [x45, h, T::ZERO],
         l5: [x45, -h, T::ZERO],
     })

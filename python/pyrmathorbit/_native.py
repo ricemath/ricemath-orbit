@@ -68,6 +68,7 @@ TYPES: dict = dict(
         strict=True,
     )
 )
+TYPES["int64_t"] = c.c_int64
 HEADER = header()
 for _body, _name in re.findall(r"typedef struct \{ (.*?) \} (\w+);", HEADER):
     _fields = [

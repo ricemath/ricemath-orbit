@@ -252,3 +252,11 @@ lambert v1: -0.509776860526508 1.2868613523315 0
 lambert v2: -1.2868613523315 0.509776860526508 0
 eccentric_from_true error: code=513 kind=1 name=invalid_input position=1 field=e
 ```
+
+## Numerical precision and provenance
+
+The plain f32 API rounds inputs to f32 before the Rust calculation. Arithmetic and transcendental results remain in the caller float type; libm supplies transcendental functions. The f64 API uses f64 arithmetic. An exact widening of an input for a domain check does not change this rule.
+
+The numerical domains, units, singularities and error rules are those of the corresponding core function and its spec under `spec/`. Each method and its citation status are indexed under `docs/methods/` and `docs/bibliography/`. A binding transport test establishes agreement with the core, not an independent mathematical reference. Fresh oracle tests are identified separately in `docs/sverif/report.md`.
+
+For the original two-body relations, source-text provenance is `read: none`, `locator: missing`. Later methods can have a different recorded read status; consult the method entry rather than assuming a source was read. No citation locator is supplied by this shared binding convention.

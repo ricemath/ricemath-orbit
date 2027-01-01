@@ -22,7 +22,6 @@ constant_acceleration_time_f32
 cr3bp_acceleration_f32
 cr3bp_angular_rate_f32
 cr3bp_from_si_f32
-cr3bp_mass_ratio
 cr3bp_mass_ratio_f32
 cr3bp_time_from_si_f32
 cr3bp_time_to_si_f32
