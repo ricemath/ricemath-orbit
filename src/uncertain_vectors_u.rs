@@ -387,8 +387,8 @@ pub fn add_u(
 ) -> Result<[Uncertain<f64>; 3], UncertainError> {
     let value = add(a.map(|p| p.value()), b.map(|p| p.value()));
     let spread = core::array::from_fn(|i| {
-        let sa = a.get(i).map_or(0.0, |p| p.std_dev());
-        let sb = b.get(i).map_or(0.0, |p| p.std_dev());
+        let sa = a.get(i).map_or(0.0, Measured::std_dev);
+        let sb = b.get(i).map_or(0.0, Measured::std_dev);
         libm::hypot(sa, sb)
     });
     finite_vector(value, spread)
@@ -432,8 +432,8 @@ pub fn sub_u(
 ) -> Result<[Uncertain<f64>; 3], UncertainError> {
     let value = sub(a.map(|p| p.value()), b.map(|p| p.value()));
     let spread = core::array::from_fn(|i| {
-        let sa = a.get(i).map_or(0.0, |p| p.std_dev());
-        let sb = b.get(i).map_or(0.0, |p| p.std_dev());
+        let sa = a.get(i).map_or(0.0, Measured::std_dev);
+        let sb = b.get(i).map_or(0.0, Measured::std_dev);
         libm::hypot(sa, sb)
     });
     finite_vector(value, spread)

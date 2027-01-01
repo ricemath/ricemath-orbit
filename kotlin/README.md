@@ -197,7 +197,7 @@ The `Measured` form and the `Propagate` form are the uncertain forms of the same
 | `norm` | Double, Float | `a` (three-part vector with a common unit) | Nonnegative vector length in the input unit for finite inputs |
 | `version` | Double | none | String |
 
-Not in this language: toF64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, expM1, ln, ln1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, isNan, isFinite, edelbaumDeltaVU, edelbaumStartYawU, constantAccelerationTimeU, oberthExcessSpeedU, groundTrackShiftU, repeatGroundTrackSemiMajorAxisU, hillDriftPerOrbitU, hillDriftRateU, cr3bpMassRatioU, cr3bpAngularRateU, cr3bpTimeToSiU, cr3bpTimeFromSiU, scaleU, jacobiConstantU, cr3bpAccelerationU, cwPropagateU, cwTwoImpulseU, lambertParabolicTimeU
+Not in this language: toF64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, expM1, ln, ln1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, isNan, isFinite, edelbaumDeltaVU, edelbaumStartYawU, constantAccelerationTimeU, oberthExcessSpeedU, groundTrackShiftU, repeatGroundTrackSemiMajorAxisU, hillDriftPerOrbitU, hillDriftRateU, cr3bpMassRatioU, cr3bpAngularRateU, cr3bpTimeToSiU, cr3bpTimeFromSiU, addU, subU, dotU, crossU, normU, scaleU, jacobiConstantU, cr3bpAccelerationU, cwPropagateU, cwTwoImpulseU, lambertParabolicTimeU
 
 ### trueFromEccentric
 
