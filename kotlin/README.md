@@ -197,11 +197,7 @@ The `Measured` form and the `Propagate` form are the uncertain forms of the same
 | `norm` | Double, Float | `a` (three-part vector with a common unit) | Nonnegative vector length in the input unit for finite inputs |
 | `version` | Double | none | String |
 
-<<<<<<< HEAD
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, constantAccelerationTimeU, copysign, cos, cosh, cr3bpAccelerationU, cr3bpAngularRateBatch, cr3bpAngularRateU, cr3bpMassRatioU, cr3bpTimeFromSiU, cr3bpTimeToSiU, cwPropagateU, cwTwoImpulseU, eccentricFromMeanBatch, edelbaumDeltaVU, edelbaumStartYawU, exp, expM1, groundTrackShiftU, hillDriftPerOrbitU, hillDriftRateU, hypot, isFinite, isNan, jacobiConstantU, lambertParabolicTimeU, ln, ln1p, max, min, oberthExcessSpeedU, repeatGroundTrackSemiMajorAxisU, round, scaleU, sin, sinh, sqrt, stumpffC2Batch, tan, tanh, toF64, trueFromMeanBatch
-=======
-Not in this language: toF64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, expM1, ln, ln1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, isNan, isFinite, edelbaumDeltaVU, edelbaumStartYawU, constantAccelerationTimeU, oberthExcessSpeedU, groundTrackShiftU, repeatGroundTrackSemiMajorAxisU, hillDriftPerOrbitU, hillDriftRateU, cr3bpMassRatioU, cr3bpAngularRateU, cr3bpTimeToSiU, cr3bpTimeFromSiU, addU, subU, dotU, crossU, normU, scaleU, jacobiConstantU, cr3bpAccelerationU, cwPropagateU, cwTwoImpulseU, lambertParabolicTimeU
->>>>>>> origin/dev-001
+Not in this language: toF64, abs, min, max, copysign, round, sqrt, cbrt, hypot, exp, expM1, ln, ln1p, sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, asinh, atanh, isNan, eccentricFromMeanBatch, trueFromMeanBatch, stumpffC2Batch, cr3bpAngularRateBatch, isFinite, edelbaumDeltaVU, edelbaumStartYawU, constantAccelerationTimeU, oberthExcessSpeedU, groundTrackShiftU, repeatGroundTrackSemiMajorAxisU, hillDriftPerOrbitU, hillDriftRateU, cr3bpMassRatioU, cr3bpAngularRateU, cr3bpTimeToSiU, cr3bpTimeFromSiU, addU, subU, dotU, crossU, normU, scaleU, jacobiConstantU, cr3bpAccelerationU, cwPropagateU, cwTwoImpulseU, lambertParabolicTimeU
 
 ### trueFromEccentric
 

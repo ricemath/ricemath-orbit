@@ -1502,11 +1502,7 @@ Do not free or modify it. This call has no arguments, status or error detail.
 
 Some Rust calls are not offered: COBOL has its own `FUNCTION` set for plain maths helpers; use scalar calls for table rows.
 
-<<<<<<< HEAD
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time_u, copysign, cos, cosh, cr3bp_acceleration_u, cr3bp_angular_rate_batch, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, eccentric_from_mean_batch, edelbaum_delta_v_u, edelbaum_start_yaw_u, exp, exp_m1, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, hypot, is_finite, is_nan, jacobi_constant_u, lambert_parabolic_time_u, ln, ln_1p, max, min, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, round, scale_u, sin, sinh, sqrt, stumpff_c2_batch, tan, tanh, to_f64, true_from_mean_batch
-=======
-Not in this language: abs, acos, add_u, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time_u, copysign, cos, cosh, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cross_u, cw_propagate_u, cw_two_impulse_u, dot_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, exp, exp_m1, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, hypot, is_finite, is_nan, jacobi_constant_u, lambert_parabolic_time_u, ln, ln_1p, max, min, norm_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, round, scale_u, sin, sinh, sqrt, sub_u, tan, tanh, to_f64
->>>>>>> origin/dev-001
+Not in this language: abs, acos, add_u, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time_u, copysign, cos, cosh, cr3bp_acceleration_u, cr3bp_angular_rate_batch, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cross_u, cw_propagate_u, cw_two_impulse_u, dot_u, eccentric_from_mean_batch, edelbaum_delta_v_u, edelbaum_start_yaw_u, exp, exp_m1, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, hypot, is_finite, is_nan, jacobi_constant_u, lambert_parabolic_time_u, ln, ln_1p, max, min, norm_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, round, scale_u, sin, sinh, sqrt, stumpff_c2_batch, sub_u, tan, tanh, to_f64, true_from_mean_batch
 
 ## Forms with uncertainty
 

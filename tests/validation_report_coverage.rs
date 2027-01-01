@@ -6,8 +6,7 @@ use std::collections::BTreeSet;
 /// Documented functions that are not in the report. They have no reference rows: each is checked
 /// by properties, Monte Carlo, or analytic derivatives, or it is a helper or a method of `Float`.
 /// A function that is in the report must not be here. No function is listed here for an "open fault".
-<<<<<<< HEAD
-const NOT_IN_REPORT: [(&str, &str); 78] = [
+const NOT_IN_REPORT: [(&str, &str); 83] = [
     (
         "eccentric_from_mean_batch",
         "batch wrapper, checked bit for bit against the scalar function",
@@ -23,8 +22,7 @@ const NOT_IN_REPORT: [(&str, &str); 78] = [
     (
         "cr3bp_angular_rate_batch",
         "batch wrapper, checked bit for bit against the scalar function",
-=======
-const NOT_IN_REPORT: [(&str, &str); 79] = [
+    ),
     (
         "add_u",
         "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
@@ -44,7 +42,6 @@ const NOT_IN_REPORT: [(&str, &str); 79] = [
     (
         "norm_u",
         "no reference rows; checked against analytic derivatives in tests/vector_uncertain.rs",
->>>>>>> origin/dev-001
     ),
     ("add", "vector helper, checked by properties"),
     ("sub", "vector helper, checked by properties"),
