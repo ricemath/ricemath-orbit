@@ -63,8 +63,11 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file, "tests" for a test file,
-    "text" for a page no language step reads, and None for each other file."""
+    """Return the language of a changed file.
+
+    "" is a neutral file, "tests" a test file, "text" a page no language step reads,
+    and None each other file.
+    """
     if name.startswith(NEUTRAL):
         return ""
     if name.startswith("tests/"):
@@ -170,14 +173,18 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and not core) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and not core)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -251,9 +258,10 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
-    core, _ = shorten(text, set(), True)
+    core, _ = shorten(text, set(), core=True)
     plain, _ = shorten(text, set())
-    if not (core_needed(["tests/a.rs"]) and not core_needed(["php/a.php"]) and len(core) > len(plain)):
+    rust_only = core_needed(["tests/a.rs"]) and not core_needed(["php/a.php"])
+    if not (rust_only and len(core) > len(plain)):
         errors.append("tests: the Rust steps are not kept")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
@@ -267,7 +275,7 @@ def main() -> int:
     langs = kept(changed)
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs, core_needed(changed))
+    short, left_out = shorten(GATE.read_text(), langs, core=core_needed(changed))
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
