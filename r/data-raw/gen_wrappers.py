@@ -12,6 +12,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SKIP = {
     "rm_orbit_error_kind", "rm_orbit_error_kind_name", "rm_orbit_version",
+    # Variable-length table calls have no R wrapper; r/README.md lists this gap.
+    "rm_orbit_eccentric_from_mean_batch", "rm_orbit_true_from_mean_batch",
+    "rm_orbit_stumpff_c2_batch", "rm_orbit_cr3bp_angular_rate_batch",
     # Text and opaque-model arguments use dedicated entries in glue.c.
     "rm_orbit_tle_checksum", "rm_orbit_parse_tle", "rm_orbit_sgp4_init", "rm_orbit_sgp4_propagate",
 }

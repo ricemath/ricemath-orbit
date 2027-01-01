@@ -1,2 +1,1 @@
-- Include all four f64 batch calls in the documentation, precision/provenance and C/Python replay audits.
-- Keep batch and exact-number exports together after merging; regenerate Python linker retention and compare complete names in Fortran/COBOL omission checks.
+- Preserve f64 batch buffer signatures alongside generated Python number forms and keep the R scalar wrapper generator compatible with batch C exports.

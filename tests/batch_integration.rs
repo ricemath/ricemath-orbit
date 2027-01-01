@@ -25,9 +25,10 @@ fn benchmark_page_explains_each_batch_simd_decision() {
         ("stumpff_c2", "No:"),
         ("cr3bp_angular_rate", "Yes:"),
     ] {
-        let row = page.lines().find(|line| {
-            line.starts_with(&format!("| `{name}` / `{name}_batch` |"))
-        }).expect("batch choice and SIMD decision");
+        let row = page
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{name}` / `{name}_batch` |")))
+            .expect("batch choice and SIMD decision");
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert!(!cells[2].is_empty(), "batch choice reason for {name}");
         assert!(cells[3].starts_with(decision), "SIMD decision for {name}");

@@ -7,6 +7,7 @@ import struct
 from collections.abc import Callable
 from dataclasses import astuple, is_dataclass
 from fractions import Fraction
+from inspect import signature
 from pathlib import Path
 from typing import Any
 
@@ -195,8 +196,6 @@ def test_integer_indexed_example(name: str) -> None:
 
 def test_batch_forms_keep_buffer_signatures() -> None:
     """Given f64-only batches, inventory dispatch preserves each opaque buffer argument."""
-    from inspect import signature
-
     batches = {name for name in ROWS if name.endswith("_batch")}
     assert len(batches) == 4
     for name in batches:
