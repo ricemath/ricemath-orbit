@@ -1,2 +1,3 @@
 - Add four scalar-defined f64 batch calls with caller-owned results, isolated NaN rows and first-error details in Rust, C and Python; document selection and SIMD eligibility without claiming unmeasured speedups.
 - Complete the batch function guide and Rust, C and Python pages; mark unavailable calls in other bindings and regenerate language pages.
+- Record the batch exclusions with scalar alternatives in the Java and C# binding inventories.

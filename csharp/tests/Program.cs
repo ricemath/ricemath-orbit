@@ -277,6 +277,10 @@ internal static class Coverage
 {
     internal static readonly Dictionary<string, string> Exceptions = new()
     {
+        ["eccentric_from_mean_batch"] = "caller-buffer batches are exposed in Rust, C and Python; use EccentricFromMean for each row",
+        ["true_from_mean_batch"] = "caller-buffer batches are exposed in Rust, C and Python; use TrueFromMean for each row",
+        ["stumpff_c2_batch"] = "caller-buffer batches are exposed in Rust, C and Python; use StumpffC2 for each row",
+        ["cr3bp_angular_rate_batch"] = "caller-buffer batches are exposed in Rust, C and Python; use Cr3bpAngularRate for each row",
         ["true_from_eccentric_ratio"] = "the forms of this language come with its own task",
         ["true_from_eccentric_i64"] = "the forms of this language come with its own task",
         ["eccentric_from_true_ratio"] = "the forms of this language come with its own task",

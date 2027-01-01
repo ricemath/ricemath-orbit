@@ -1364,6 +1364,10 @@ Plain calls do not change. The guide [Use numbers with an uncertainty](https://g
 
 Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
 
+These caller-buffer batch calls are exposed by Rust, C and Python. C# callers
+use `Orbit.EccentricFromMean`, `Orbit.TrueFromMean`, `Orbit.StumpffC2` and
+`Orbit.Cr3bpAngularRate`, respectively, for each table row.
+
 
 ## Release notes
 
