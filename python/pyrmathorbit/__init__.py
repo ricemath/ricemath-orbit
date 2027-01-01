@@ -8,6 +8,7 @@ from . import _errors
 from ._functions import EXPORTS, RESULTS
 from ._functions import __all__ as __all__
 from ._native import LIB
+from ._number_types import install as install_number_types
 from ._uncertain import install
 
 try:
@@ -61,3 +62,5 @@ if _pyo3 is not None:
 
 # The plain call runs first; a measured argument is looked at only after it fails on a non-number.
 install(globals(), {cls.__name__: cls for cls in RESULTS.values()}, _translate)
+
+install_number_types(globals(), _translate)
