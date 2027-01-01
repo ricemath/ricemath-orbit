@@ -80,4 +80,16 @@ test('large integer remains exact; negative denominators reduce; f32 overflow er
   assert.deepEqual(m.f64.constantAccelerationTimeRatio(large, 1n), { num: large, den: 1n });
   assert.deepEqual(m.f64.constantAccelerationTimeRatio({ num: -3n, den: -2n }, 3n), { num: 1n, den: 2n });
   assert.throws(() => m.f64.stumpffC2F32(1e40));
+  assert.throws(() => m.f64.cr3bpMassRatioRatio(large - 1n, large), /m2/);
+});
+
+test('each exact formula preserves integer identities beyond double precision', () => {
+  const x = 2n ** 53n + 1n;
+  const fn = m.f64;
+  assert.deepEqual(fn.constantAccelerationTimeRatio(x, 1n), { num: x, den: 1n });
+  assert.deepEqual(fn.groundTrackShiftRatio(x, 1n), { num: -x, den: 1n });
+  assert.deepEqual(fn.hillDriftRateRatio(2n, x), { num: -3n * x, den: 1n });
+  assert.deepEqual(fn.cr3bpMassRatioRatio(x, 1n), { num: 1n, den: x + 1n });
+  assert.deepEqual(fn.cr3bpTimeToSiRatio(x, 1n), { num: x, den: 1n });
+  assert.deepEqual(fn.cr3bpTimeFromSiRatio(x, 1n), { num: x, den: 1n });
 });
