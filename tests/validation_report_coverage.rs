@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 /// Documented functions that are not in the report. They have no reference rows: each is checked
 /// only by properties, or it is a helper or a method of `Float`. A function that is in the report
 /// must not be here. No function is listed here for an "open fault".
-const NOT_IN_REPORT: [(&str, &str); 56] = [
+const NOT_IN_REPORT: [(&str, &str); 74] = [
     ("add", "vector helper, checked by properties"),
     ("sub", "vector helper, checked by properties"),
     ("scale", "vector helper, checked by properties"),
@@ -131,6 +131,78 @@ const NOT_IN_REPORT: [(&str, &str); 56] = [
     (
         "state_transition_matrix",
         "checked against the oracle rows in tests/data/three_body.tsv, not in the report",
+    ),
+    (
+        "constant_acceleration_time_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "cr3bp_angular_rate_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "cr3bp_mass_ratio_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "cr3bp_time_from_si_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "cr3bp_time_to_si_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "edelbaum_delta_v_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "edelbaum_start_yaw_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "ground_track_shift_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "hill_drift_per_orbit_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "hill_drift_rate_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "oberth_excess_speed_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "repeat_ground_track_semi_major_axis_u",
+        "no reference rows; checked against fixed-seed Monte Carlo in tests/uncertain_rest.rs",
+    ),
+    (
+        "cr3bp_acceleration_u",
+        "no reference rows; checked against Monte Carlo or analytic derivatives in tests/uncertain_vectors.rs",
+    ),
+    (
+        "cw_propagate_u",
+        "no reference rows; checked against Monte Carlo or analytic derivatives in tests/uncertain_vectors.rs",
+    ),
+    (
+        "cw_two_impulse_u",
+        "no reference rows; checked against Monte Carlo or analytic derivatives in tests/uncertain_vectors.rs",
+    ),
+    (
+        "jacobi_constant_u",
+        "no reference rows; checked against Monte Carlo or analytic derivatives in tests/uncertain_vectors.rs",
+    ),
+    (
+        "lambert_parabolic_time_u",
+        "no reference rows; checked against Monte Carlo or analytic derivatives in tests/uncertain_vectors.rs",
+    ),
+    (
+        "scale_u",
+        "no reference rows; checked against Monte Carlo or analytic derivatives in tests/uncertain_vectors.rs",
     ),
 ];
 
