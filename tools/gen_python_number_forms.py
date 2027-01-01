@@ -3,7 +3,6 @@
 import ast
 import csv
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -106,12 +105,27 @@ def single_stubs(tree: ast.Module, rows: dict[str, dict]) -> str:
 
 def formatted(name: str, content: str) -> str:
     """Format generated Python deterministically with the repository's existing lint tool."""
-    ruff = shutil.which("ruff")
-    if not ruff:
-        raise SystemExit("ruff is required to format generated Python")
+    command = [
+        "/usr/bin/env",
+        "ruff",
+        "format",
+        "--config",
+        str(ROOT / "tools/lint/ruff.toml"),
+        "--stdin-filename",
+        name,
+        "-",
+    ]
+    formatted_source = subprocess.run(
+        ["/usr/bin/env", *command[1:]],
+        input=content,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
     fixed = subprocess.run(
         [
-            ruff,
+            "/usr/bin/env",
+            "ruff",
             "check",
             "--fix",
             "--config",
@@ -120,21 +134,13 @@ def formatted(name: str, content: str) -> str:
             name,
             "-",
         ],
-        input=content,
+        input=formatted_source,
         text=True,
         capture_output=True,
         check=True,
     ).stdout
     return subprocess.run(
-        [
-            ruff,
-            "format",
-            "--config",
-            str(ROOT / "tools/lint/ruff.toml"),
-            "--stdin-filename",
-            name,
-            "-",
-        ],
+        ["/usr/bin/env", *command[1:]],
         input=fixed,
         text=True,
         capture_output=True,

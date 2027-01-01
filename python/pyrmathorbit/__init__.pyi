@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import IntEnum
 from fractions import Fraction
 from typing import Protocol, overload
+
 from ._errors import OrbitError as OrbitError
 from ._functions import __all__ as __all__
 
@@ -59,600 +60,563 @@ class UnknownError(OrbitError, ArithmeticError): ...
 
 @overload
 def true_from_eccentric(
-    eccentric_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    eccentric_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def true_from_eccentric(
-    eccentric_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    eccentric_anomaly: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def eccentric_from_true(
-    true_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    true_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def eccentric_from_true(
-    true_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    true_anomaly: Measured | float | Fraction | Float32, e: Measured | float | Fraction | Float32
 ) -> Measured: ...
 @overload
 def mean_from_eccentric(
-    eccentric_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    eccentric_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def mean_from_eccentric(
-    eccentric_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    eccentric_anomaly: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def true_from_hyperbolic(
-    hyperbolic_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    hyperbolic_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def true_from_hyperbolic(
-    hyperbolic_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    hyperbolic_anomaly: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def hyperbolic_from_true(
-    true_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    true_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def hyperbolic_from_true(
-    true_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    true_anomaly: Measured | float | Fraction | Float32, e: Measured | float | Fraction | Float32
 ) -> Measured: ...
 @overload
 def mean_from_hyperbolic(
-    hyperbolic_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    hyperbolic_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def mean_from_hyperbolic(
-    hyperbolic_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    hyperbolic_anomaly: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def eccentric_from_mean(
-    mean_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    mean_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def eccentric_from_mean(
-    mean_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    mean_anomaly: Measured | float | Fraction | Float32, e: Measured | float | Fraction | Float32
 ) -> Measured: ...
 @overload
 def hyperbolic_from_mean(
-    mean_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    mean_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def hyperbolic_from_mean(
-    mean_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    mean_anomaly: Measured | float | Fraction | Float32, e: Measured | float | Fraction | Float32
 ) -> Measured: ...
 @overload
-def true_from_parabolic_mean(mean_anomaly: float | int | Fraction | Float32) -> float: ...
+def true_from_parabolic_mean(mean_anomaly: float | Fraction | Float32) -> float: ...
 @overload
-def true_from_parabolic_mean(
-    mean_anomaly: Measured | float | int | Fraction | Float32,
-) -> Measured: ...
+def true_from_parabolic_mean(mean_anomaly: Measured | float | Fraction | Float32) -> Measured: ...
 @overload
-def parabolic_mean_from_true(true_anomaly: float | int | Fraction | Float32) -> float: ...
+def parabolic_mean_from_true(true_anomaly: float | Fraction | Float32) -> float: ...
 @overload
-def parabolic_mean_from_true(
-    true_anomaly: Measured | float | int | Fraction | Float32,
-) -> Measured: ...
+def parabolic_mean_from_true(true_anomaly: Measured | float | Fraction | Float32) -> Measured: ...
 @overload
 def true_from_mean(
-    mean_anomaly: float | int | Fraction | Float32, e: float | int | Fraction | Float32
+    mean_anomaly: float | Fraction | Float32, e: float | Fraction | Float32
 ) -> float: ...
 @overload
 def true_from_mean(
-    mean_anomaly: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
+    mean_anomaly: Measured | float | Fraction | Float32, e: Measured | float | Fraction | Float32
 ) -> Measured: ...
 @overload
-def stumpff_c2(psi: float | int | Fraction | Float32) -> float: ...
+def stumpff_c2(psi: float | Fraction | Float32) -> float: ...
 @overload
-def stumpff_c2(psi: Measured | float | int | Fraction | Float32) -> Measured: ...
+def stumpff_c2(psi: Measured | float | Fraction | Float32) -> Measured: ...
 @overload
-def stumpff_c3(psi: float | int | Fraction | Float32) -> float: ...
+def stumpff_c3(psi: float | Fraction | Float32) -> float: ...
 @overload
-def stumpff_c3(psi: Measured | float | int | Fraction | Float32) -> Measured: ...
+def stumpff_c3(psi: Measured | float | Fraction | Float32) -> Measured: ...
 @overload
 def j2_rates(
-    a: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    i: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
-    j2: float | int | Fraction | Float32,
-    r_eq: float | int | Fraction | Float32,
+    a: float | Fraction | Float32,
+    e: float | Fraction | Float32,
+    i: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
+    j2: float | Fraction | Float32,
+    r_eq: float | Fraction | Float32,
 ) -> J2Rates: ...
 @overload
 def j2_rates(
-    a: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    i: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
-    j2: Measured | float | int | Fraction | Float32,
-    r_eq: Measured | float | int | Fraction | Float32,
+    a: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    i: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
+    j2: Measured | float | Fraction | Float32,
+    r_eq: Measured | float | Fraction | Float32,
 ) -> J2Rates: ...
 @overload
 def hohmann(
-    r1: float | int | Fraction | Float32,
-    r2: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    r1: float | Fraction | Float32, r2: float | Fraction | Float32, mu: float | Fraction | Float32
 ) -> Hohmann: ...
 @overload
 def hohmann(
-    r1: Measured | float | int | Fraction | Float32,
-    r2: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    r1: Measured | float | Fraction | Float32,
+    r2: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Hohmann: ...
 @overload
 def bielliptic(
-    r1: float | int | Fraction | Float32,
-    rb: float | int | Fraction | Float32,
-    r2: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    r1: float | Fraction | Float32,
+    rb: float | Fraction | Float32,
+    r2: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> BiElliptic: ...
 @overload
 def bielliptic(
-    r1: Measured | float | int | Fraction | Float32,
-    rb: Measured | float | int | Fraction | Float32,
-    r2: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    r1: Measured | float | Fraction | Float32,
+    rb: Measured | float | Fraction | Float32,
+    r2: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> BiElliptic: ...
 @overload
-def plane_change(
-    v: float | int | Fraction | Float32, angle: float | int | Fraction | Float32
-) -> float: ...
+def plane_change(v: float | Fraction | Float32, angle: float | Fraction | Float32) -> float: ...
 @overload
 def plane_change(
-    v: Measured | float | int | Fraction | Float32,
-    angle: Measured | float | int | Fraction | Float32,
+    v: Measured | float | Fraction | Float32, angle: Measured | float | Fraction | Float32
 ) -> Measured: ...
 @overload
 def combined_plane_change(
-    v1: float | int | Fraction | Float32,
-    v2: float | int | Fraction | Float32,
-    angle: float | int | Fraction | Float32,
+    v1: float | Fraction | Float32,
+    v2: float | Fraction | Float32,
+    angle: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def combined_plane_change(
-    v1: Measured | float | int | Fraction | Float32,
-    v2: Measured | float | int | Fraction | Float32,
-    angle: Measured | float | int | Fraction | Float32,
+    v1: Measured | float | Fraction | Float32,
+    v2: Measured | float | Fraction | Float32,
+    angle: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def sun_synchronous_inclination(
-    a: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    raan_dot: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
-    j2: float | int | Fraction | Float32,
-    r_eq: float | int | Fraction | Float32,
+    a: float | Fraction | Float32,
+    e: float | Fraction | Float32,
+    raan_dot: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
+    j2: float | Fraction | Float32,
+    r_eq: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def sun_synchronous_inclination(
-    a: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    raan_dot: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
-    j2: Measured | float | int | Fraction | Float32,
-    r_eq: Measured | float | int | Fraction | Float32,
+    a: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    raan_dot: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
+    j2: Measured | float | Fraction | Float32,
+    r_eq: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def nodal_period(
-    a: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    i: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
-    j2: float | int | Fraction | Float32,
-    r_eq: float | int | Fraction | Float32,
+    a: float | Fraction | Float32,
+    e: float | Fraction | Float32,
+    i: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
+    j2: float | Fraction | Float32,
+    r_eq: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def nodal_period(
-    a: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    i: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
-    j2: Measured | float | int | Fraction | Float32,
-    r_eq: Measured | float | int | Fraction | Float32,
+    a: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    i: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
+    j2: Measured | float | Fraction | Float32,
+    r_eq: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def apsidal_period(
-    a: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    i: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
-    j2: float | int | Fraction | Float32,
-    r_eq: float | int | Fraction | Float32,
+    a: float | Fraction | Float32,
+    e: float | Fraction | Float32,
+    i: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
+    j2: float | Fraction | Float32,
+    r_eq: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def apsidal_period(
-    a: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    i: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
-    j2: Measured | float | int | Fraction | Float32,
-    r_eq: Measured | float | int | Fraction | Float32,
+    a: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    i: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
+    j2: Measured | float | Fraction | Float32,
+    r_eq: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def sun_synchronous_semi_major_axis(
-    e: float | int | Fraction | Float32,
-    i: float | int | Fraction | Float32,
-    raan_dot: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
-    j2: float | int | Fraction | Float32,
-    r_eq: float | int | Fraction | Float32,
+    e: float | Fraction | Float32,
+    i: float | Fraction | Float32,
+    raan_dot: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
+    j2: float | Fraction | Float32,
+    r_eq: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def sun_synchronous_semi_major_axis(
-    e: Measured | float | int | Fraction | Float32,
-    i: Measured | float | int | Fraction | Float32,
-    raan_dot: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
-    j2: Measured | float | int | Fraction | Float32,
-    r_eq: Measured | float | int | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    i: Measured | float | Fraction | Float32,
+    raan_dot: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
+    j2: Measured | float | Fraction | Float32,
+    r_eq: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def time_of_flight(
-    p: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    nu1: float | int | Fraction | Float32,
-    nu2: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    p: float | Fraction | Float32,
+    e: float | Fraction | Float32,
+    nu1: float | Fraction | Float32,
+    nu2: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def time_of_flight(
-    p: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    nu1: Measured | float | int | Fraction | Float32,
-    nu2: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    p: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    nu1: Measured | float | Fraction | Float32,
+    nu2: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def true_at_time(
-    p: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    nu0: float | int | Fraction | Float32,
-    dt: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    p: float | Fraction | Float32,
+    e: float | Fraction | Float32,
+    nu0: float | Fraction | Float32,
+    dt: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def true_at_time(
-    p: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    nu0: Measured | float | int | Fraction | Float32,
-    dt: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    p: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    nu0: Measured | float | Fraction | Float32,
+    dt: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def departure_delta_v(
-    r: float | int | Fraction | Float32,
-    v_inf: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    r: float | Fraction | Float32, v_inf: float | Fraction | Float32, mu: float | Fraction | Float32
 ) -> float: ...
 @overload
 def departure_delta_v(
-    r: Measured | float | int | Fraction | Float32,
-    v_inf: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    r: Measured | float | Fraction | Float32,
+    v_inf: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def rendezvous_phase_angle(
-    r1: float | int | Fraction | Float32,
-    r2: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    r1: float | Fraction | Float32, r2: float | Fraction | Float32, mu: float | Fraction | Float32
 ) -> float: ...
 @overload
 def rendezvous_phase_angle(
-    r1: Measured | float | int | Fraction | Float32,
-    r2: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    r1: Measured | float | Fraction | Float32,
+    r2: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def phasing(
-    r: float | int | Fraction | Float32,
-    phase: float | int | Fraction | Float32,
+    r: float | Fraction | Float32,
+    phase: float | Fraction | Float32,
     revs: int,
-    mu: float | int | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> Hohmann: ...
 @overload
 def phasing(
-    r: Measured | float | int | Fraction | Float32,
-    phase: Measured | float | int | Fraction | Float32,
+    r: Measured | float | Fraction | Float32,
+    phase: Measured | float | Fraction | Float32,
     revs: int,
-    mu: Measured | float | int | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Hohmann: ...
 def add(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]: ...
 def sub(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]: ...
-def scale(s: float | int | Fraction | Float32, a: Sequence[float]) -> tuple[float, ...]: ...
+def scale(s: float | Fraction | Float32, a: Sequence[float]) -> tuple[float, ...]: ...
 def dot(a: Sequence[float], b: Sequence[float]) -> float: ...
 def cross(a: Sequence[float], b: Sequence[float]) -> tuple[float, ...]: ...
 def norm(a: Sequence[float]) -> float: ...
 @overload
 def classical_to_state(
-    elements: Sequence[float], mu: float | int | Fraction | Float32
+    elements: Sequence[float], mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 @overload
 def classical_to_state(
-    elements: Sequence[float], mu: Measured | float | int | Fraction | Float32
+    elements: Sequence[float], mu: Measured | float | Fraction | Float32
 ) -> MeasuredTuple: ...
 def state_to_classical(
-    state: Sequence[float], mu: float | int | Fraction | Float32
+    state: Sequence[float], mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 @overload
 def classical_to_delaunay(
-    elements: Sequence[float], mu: float | int | Fraction | Float32
+    elements: Sequence[float], mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 @overload
 def classical_to_delaunay(
-    elements: Sequence[float], mu: Measured | float | int | Fraction | Float32
+    elements: Sequence[float], mu: Measured | float | Fraction | Float32
 ) -> MeasuredTuple: ...
 @overload
 def delaunay_to_classical(
-    d: Sequence[float], mu: float | int | Fraction | Float32
+    d: Sequence[float], mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 @overload
 def delaunay_to_classical(
-    d: Sequence[float], mu: Measured | float | int | Fraction | Float32
+    d: Sequence[float], mu: Measured | float | Fraction | Float32
 ) -> MeasuredTuple: ...
 @overload
-def flight_path_angle(
-    e: float | int | Fraction | Float32, nu: float | int | Fraction | Float32
-) -> float: ...
+def flight_path_angle(e: float | Fraction | Float32, nu: float | Fraction | Float32) -> float: ...
 @overload
 def flight_path_angle(
-    e: Measured | float | int | Fraction | Float32, nu: Measured | float | int | Fraction | Float32
+    e: Measured | float | Fraction | Float32, nu: Measured | float | Fraction | Float32
 ) -> Measured: ...
 @overload
 def radius_at_true(
-    p: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    nu: float | int | Fraction | Float32,
+    p: float | Fraction | Float32, e: float | Fraction | Float32, nu: float | Fraction | Float32
 ) -> float: ...
 @overload
 def radius_at_true(
-    p: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    nu: Measured | float | int | Fraction | Float32,
+    p: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    nu: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def speed_at_true(
-    p: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    nu: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    p: float | Fraction | Float32,
+    e: float | Fraction | Float32,
+    nu: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def speed_at_true(
-    p: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    nu: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    p: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    nu: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def true_at_radius(
-    p: float | int | Fraction | Float32,
-    e: float | int | Fraction | Float32,
-    r: float | int | Fraction | Float32,
+    p: float | Fraction | Float32, e: float | Fraction | Float32, r: float | Fraction | Float32
 ) -> float: ...
 @overload
 def true_at_radius(
-    p: Measured | float | int | Fraction | Float32,
-    e: Measured | float | int | Fraction | Float32,
-    r: Measured | float | int | Fraction | Float32,
+    p: Measured | float | Fraction | Float32,
+    e: Measured | float | Fraction | Float32,
+    r: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def equinoctial_to_state(
-    elements: Sequence[float], mu: float | int | Fraction | Float32
+    elements: Sequence[float], mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 @overload
 def equinoctial_to_state(
-    elements: Sequence[float], mu: Measured | float | int | Fraction | Float32
+    elements: Sequence[float], mu: Measured | float | Fraction | Float32
 ) -> MeasuredTuple: ...
 def state_to_equinoctial(
-    state: Sequence[float], mu: float | int | Fraction | Float32
+    state: Sequence[float], mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def classical_to_equinoctial(elements: Sequence[float]) -> tuple[float, ...]: ...
 def equinoctial_to_classical(elements: Sequence[float]) -> tuple[float, ...]: ...
 @overload
 def mean_longitude_from_true(
-    f: float | int | Fraction | Float32,
-    g: float | int | Fraction | Float32,
-    true_longitude: float | int | Fraction | Float32,
+    f: float | Fraction | Float32,
+    g: float | Fraction | Float32,
+    true_longitude: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def mean_longitude_from_true(
-    f: Measured | float | int | Fraction | Float32,
-    g: Measured | float | int | Fraction | Float32,
-    true_longitude: Measured | float | int | Fraction | Float32,
+    f: Measured | float | Fraction | Float32,
+    g: Measured | float | Fraction | Float32,
+    true_longitude: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def eccentric_longitude_from_mean(
-    f: float | int | Fraction | Float32,
-    g: float | int | Fraction | Float32,
-    mean_longitude: float | int | Fraction | Float32,
+    f: float | Fraction | Float32,
+    g: float | Fraction | Float32,
+    mean_longitude: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def eccentric_longitude_from_mean(
-    f: Measured | float | int | Fraction | Float32,
-    g: Measured | float | int | Fraction | Float32,
-    mean_longitude: Measured | float | int | Fraction | Float32,
+    f: Measured | float | Fraction | Float32,
+    g: Measured | float | Fraction | Float32,
+    mean_longitude: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 @overload
 def true_longitude_from_mean(
-    f: float | int | Fraction | Float32,
-    g: float | int | Fraction | Float32,
-    mean_longitude: float | int | Fraction | Float32,
+    f: float | Fraction | Float32,
+    g: float | Fraction | Float32,
+    mean_longitude: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def true_longitude_from_mean(
-    f: Measured | float | int | Fraction | Float32,
-    g: Measured | float | int | Fraction | Float32,
-    mean_longitude: Measured | float | int | Fraction | Float32,
+    f: Measured | float | Fraction | Float32,
+    g: Measured | float | Fraction | Float32,
+    mean_longitude: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 def lambert(
     r1: Sequence[float],
     r2: Sequence[float],
-    tof: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    tof: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
     direction: int,
 ) -> tuple[float, ...]: ...
 def lambert_multi(
     r1: Sequence[float],
     r2: Sequence[float],
-    tof: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    tof: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
     direction: int,
     revs: int,
     right_branch: int,
 ) -> tuple[float, ...]: ...
 def lambert_min_energy(
-    r1: Sequence[float], r2: Sequence[float], mu: float | int | Fraction | Float32, direction: int
+    r1: Sequence[float], r2: Sequence[float], mu: float | Fraction | Float32, direction: int
 ) -> tuple[float, ...]: ...
 def lambert_parabolic_time(
-    r1: Sequence[float], r2: Sequence[float], mu: float | int | Fraction | Float32, direction: int
+    r1: Sequence[float], r2: Sequence[float], mu: float | Fraction | Float32, direction: int
 ) -> float: ...
 def lambert_izzo(
     r1: Sequence[float],
     r2: Sequence[float],
-    tof: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    tof: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
     direction: int,
 ) -> tuple[float, ...]: ...
 def lambert_izzo_multi(
     r1: Sequence[float],
     r2: Sequence[float],
-    tof: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    tof: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
     direction: int,
     revs: int,
     right_branch: int,
 ) -> tuple[float, ...]: ...
 @overload
 def universal_anomaly(
-    r0: float | int | Fraction | Float32,
-    rv0: float | int | Fraction | Float32,
-    alpha: float | int | Fraction | Float32,
-    dt: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    r0: float | Fraction | Float32,
+    rv0: float | Fraction | Float32,
+    alpha: float | Fraction | Float32,
+    dt: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> float: ...
 @overload
 def universal_anomaly(
-    r0: Measured | float | int | Fraction | Float32,
-    rv0: Measured | float | int | Fraction | Float32,
-    alpha: Measured | float | int | Fraction | Float32,
-    dt: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
+    r0: Measured | float | Fraction | Float32,
+    rv0: Measured | float | Fraction | Float32,
+    alpha: Measured | float | Fraction | Float32,
+    dt: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
 ) -> Measured: ...
 def propagate(
-    state: Sequence[float],
-    dt: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    state: Sequence[float], dt: float | Fraction | Float32, mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def cw_state_transition(
-    n: float | int | Fraction | Float32, t: float | int | Fraction | Float32
+    n: float | Fraction | Float32, t: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def cw_propagate(
-    state: Sequence[float], n: float | int | Fraction | Float32, t: float | int | Fraction | Float32
+    state: Sequence[float], n: float | Fraction | Float32, t: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def cw_two_impulse(
-    state: Sequence[float],
-    n: float | int | Fraction | Float32,
-    tof: float | int | Fraction | Float32,
+    state: Sequence[float], n: float | Fraction | Float32, tof: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
-def hill_drift_per_orbit(da: float | int | Fraction | Float32) -> float: ...
+def hill_drift_per_orbit(da: float | Fraction | Float32) -> float: ...
 def hill_drift_rate(
-    n: float | int | Fraction | Float32, da: float | int | Fraction | Float32
+    n: float | Fraction | Float32, da: float | Fraction | Float32
 ) -> float | Fraction: ...
 def edelbaum_delta_v(
-    v0: float | int | Fraction | Float32,
-    vf: float | int | Fraction | Float32,
-    di: float | int | Fraction | Float32,
+    v0: float | Fraction | Float32, vf: float | Fraction | Float32, di: float | Fraction | Float32
 ) -> float: ...
 def edelbaum_start_yaw(
-    v0: float | int | Fraction | Float32,
-    vf: float | int | Fraction | Float32,
-    di: float | int | Fraction | Float32,
+    v0: float | Fraction | Float32, vf: float | Fraction | Float32, di: float | Fraction | Float32
 ) -> float: ...
 def constant_acceleration_time(
-    dv: float | int | Fraction | Float32, a: float | int | Fraction | Float32
+    dv: float | Fraction | Float32, a: float | Fraction | Float32
 ) -> float | Fraction: ...
 def oberth_excess_speed(
-    v_inf: float | int | Fraction | Float32,
-    dv: float | int | Fraction | Float32,
-    rp: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    v_inf: float | Fraction | Float32,
+    dv: float | Fraction | Float32,
+    rp: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> float: ...
 def ground_track_shift(
-    period: float | int | Fraction | Float32, omega: float | int | Fraction | Float32
+    period: float | Fraction | Float32, omega: float | Fraction | Float32
 ) -> float | Fraction: ...
 def repeat_ground_track_semi_major_axis(
-    revs: int,
-    days: int,
-    omega: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    revs: int, days: int, omega: float | Fraction | Float32, mu: float | Fraction | Float32
 ) -> float: ...
 def cr3bp_mass_ratio(
-    m1: float | int | Fraction | Float32, m2: float | int | Fraction | Float32
+    m1: float | Fraction | Float32, m2: float | Fraction | Float32
 ) -> float | Fraction: ...
 def cr3bp_acceleration(
-    r: Sequence[float], v: Sequence[float], m: float | int | Fraction | Float32
+    r: Sequence[float], v: Sequence[float], m: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def jacobi_constant(
-    r: Sequence[float], v: Sequence[float], m: float | int | Fraction | Float32
+    r: Sequence[float], v: Sequence[float], m: float | Fraction | Float32
 ) -> float: ...
-def lagrange_points(m: float | int | Fraction | Float32) -> tuple[float, ...]: ...
+def lagrange_points(m: float | Fraction | Float32) -> tuple[float, ...]: ...
 def cr3bp_angular_rate(
-    mu_total: float | int | Fraction | Float32, a: float | int | Fraction | Float32
+    mu_total: float | Fraction | Float32, a: float | Fraction | Float32
 ) -> float: ...
 def cr3bp_to_si(
-    state: Sequence[float], a: float | int | Fraction | Float32, n: float | int | Fraction | Float32
+    state: Sequence[float], a: float | Fraction | Float32, n: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def cr3bp_from_si(
-    state: Sequence[float], a: float | int | Fraction | Float32, n: float | int | Fraction | Float32
+    state: Sequence[float], a: float | Fraction | Float32, n: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def cr3bp_time_to_si(
-    t: float | int | Fraction | Float32, n: float | int | Fraction | Float32
+    t: float | Fraction | Float32, n: float | Fraction | Float32
 ) -> float | Fraction: ...
 def cr3bp_time_from_si(
-    t: float | int | Fraction | Float32, n: float | int | Fraction | Float32
+    t: float | Fraction | Float32, n: float | Fraction | Float32
 ) -> float | Fraction: ...
 def state_transition_matrix(
-    state: Sequence[float],
-    dt: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    state: Sequence[float], dt: float | Fraction | Float32, mu: float | Fraction | Float32
 ) -> tuple[float, ...]: ...
 def propagate_covariance(
     state: Sequence[float],
     cov: Sequence[float],
-    dt: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    dt: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> tuple[float, ...]: ...
 def propagate_covariance_with_noise(
     state: Sequence[float],
     cov: Sequence[float],
     noise: Sequence[float],
-    dt: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
+    dt: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
 ) -> tuple[float, ...]: ...
 @overload
 def propagate_j2_secular(
     elements: Sequence[float],
-    dt: float | int | Fraction | Float32,
-    mu: float | int | Fraction | Float32,
-    j2: float | int | Fraction | Float32,
-    r_eq: float | int | Fraction | Float32,
+    dt: float | Fraction | Float32,
+    mu: float | Fraction | Float32,
+    j2: float | Fraction | Float32,
+    r_eq: float | Fraction | Float32,
 ) -> tuple[float, ...]: ...
 @overload
 def propagate_j2_secular(
     elements: Sequence[float],
-    dt: Measured | float | int | Fraction | Float32,
-    mu: Measured | float | int | Fraction | Float32,
-    j2: Measured | float | int | Fraction | Float32,
-    r_eq: Measured | float | int | Fraction | Float32,
+    dt: Measured | float | Fraction | Float32,
+    mu: Measured | float | Fraction | Float32,
+    j2: Measured | float | Fraction | Float32,
+    r_eq: Measured | float | Fraction | Float32,
 ) -> MeasuredTuple: ...
 def true_from_eccentric_f32(eccentric_anomaly: float, e: float) -> float: ...
 def eccentric_from_true_f32(true_anomaly: float, e: float) -> float: ...
