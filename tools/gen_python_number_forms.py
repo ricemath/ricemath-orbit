@@ -189,7 +189,10 @@ def api_page(rows: dict[str, dict]) -> str:
             api_text = re.sub(pattern, replacement, api_text)
             if row["ratio"] == "exact":
                 api_text = re.sub(
-                    rf"(?m)^(\| `{name}`, .*? \| `rm_orbit_{name}` \| )float(?: or `Fraction`)?( \|)$",
+                    (
+                        rf"(?m)^(\| `{name}`, .*? \| `rm_orbit_{name}` \| )"
+                        r"float(?: or `Fraction`)?( \|)$"
+                    ),
                     r"\1float or `Fraction`\2",
                     api_text,
                 )
