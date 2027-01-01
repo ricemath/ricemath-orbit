@@ -72,9 +72,8 @@ __version__: str""",
         original_result = ast.unparse(original.returns)
         expanded = functions
         if row["ratio"] != "exact" and row["reals"]:
+            original.decorator_list[:] = [ast.Name(id="overload", ctx=ast.Load())]
             additional = copy.deepcopy(original)
-            additional.decorator_list = [ast.Name(id="overload", ctx=ast.Load())]
-            original.decorator_list = [ast.Name(id="overload", ctx=ast.Load())]
             numeric[id(original)] = additional
             expanded = [additional, *functions[1:]]
         for node in expanded:
