@@ -1,6 +1,7 @@
 """Generate Python number-form dispatch metadata and stubs from the shared inventory."""
 
 import ast
+import copy
 import csv
 import re
 import subprocess
@@ -63,12 +64,20 @@ __version__: str""",
     )
     tree = ast.parse(source)
     added = []
+    numeric = {}
     for name, row in rows.items():
         functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
         original = functions[0]
         assert original.returns is not None
         original_result = ast.unparse(original.returns)
-        for node in functions:
+        expanded = functions
+        if row["ratio"] != "exact" and row["reals"]:
+            additional = copy.deepcopy(original)
+            additional.decorator_list = [ast.Name(id="overload", ctx=ast.Load())]
+            original.decorator_list = [ast.Name(id="overload", ctx=ast.Load())]
+            numeric[id(original)] = additional
+            expanded = [additional, *functions[1:]]
+        for node in expanded:
             for i in row["reals"]:
                 annotation = node.args.args[i].annotation
                 assert annotation is not None
@@ -88,6 +97,11 @@ __version__: str""",
             )
             output = "Fraction" if row["ratio"] == "exact" else original_result
             added.append(ast.parse(f"def {name}{suffix}({params}) -> {output}: ...").body[0])
+    tree.body = [
+        part
+        for node in tree.body
+        for part in ([node, numeric[id(node)]] if id(node) in numeric else [node])
+    ]
     tree.body += added
     return single_stubs(tree, rows)
 
