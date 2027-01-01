@@ -1,0 +1,3 @@
+- Add an exact-number Rust literal checker with in-memory lexical regression tests and a gate step.
+- Scope the check to 32 passing hand-written Rust files; document the 19 existing refused literals in src/sgp4.rs without changing library sources.
+- Document exact arithmetic rules, citation and tolerance marks, and the scope requirement for new source files.

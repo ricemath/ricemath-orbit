@@ -23,7 +23,7 @@ TOKEN = re.compile(
     r"|(?P<number>[0-9][0-9_]*(?:\.(?:[0-9][0-9_]*|(?![.\w])))?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:f(?:32|64)|[iu](?:size|8|16|32|64|128))?)"
     r"|(?P<ident>[a-zA-Z_][a-zA-Z_0-9]*|'[a-zA-Z_][a-zA-Z_0-9]*)"
-    r"|(?P<space>\s+)|(?P<punct>.)"
+    r"|(?P<space>\s+)|(?P<punct>\.\.(?:=)?|.)"
 )
 MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?\s*(:.*)?$")
 
@@ -170,6 +170,10 @@ def self_test() -> None:
         "// exact-ok:",
         "// exact-ok-begin: table\n0.3\n// exact-ok-end\n0.1",
         "// cited-begin: source\n0.3\n// cited-end\n0.1",
+        "0..0.1",
+        "0..=0.1",
+        "..0.1",
+        "1.0..0.1",
         "/* comment */ 0.1",
         '"escaped \\" 0.1"; 0.1',
         "fn f<'a>(x: &'a f64) { 0.1; }",
