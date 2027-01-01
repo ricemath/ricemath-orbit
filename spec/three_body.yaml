@@ -17,7 +17,7 @@ signatures: |
 summary: "Circular restricted three-body acceleration, Jacobi constant, Lagrange points and unit changes"
 fixture: ../data/three_body.tsv lagrange_points
 formula: "ax = 2 vy + x - (1-m)(x+m)/r1^3 - m(x-1+m)/r2^3; ay = -2 vx + y (1 - (1-m)/r1^3 - m/r2^3); az = -z ((1-m)/r1^3 + m/r2^3); C = x^2 + y^2 + 2(1-m)/r1 + 2m/r2 - v^2; L4, L5 = (1/2 - m, +-sqrt(3)/2); L1 to L3 are roots of ax = 0 on the x axis (derived: the equation in the distance from the near body, monotone on (0, 1))"
-range_note: "0 < m <= 1/2; a position at a body is InvalidInput (r); positions, velocities, scales finite; a, n, mu_total above 0"
+range_note: "0 < m <= 1/2; a position at a body is InvalidInput (r); NoValue when collinear separation is below coordinate resolution or an iterate is not finite; positions, velocities, scales finite; a, n, mu_total above 0"
 citations:
   - source: "V. Szebehely, Theory of Orbits, 1967"
     locator: "missing"
