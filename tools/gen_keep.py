@@ -11,6 +11,8 @@ HEADERS = ("capi/include/ricemath_orbit.h", "capi/include/ricemath_orbit_uncerta
 SOURCES = (
     ("capi/src/measured_c.rs", "measured_c::exports::"),
     ("capi/src/propagate_c.rs", "propagate_c::exports::"),
+    # Number forms are included in a private module and re-exported at the crate root.
+    ("capi/src/number_forms_generated.rs", ""),
     ("capi/src/lib.rs", ""),
 )
 OUT = pathlib.Path("python/pyo3/src/keep.rs")

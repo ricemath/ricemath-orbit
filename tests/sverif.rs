@@ -2,6 +2,9 @@
 //! `tools/sverif/fresh_points.py`) and edge tests of statements of `docs/sverif/dod.md`.
 //! The route O bound from `tests/common/mod.rs` is applied to the fresh file here.
 
+#[path = "sverif/closure.rs"]
+mod closure;
+
 use ricemath_orbit::anomaly::{
     eccentric_from_true, hyperbolic_from_true, mean_from_eccentric, mean_from_hyperbolic,
     true_from_eccentric, true_from_hyperbolic,

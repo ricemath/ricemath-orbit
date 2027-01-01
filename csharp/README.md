@@ -1374,6 +1374,107 @@ C# has no release yet. The first release will hold each function above, with a 6
 
 More: [the C# files in the repository](https://github.com/ricemath/ricemath-orbit/tree/main/csharp).
 
+Number-form exclusions:
+
+- `true_from_eccentric_ratio`: the forms of this language come with its own task.
+- `true_from_eccentric_i64`: the forms of this language come with its own task.
+- `eccentric_from_true_ratio`: the forms of this language come with its own task.
+- `eccentric_from_true_i64`: the forms of this language come with its own task.
+- `mean_from_eccentric_ratio`: the forms of this language come with its own task.
+- `mean_from_eccentric_i64`: the forms of this language come with its own task.
+- `true_from_hyperbolic_ratio`: the forms of this language come with its own task.
+- `true_from_hyperbolic_i64`: the forms of this language come with its own task.
+- `hyperbolic_from_true_ratio`: the forms of this language come with its own task.
+- `hyperbolic_from_true_i64`: the forms of this language come with its own task.
+- `mean_from_hyperbolic_ratio`: the forms of this language come with its own task.
+- `mean_from_hyperbolic_i64`: the forms of this language come with its own task.
+- `flight_path_angle_ratio`: the forms of this language come with its own task.
+- `flight_path_angle_i64`: the forms of this language come with its own task.
+- `radius_at_true_ratio`: the forms of this language come with its own task.
+- `radius_at_true_i64`: the forms of this language come with its own task.
+- `speed_at_true_ratio`: the forms of this language come with its own task.
+- `speed_at_true_i64`: the forms of this language come with its own task.
+- `true_at_radius_ratio`: the forms of this language come with its own task.
+- `true_at_radius_i64`: the forms of this language come with its own task.
+- `mean_longitude_from_true_ratio`: the forms of this language come with its own task.
+- `mean_longitude_from_true_i64`: the forms of this language come with its own task.
+- `eccentric_longitude_from_mean_ratio`: the forms of this language come with its own task.
+- `eccentric_longitude_from_mean_i64`: the forms of this language come with its own task.
+- `true_longitude_from_mean_ratio`: the forms of this language come with its own task.
+- `true_longitude_from_mean_i64`: the forms of this language come with its own task.
+- `j2_rates_ratio`: the forms of this language come with its own task.
+- `j2_rates_i64`: the forms of this language come with its own task.
+- `sun_synchronous_inclination_ratio`: the forms of this language come with its own task.
+- `sun_synchronous_inclination_i64`: the forms of this language come with its own task.
+- `nodal_period_ratio`: the forms of this language come with its own task.
+- `nodal_period_i64`: the forms of this language come with its own task.
+- `apsidal_period_ratio`: the forms of this language come with its own task.
+- `apsidal_period_i64`: the forms of this language come with its own task.
+- `sun_synchronous_semi_major_axis_ratio`: the forms of this language come with its own task.
+- `sun_synchronous_semi_major_axis_i64`: the forms of this language come with its own task.
+- `eccentric_from_mean_ratio`: the forms of this language come with its own task.
+- `eccentric_from_mean_i64`: the forms of this language come with its own task.
+- `hyperbolic_from_mean_ratio`: the forms of this language come with its own task.
+- `hyperbolic_from_mean_i64`: the forms of this language come with its own task.
+- `true_from_parabolic_mean_ratio`: the forms of this language come with its own task.
+- `true_from_parabolic_mean_i64`: the forms of this language come with its own task.
+- `parabolic_mean_from_true_ratio`: the forms of this language come with its own task.
+- `parabolic_mean_from_true_i64`: the forms of this language come with its own task.
+- `true_from_mean_ratio`: the forms of this language come with its own task.
+- `true_from_mean_i64`: the forms of this language come with its own task.
+- `time_of_flight_ratio`: the forms of this language come with its own task.
+- `time_of_flight_i64`: the forms of this language come with its own task.
+- `true_at_time_ratio`: the forms of this language come with its own task.
+- `true_at_time_i64`: the forms of this language come with its own task.
+- `edelbaum_delta_v_ratio`: the forms of this language come with its own task.
+- `edelbaum_delta_v_i64`: the forms of this language come with its own task.
+- `edelbaum_start_yaw_ratio`: the forms of this language come with its own task.
+- `edelbaum_start_yaw_i64`: the forms of this language come with its own task.
+- `constant_acceleration_time_ratio`: the forms of this language come with its own task.
+- `constant_acceleration_time_i64`: the forms of this language come with its own task.
+- `oberth_excess_speed_ratio`: the forms of this language come with its own task.
+- `oberth_excess_speed_i64`: the forms of this language come with its own task.
+- `ground_track_shift_ratio`: the forms of this language come with its own task.
+- `ground_track_shift_i64`: the forms of this language come with its own task.
+- `repeat_ground_track_semi_major_axis_ratio`: the forms of this language come with its own task.
+- `repeat_ground_track_semi_major_axis_i64`: the forms of this language come with its own task.
+- `hohmann_ratio`: the forms of this language come with its own task.
+- `hohmann_i64`: the forms of this language come with its own task.
+- `bielliptic_ratio`: the forms of this language come with its own task.
+- `bielliptic_i64`: the forms of this language come with its own task.
+- `plane_change_ratio`: the forms of this language come with its own task.
+- `plane_change_i64`: the forms of this language come with its own task.
+- `combined_plane_change_ratio`: the forms of this language come with its own task.
+- `combined_plane_change_i64`: the forms of this language come with its own task.
+- `departure_delta_v_ratio`: the forms of this language come with its own task.
+- `departure_delta_v_i64`: the forms of this language come with its own task.
+- `phasing_ratio`: the forms of this language come with its own task.
+- `phasing_i64`: the forms of this language come with its own task.
+- `rendezvous_phase_angle_ratio`: the forms of this language come with its own task.
+- `rendezvous_phase_angle_i64`: the forms of this language come with its own task.
+- `universal_anomaly_ratio`: the forms of this language come with its own task.
+- `universal_anomaly_i64`: the forms of this language come with its own task.
+- `cw_state_transition_ratio`: the forms of this language come with its own task.
+- `cw_state_transition_i64`: the forms of this language come with its own task.
+- `hill_drift_per_orbit_ratio`: the forms of this language come with its own task.
+- `hill_drift_per_orbit_i64`: the forms of this language come with its own task.
+- `hill_drift_rate_ratio`: the forms of this language come with its own task.
+- `hill_drift_rate_i64`: the forms of this language come with its own task.
+- `stumpff_c2_ratio`: the forms of this language come with its own task.
+- `stumpff_c2_i64`: the forms of this language come with its own task.
+- `stumpff_c3_ratio`: the forms of this language come with its own task.
+- `stumpff_c3_i64`: the forms of this language come with its own task.
+- `cr3bp_mass_ratio_ratio`: the forms of this language come with its own task.
+- `cr3bp_mass_ratio_i64`: the forms of this language come with its own task.
+- `lagrange_points_ratio`: the forms of this language come with its own task.
+- `lagrange_points_i64`: the forms of this language come with its own task.
+- `cr3bp_angular_rate_ratio`: the forms of this language come with its own task.
+- `cr3bp_angular_rate_i64`: the forms of this language come with its own task.
+- `cr3bp_time_to_si_ratio`: the forms of this language come with its own task.
+- `cr3bp_time_to_si_i64`: the forms of this language come with its own task.
+- `cr3bp_time_from_si_ratio`: the forms of this language come with its own task.
+- `cr3bp_time_from_si_i64`: the forms of this language come with its own task.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

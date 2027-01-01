@@ -183,6 +183,13 @@ for (const type of ['f64', 'f32']) {
   badCall(() => m[type].call('stumpff_c2', ['0']));
   badCall(() => m[type].cross([1, 2], [1, 2, 3]));
   badCall(() => m[type].stumpffC2());
+  // Given a public Kepler call that exhausts its iteration budget, preserve the
+  // convergence category and allow the following ordinary call to succeed.
+  const maximum = type === 'f64' ? Number.MAX_VALUE : (2 ** 128 - 2 ** 104);
+  const epsilon = 2 ** (type === 'f64' ? -52 : -23);
+  assert.throws(() => m[type].hyperbolicFromMean(maximum, 1 + epsilon),
+    error => error instanceof OrbitError && error.status === STATUS.NO_CONVERGENCE);
+  assert.equal(m.exports.rm_orbit_wasm_result_len(), 0);
   assert.equal(m[type].stumpffC2(0), 0.5);
   const saved = m[type].cross([1, 2, 3], [4, 5, 6]);
   assert.ok(Object.isFrozen(saved));
