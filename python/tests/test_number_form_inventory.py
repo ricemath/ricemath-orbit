@@ -116,7 +116,7 @@ def test_inventory_contains_every_existing_binding() -> None:
             assert f"`{name}`" in page, f"{name} has no binding or documented reason"
 
 
-@pytest.mark.parametrize("name", FORMS)
+@pytest.mark.parametrize("name", [n for n, r in FORMS.items() if r["f32"] != "-"])
 def test_f32_indexed_example(name: str) -> None:
     """Given the indexed example, when all inputs are singles, then native f32 bits match."""
     numpy = pytest.importorskip("numpy")
@@ -191,3 +191,16 @@ def test_integer_indexed_example(name: str) -> None:
             getattr(orbit, name + "_i64")(*args)
     else:
         assert getattr(orbit, name + "_i64")(*args) == expected
+
+
+def test_batch_forms_keep_buffer_signatures() -> None:
+    """Given f64-only batches, inventory dispatch preserves each opaque buffer argument."""
+    from inspect import signature
+
+    batches = {name for name in ROWS if name.endswith("_batch")}
+    assert len(batches) == 4
+    for name in batches:
+        row = FORMS[name]
+        assert row["reals"] == row["arrays"] == ()
+        assert row["f32"] == row["ratio"] == "-"
+        assert tuple(signature(getattr(orbit, name)).parameters) == row["params"]

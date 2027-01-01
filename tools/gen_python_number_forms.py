@@ -17,13 +17,25 @@ def inventory() -> dict[str, dict]:
     header = (ROOT / "capi/include/ricemath_orbit.h").read_text()
     declarations = dict(re.findall(r"int32_t rm_orbit_(\w+)\((.*?)\);", header))
     tree = ast.parse((ROOT / "python/typing/base.pyi").read_text())
-    public = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+    public = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     result = {}
     for row in rows:
         name = row["function"]
         if name not in public or row["f64"] == "-":
+            continue
+        if name.endswith("_batch"):
+            # Buffer signatures are f64-only and never participate in scalar type dispatch.
+            result[name] = {
+                "params": tuple(a.arg for a in public[name].args.args),
+                "reals": (),
+                "arrays": (),
+                "f32": row["f32"],
+                "ratio": "-",
+                "example": row["example"],
+                "formula": row["formula"],
+            }
             continue
         inputs = declarations[name].split(", ")[:-2]
         kinds, params = zip(*(p.rsplit(" ", 1) for p in inputs), strict=True)
@@ -284,6 +296,8 @@ States, vectors and element sets keep the existing flat sequence input and tuple
 Structures and arrays have no ratio layout in the current C interface, so their calls
 keep the plain and `_f32` forms. Their integer members are checked before conversion.
 The following functions have no ratio or integer form: REPLACE_UNAVAILABLE.
+Batch calls keep their f64 buffer interface and do not select scalar number forms.
+Their dedicated buffer tests cover the table examples and scalar bit parity.
 No single or ratio forms exist for `parse_tle`, `tle_checksum`, or `sgp4_init`;
 `sgp4_propagate` is not bound in this language. These use text or an opaque model rather
 than the real-number interface.

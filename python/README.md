@@ -3106,7 +3106,11 @@ Type hints describe the accepted number types, including the structural `Float32
 States, vectors and element sets keep the existing flat sequence input and tuple output.
 Structures and arrays have no ratio layout in the current C interface, so their calls
 keep the plain and `_f32` forms. Their integer members are checked before conversion.
-The following functions have no ratio or integer form: `classical_to_state_ratio`, `classical_to_state_i64`,
+The following functions have no ratio or integer form: `eccentric_from_mean_batch_ratio`, `eccentric_from_mean_batch_i64`,
+`true_from_mean_batch_ratio`, `true_from_mean_batch_i64`,
+`stumpff_c2_batch_ratio`, `stumpff_c2_batch_i64`,
+`cr3bp_angular_rate_batch_ratio`, `cr3bp_angular_rate_batch_i64`,
+`classical_to_state_ratio`, `classical_to_state_i64`,
 `state_to_classical_ratio`, `state_to_classical_i64`,
 `classical_to_delaunay_ratio`, `classical_to_delaunay_i64`,
 `delaunay_to_classical_ratio`, `delaunay_to_classical_i64`,
@@ -3137,6 +3141,8 @@ The following functions have no ratio or integer form: `classical_to_state_ratio
 `dot_ratio`, `dot_i64`,
 `cross_ratio`, `cross_i64`,
 `norm_ratio`, `norm_i64`.
+Batch calls keep their f64 buffer interface and do not select scalar number forms.
+Their dedicated buffer tests cover the table examples and scalar bit parity.
 No single or ratio forms exist for `parse_tle`, `tle_checksum`, or `sgp4_init`;
 `sgp4_propagate` is not bound in this language. These use text or an opaque model rather
 than the real-number interface.
