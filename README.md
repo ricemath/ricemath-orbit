@@ -5070,7 +5070,19 @@ pub fn add_u(
 ) -> Result<[Uncertain<f64>; 3], UncertainError>;
 ```
 **Errors:** See **It fails when** above.
-**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::add_u`.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v| Measured::new(v, 0.01).unwrap();
+let a = [m(3.0), m(4.0), m(1.0)];
+let r = ricemath_orbit::uncertain_vectors::add_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+assert!(r[0].std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
 
 ### `sub_u`
 **In plain words:** Estimates the uncertainty in `sub` from independent measured inputs.
@@ -5091,7 +5103,19 @@ pub fn sub_u(
 ) -> Result<[Uncertain<f64>; 3], UncertainError>;
 ```
 **Errors:** See **It fails when** above.
-**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::sub_u`.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v| Measured::new(v, 0.01).unwrap();
+let a = [m(3.0), m(4.0), m(1.0)];
+let r = ricemath_orbit::uncertain_vectors::sub_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+assert!(r[0].std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
 
 ### `dot_u`
 **In plain words:** Estimates the uncertainty in `dot` from independent measured inputs.
@@ -5112,7 +5136,19 @@ pub fn dot_u(
 ) -> Result<Uncertain<f64>, UncertainError>;
 ```
 **Errors:** See **It fails when** above.
-**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::dot_u`.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v| Measured::new(v, 0.01).unwrap();
+let a = [m(3.0), m(4.0), m(1.0)];
+let r = ricemath_orbit::uncertain_vectors::dot_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+assert!(r.std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
 
 ### `cross_u`
 **In plain words:** Estimates the uncertainty in `cross` from independent measured inputs.
@@ -5133,7 +5169,19 @@ pub fn cross_u(
 ) -> Result<[Uncertain<f64>; 3], UncertainError>;
 ```
 **Errors:** See **It fails when** above.
-**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::cross_u`.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v| Measured::new(v, 0.01).unwrap();
+let a = [m(3.0), m(4.0), m(1.0)];
+let r = ricemath_orbit::uncertain_vectors::cross_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+assert!(r[0].std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
 
 ### `norm_u`
 **In plain words:** Estimates the uncertainty in `norm` from independent measured inputs.
@@ -5153,7 +5201,19 @@ pub fn norm_u(
 ) -> Result<Uncertain<f64>, UncertainError>;
 ```
 **Errors:** See **It fails when** above.
-**Example:** See the runnable example in the Rust API documentation for `uncertain_vectors::norm_u`.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v| Measured::new(v, 0.01).unwrap();
+let a = [m(3.0), m(4.0), m(1.0)];
+let r = ricemath_orbit::uncertain_vectors::norm_u(a).unwrap();
+assert!(r.std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
 
 ### `scale_u`
 **In plain words:** Estimates the uncertainty in `scale` from independent measured inputs.
