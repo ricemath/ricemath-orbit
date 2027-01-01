@@ -3062,15 +3062,89 @@ The import raises `LibraryNotFoundError`, an `OSError`, if no library loads.
 
 ## Number types
 
-Give numbers as `float` or `int`. An `f32` function rounds each number to `f32`.
-Scalar results are Python `float` values.
-A vector, an element set or a state is a sequence of numbers. A state is position, then velocity.
-`revs` and `right_branch` are integers. `revs` must be in the `uint32_t` range, or you get a `ValueError`.
-A sequence with the wrong length also raises `ValueError`.
-`direction` is `Direction.PROGRADE` or `Direction.RETROGRADE`.
+The plain name accepts Python `float`, `int` and `fractions.Fraction` values. All `float`
+arguments use the same double-precision calculation. With only integers or fractions in the
+real arguments, the call uses the ratio form. An exact result is a `Fraction`; other results
+are rounded to a `float` (or the existing result record or tuple).
 
-`hohmann` and `phasing` return a `Hohmann`. `bielliptic` returns a `BiElliptic`.
-`j2_rates` returns a `J2Rates`. Other results are a `float` or a tuple of floats.
+```python
+from fractions import Fraction
+import pyrmathorbit as orbit
+
+print(orbit.constant_acceleration_time(3.0, 2.0))
+print(orbit.constant_acceleration_time(3, 2))
+print(orbit.constant_acceleration_time(Fraction(1, 3), Fraction(2, 7)))
+print(orbit.constant_acceleration_time_f32(3.0, 2.0))
+```
+
+```text
+1.5
+3/2
+7/6
+1.5
+```
+
+If any real argument is a `float`, integers and fractions beside it convert to double
+precision first. An integer that a `float` cannot hold exactly raises `ValueError`.
+The rounded ratio forms also reject such integers, including `2**53 + 1`. Exact forms
+can keep that integer exactly. The C ratio numerator and denominator must each fit in
+a signed 64-bit integer. A zero denominator is refused by `Fraction`; division by a zero
+ratio raises `InvalidInputError`. `bool` values are refused as real arguments.
+
+If you already imported NumPy, passing `numpy.float32` in every real argument selects
+the single-precision calculation. For example, after `import numpy as np`,
+`orbit.constant_acceleration_time(np.float32(3), np.float32(2))` returns `1.5`.
+The package does not import NumPy. The existing `_f32` names also select single precision,
+including without NumPy. A finite result outside its range raises an error.
+
+The explicit endings `_ratio` and `_i64` are available for scalar-input ratio and integer
+calls, such as `orbit.constant_acceleration_time_ratio(Fraction(3), Fraction(2))`, which
+returns `Fraction(3, 2)`. `_i64` accepts only signed 64-bit integers. Count and direction
+arguments keep their existing integer meanings and do not select the real-number form.
+Type hints describe the accepted number types, including the structural `Float32` type.
+
+States, vectors and element sets keep the existing flat sequence input and tuple output.
+Structures and arrays have no ratio layout in the current C interface, so their calls
+keep the plain and `_f32` forms. Their integer members are checked before conversion.
+The following functions have no ratio or integer form: `classical_to_state_ratio`, `classical_to_state_i64`,
+`state_to_classical_ratio`, `state_to_classical_i64`,
+`classical_to_delaunay_ratio`, `classical_to_delaunay_i64`,
+`delaunay_to_classical_ratio`, `delaunay_to_classical_i64`,
+`state_transition_matrix_ratio`, `state_transition_matrix_i64`,
+`propagate_covariance_ratio`, `propagate_covariance_i64`,
+`propagate_covariance_with_noise_ratio`, `propagate_covariance_with_noise_i64`,
+`equinoctial_to_state_ratio`, `equinoctial_to_state_i64`,
+`state_to_equinoctial_ratio`, `state_to_equinoctial_i64`,
+`classical_to_equinoctial_ratio`, `classical_to_equinoctial_i64`,
+`equinoctial_to_classical_ratio`, `equinoctial_to_classical_i64`,
+`lambert_ratio`, `lambert_i64`,
+`lambert_multi_ratio`, `lambert_multi_i64`,
+`lambert_min_energy_ratio`, `lambert_min_energy_i64`,
+`lambert_parabolic_time_ratio`, `lambert_parabolic_time_i64`,
+`lambert_izzo_ratio`, `lambert_izzo_i64`,
+`lambert_izzo_multi_ratio`, `lambert_izzo_multi_i64`,
+`propagate_ratio`, `propagate_i64`,
+`propagate_j2_secular_ratio`, `propagate_j2_secular_i64`,
+`cw_propagate_ratio`, `cw_propagate_i64`,
+`cw_two_impulse_ratio`, `cw_two_impulse_i64`,
+`cr3bp_acceleration_ratio`, `cr3bp_acceleration_i64`,
+`jacobi_constant_ratio`, `jacobi_constant_i64`,
+`cr3bp_to_si_ratio`, `cr3bp_to_si_i64`,
+`cr3bp_from_si_ratio`, `cr3bp_from_si_i64`,
+`add_ratio`, `add_i64`,
+`sub_ratio`, `sub_i64`,
+`scale_ratio`, `scale_i64`,
+`dot_ratio`, `dot_i64`,
+`cross_ratio`, `cross_i64`,
+`norm_ratio`, `norm_i64`.
+No single or ratio forms exist for `parse_tle`, `tle_checksum`, or `sgp4_init`;
+`sgp4_propagate` is not bound in this language. These use text or an opaque model rather
+than the real-number interface.
+
+`revs` and `right_branch` remain integers. `direction` is `Direction.PROGRADE` or
+`Direction.RETROGRADE`. A sequence with the wrong length raises `ValueError`.
+`hohmann` and `phasing` return `Hohmann`; `bielliptic` returns `BiElliptic`;
+`j2_rates` returns `J2Rates`. Other rounded results are a `float` or tuple of floats.
 
 ## Numbers with an uncertainty
 

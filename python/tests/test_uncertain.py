@@ -38,7 +38,7 @@ class Lin:
 
     def combine(self, other: "Lin | float", sign: float) -> "Lin":
         """Add or subtract a number or another form."""
-        terms = dict(self.terms)
+        terms = self.terms.copy()
         if isinstance(other, Lin):
             for key, value in other.terms.items():
                 terms[key] = terms.get(key, 0.0) + sign * value
@@ -114,7 +114,7 @@ def test_zero_deviation_and_all_measured() -> None:
     plain = orbit.hohmann(6778.0, 42164.0, 398600.4418)
     assert out.dv1.nominal == plain.dv1
     assert out.unavailable == {}
-    assert orbit.true_from_eccentric(Lin.var(0.5, 0.0), 0.3).std_dev == 0.0
+    assert orbit.true_from_eccentric(Lin.var(0.5, 0.0), 0.3).std_dev == 0.0  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def test_plain_path_unchanged() -> None:
@@ -123,7 +123,7 @@ def test_plain_path_unchanged() -> None:
     with pytest.raises(orbit.InvalidInputError):
         orbit.true_from_eccentric(0.5, -1.0)
     with pytest.raises((TypeError, c.ArgumentError)):
-        orbit.true_from_eccentric("x", 0.3)
+        orbit.true_from_eccentric("x", 0.3)  # pyright: ignore[reportArgumentType]
     with pytest.raises(TypeError):
         orbit.true_from_eccentric(0.5)
 
@@ -150,7 +150,7 @@ def test_retained_correlations(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list = []
     monkeypatch.setattr(_uncertain, "native_propagate", spy(seen))
     first, second = orbit.true_from_eccentric(x, 0.3), orbit.true_from_eccentric(x, 0.3)
-    assert (first - second).std_dev == 0.0
+    assert (first - second).std_dev == 0.0  # pyright: ignore[reportOperatorIssue, reportAttributeAccessIssue]
     assert seen == [None, None]
     y = Lin.var(0.3, 1e-3)
     x.covariance = lambda _other: 5e-7  # type: ignore[attr-defined]
@@ -165,7 +165,7 @@ def test_warnings_and_errors() -> None:
     assert issubclass(orbit.NearLimitWarning, UserWarning)
     with pytest.warns(orbit.NearLimitWarning, match="input e "):
         out = orbit.true_from_eccentric(0.5, Lin.var(0.999999, 1e-3))
-    assert math.isfinite(out.nominal)
+    assert math.isfinite(out.nominal)  # pyright: ignore[reportAttributeAccessIssue]
     for bad in (-1.0, math.inf, math.nan):
         with pytest.raises(orbit.InvalidInputError, match="std_dev"):
             orbit.true_from_eccentric(0.5, Fixed(0.3, bad))
@@ -209,7 +209,7 @@ def test_batch_rejection() -> None:
     with pytest.raises(TypeError, match="plain numbers only"):
         orbit.add([Lin.var(1.0, 0.1), 2.0, 3.0], [1.0, 2.0, 3.0])
     with pytest.raises(TypeError, match="plain numbers only"):
-        orbit.lambert([Lin.var(1.0, 0.1), 2.0, 3.0], [1.0, 2.0, 3.0], 1.0, 1.0, 0)
+        orbit.lambert([Lin.var(1.0, 0.1), 2.0, 3.0], [1.0, 2.0, 3.0], 1.0, 1.0, 0)  # pyright: ignore[reportCallIssue]
 
 
 def test_package_does_not_import_the_caller_library() -> None:

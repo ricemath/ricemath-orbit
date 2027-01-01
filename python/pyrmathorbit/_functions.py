@@ -5,6 +5,7 @@ import ctypes as c
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
+from fractions import Fraction
 from inspect import Parameter, Signature
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from typing import Any
 from ._batch import EXPORTS as BATCH
 from ._errors import ERRORS, OrbitError, check
 from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
+from ._number_types import checked_integer, ratio_parts
 from ._tle import CUSTOM, Sgp4, Tle
 from ._uncertain import MeasuredTuple, NearLimitWarning
 
@@ -81,6 +83,8 @@ MATRICES = {"cw_state_transition" + suffix: state_transition(suffix) for suffix 
 
 def factory(name: str, params: list[str], output_type: type) -> Callable:
     """Bind inputs in C order, with a fresh output and detail per call."""
+    if name in ("cw_state_transition_ratio", "cw_state_transition_i64"):
+        output_type = c.c_double * 36
     result = RESULTS.get(output_type.__name__.removeprefix("rm_orbit_").removesuffix("_f32"))
     native = PROTOTYPES["rm_orbit_" + name][0]
     pointers = {
@@ -108,13 +112,31 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
                 message = f"{count} must be an integer in uint32_t range"
                 raise ValueError(message)
         values = [
-            build(k, v) if p in pointers else v
+            build(k, v)
+            if p in pointers
+            else k(*ratio_parts(v))
+            if getattr(k, "__name__", "") == "rm_ratio"
+            else checked_integer(v)
+            if name.endswith("_i64") and k is c.c_int64
+            else v
             for (p, v), k in zip(bound.arguments.items(), native.argtypes, strict=False)
         ]
-        output, detail = output_type(), ErrorDetail()
-        check(native(*values, c.byref(output), c.byref(detail)), detail)
+        output: Any = output_type()
+        detail = ErrorDetail()
+        check(
+            native(
+                *values, output if isinstance(output, c.Array) else c.byref(output), c.byref(detail)
+            ),
+            detail,
+        )
+        if output_type.__name__ == "rm_ratio":
+            assert isinstance(output, c.Structure)
+            return Fraction(output.num, output.den)
         if result:
-            return result(*(getattr(output, f) for f, _ in output._fields_))
+            assert isinstance(output, c.Structure)
+            return result(*(getattr(output, f) for f, *_ in output._fields_))
+        if isinstance(output, c.Array):
+            return tuple(output)
         return flatten(output) if hasattr(output, "_fields_") else output.value
 
     invoke.__name__ = name
