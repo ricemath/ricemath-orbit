@@ -249,6 +249,14 @@ than the real-number interface.
     files["python/README.md"] = (
         before + "## Number types\n" + section + "## Numbers with an uncertainty\n" + after
     )
+    api = ROOT / "docs/python.md"
+    api_text = api.read_text()
+    for name, row in rows.items():
+        if row["ratio"] != "-":
+            pattern = rf"(?m)^\| `{name}`, `{name}_f32`(?:, `{name}_ratio`, `{name}_i64`)? \|"
+            replacement = f"| `{name}`, `{name}_f32`, `{name}_ratio`, `{name}_i64` |"
+            api_text = re.sub(pattern, replacement, api_text)
+    files["docs/python.md"] = api_text
     stale = []
     for name, content in files.items():
         path = ROOT / name

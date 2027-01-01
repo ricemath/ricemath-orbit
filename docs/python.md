@@ -81,44 +81,44 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 
 | Python function (f64, f32) | C function (f64) | Result |
 |---|---|---|
-| `true_from_eccentric`, `true_from_eccentric_f32` | `rm_orbit_true_from_eccentric` | float |
-| `eccentric_from_true`, `eccentric_from_true_f32` | `rm_orbit_eccentric_from_true` | float |
-| `mean_from_eccentric`, `mean_from_eccentric_f32` | `rm_orbit_mean_from_eccentric` | float |
-| `true_from_hyperbolic`, `true_from_hyperbolic_f32` | `rm_orbit_true_from_hyperbolic` | float |
-| `hyperbolic_from_true`, `hyperbolic_from_true_f32` | `rm_orbit_hyperbolic_from_true` | float |
-| `mean_from_hyperbolic`, `mean_from_hyperbolic_f32` | `rm_orbit_mean_from_hyperbolic` | float |
-| `eccentric_from_mean`, `eccentric_from_mean_f32` | `rm_orbit_eccentric_from_mean` | float |
-| `hyperbolic_from_mean`, `hyperbolic_from_mean_f32` | `rm_orbit_hyperbolic_from_mean` | float |
-| `true_from_parabolic_mean`, `true_from_parabolic_mean_f32` | `rm_orbit_true_from_parabolic_mean` | float |
-| `parabolic_mean_from_true`, `parabolic_mean_from_true_f32` | `rm_orbit_parabolic_mean_from_true` | float |
-| `true_from_mean`, `true_from_mean_f32` | `rm_orbit_true_from_mean` | float |
-| `stumpff_c2`, `stumpff_c2_f32` | `rm_orbit_stumpff_c2` | float |
-| `stumpff_c3`, `stumpff_c3_f32` | `rm_orbit_stumpff_c3` | float |
-| `j2_rates`, `j2_rates_f32` | `rm_orbit_j2_rates` | `J2Rates` |
-| `hohmann`, `hohmann_f32` | `rm_orbit_hohmann` | `Hohmann` |
-| `bielliptic`, `bielliptic_f32` | `rm_orbit_bielliptic` | `BiElliptic` |
-| `phasing`, `phasing_f32` | `rm_orbit_phasing` | `Hohmann` |
-| `plane_change`, `plane_change_f32` | `rm_orbit_plane_change` | float |
-| `combined_plane_change`, `combined_plane_change_f32` | `rm_orbit_combined_plane_change` | float |
-| `sun_synchronous_inclination`, `sun_synchronous_inclination_f32` | `rm_orbit_sun_synchronous_inclination` | float |
-| `sun_synchronous_semi_major_axis`, `sun_synchronous_semi_major_axis_f32` | `rm_orbit_sun_synchronous_semi_major_axis` | float |
-| `nodal_period`, `nodal_period_f32` | `rm_orbit_nodal_period` | float |
-| `apsidal_period`, `apsidal_period_f32` | `rm_orbit_apsidal_period` | float |
-| `time_of_flight`, `time_of_flight_f32` | `rm_orbit_time_of_flight` | float |
-| `true_at_time`, `true_at_time_f32` | `rm_orbit_true_at_time` | float |
-| `departure_delta_v`, `departure_delta_v_f32` | `rm_orbit_departure_delta_v` | float |
-| `rendezvous_phase_angle`, `rendezvous_phase_angle_f32` | `rm_orbit_rendezvous_phase_angle` | float |
-| `cw_state_transition`, `cw_state_transition_f32` | `rm_orbit_cw_state_transition` | tuple of 36 floats |
+| `true_from_eccentric`, `true_from_eccentric_f32`, `true_from_eccentric_ratio`, `true_from_eccentric_i64` | `rm_orbit_true_from_eccentric` | float |
+| `eccentric_from_true`, `eccentric_from_true_f32`, `eccentric_from_true_ratio`, `eccentric_from_true_i64` | `rm_orbit_eccentric_from_true` | float |
+| `mean_from_eccentric`, `mean_from_eccentric_f32`, `mean_from_eccentric_ratio`, `mean_from_eccentric_i64` | `rm_orbit_mean_from_eccentric` | float |
+| `true_from_hyperbolic`, `true_from_hyperbolic_f32`, `true_from_hyperbolic_ratio`, `true_from_hyperbolic_i64` | `rm_orbit_true_from_hyperbolic` | float |
+| `hyperbolic_from_true`, `hyperbolic_from_true_f32`, `hyperbolic_from_true_ratio`, `hyperbolic_from_true_i64` | `rm_orbit_hyperbolic_from_true` | float |
+| `mean_from_hyperbolic`, `mean_from_hyperbolic_f32`, `mean_from_hyperbolic_ratio`, `mean_from_hyperbolic_i64` | `rm_orbit_mean_from_hyperbolic` | float |
+| `eccentric_from_mean`, `eccentric_from_mean_f32`, `eccentric_from_mean_ratio`, `eccentric_from_mean_i64` | `rm_orbit_eccentric_from_mean` | float |
+| `hyperbolic_from_mean`, `hyperbolic_from_mean_f32`, `hyperbolic_from_mean_ratio`, `hyperbolic_from_mean_i64` | `rm_orbit_hyperbolic_from_mean` | float |
+| `true_from_parabolic_mean`, `true_from_parabolic_mean_f32`, `true_from_parabolic_mean_ratio`, `true_from_parabolic_mean_i64` | `rm_orbit_true_from_parabolic_mean` | float |
+| `parabolic_mean_from_true`, `parabolic_mean_from_true_f32`, `parabolic_mean_from_true_ratio`, `parabolic_mean_from_true_i64` | `rm_orbit_parabolic_mean_from_true` | float |
+| `true_from_mean`, `true_from_mean_f32`, `true_from_mean_ratio`, `true_from_mean_i64` | `rm_orbit_true_from_mean` | float |
+| `stumpff_c2`, `stumpff_c2_f32`, `stumpff_c2_ratio`, `stumpff_c2_i64` | `rm_orbit_stumpff_c2` | float |
+| `stumpff_c3`, `stumpff_c3_f32`, `stumpff_c3_ratio`, `stumpff_c3_i64` | `rm_orbit_stumpff_c3` | float |
+| `j2_rates`, `j2_rates_f32`, `j2_rates_ratio`, `j2_rates_i64` | `rm_orbit_j2_rates` | `J2Rates` |
+| `hohmann`, `hohmann_f32`, `hohmann_ratio`, `hohmann_i64` | `rm_orbit_hohmann` | `Hohmann` |
+| `bielliptic`, `bielliptic_f32`, `bielliptic_ratio`, `bielliptic_i64` | `rm_orbit_bielliptic` | `BiElliptic` |
+| `phasing`, `phasing_f32`, `phasing_ratio`, `phasing_i64` | `rm_orbit_phasing` | `Hohmann` |
+| `plane_change`, `plane_change_f32`, `plane_change_ratio`, `plane_change_i64` | `rm_orbit_plane_change` | float |
+| `combined_plane_change`, `combined_plane_change_f32`, `combined_plane_change_ratio`, `combined_plane_change_i64` | `rm_orbit_combined_plane_change` | float |
+| `sun_synchronous_inclination`, `sun_synchronous_inclination_f32`, `sun_synchronous_inclination_ratio`, `sun_synchronous_inclination_i64` | `rm_orbit_sun_synchronous_inclination` | float |
+| `sun_synchronous_semi_major_axis`, `sun_synchronous_semi_major_axis_f32`, `sun_synchronous_semi_major_axis_ratio`, `sun_synchronous_semi_major_axis_i64` | `rm_orbit_sun_synchronous_semi_major_axis` | float |
+| `nodal_period`, `nodal_period_f32`, `nodal_period_ratio`, `nodal_period_i64` | `rm_orbit_nodal_period` | float |
+| `apsidal_period`, `apsidal_period_f32`, `apsidal_period_ratio`, `apsidal_period_i64` | `rm_orbit_apsidal_period` | float |
+| `time_of_flight`, `time_of_flight_f32`, `time_of_flight_ratio`, `time_of_flight_i64` | `rm_orbit_time_of_flight` | float |
+| `true_at_time`, `true_at_time_f32`, `true_at_time_ratio`, `true_at_time_i64` | `rm_orbit_true_at_time` | float |
+| `departure_delta_v`, `departure_delta_v_f32`, `departure_delta_v_ratio`, `departure_delta_v_i64` | `rm_orbit_departure_delta_v` | float |
+| `rendezvous_phase_angle`, `rendezvous_phase_angle_f32`, `rendezvous_phase_angle_ratio`, `rendezvous_phase_angle_i64` | `rm_orbit_rendezvous_phase_angle` | float |
+| `cw_state_transition`, `cw_state_transition_f32`, `cw_state_transition_ratio`, `cw_state_transition_i64` | `rm_orbit_cw_state_transition` | tuple of 36 floats |
 | `cw_propagate`, `cw_propagate_f32` | `rm_orbit_cw_propagate` | tuple of 6 floats |
 | `cw_two_impulse`, `cw_two_impulse_f32` | `rm_orbit_cw_two_impulse` | tuple of floats |
-| `hill_drift_per_orbit`, `hill_drift_per_orbit_f32` | `rm_orbit_hill_drift_per_orbit` | float |
-| `hill_drift_rate`, `hill_drift_rate_f32` | `rm_orbit_hill_drift_rate` | float |
-| `edelbaum_delta_v`, `edelbaum_delta_v_f32` | `rm_orbit_edelbaum_delta_v` | float |
-| `edelbaum_start_yaw`, `edelbaum_start_yaw_f32` | `rm_orbit_edelbaum_start_yaw` | float |
-| `constant_acceleration_time`, `constant_acceleration_time_f32` | `rm_orbit_constant_acceleration_time` | float |
-| `oberth_excess_speed`, `oberth_excess_speed_f32` | `rm_orbit_oberth_excess_speed` | float |
-| `ground_track_shift`, `ground_track_shift_f32` | `rm_orbit_ground_track_shift` | float |
-| `repeat_ground_track_semi_major_axis`, `repeat_ground_track_semi_major_axis_f32` | `rm_orbit_repeat_ground_track_semi_major_axis` | float |
+| `hill_drift_per_orbit`, `hill_drift_per_orbit_f32`, `hill_drift_per_orbit_ratio`, `hill_drift_per_orbit_i64` | `rm_orbit_hill_drift_per_orbit` | float |
+| `hill_drift_rate`, `hill_drift_rate_f32`, `hill_drift_rate_ratio`, `hill_drift_rate_i64` | `rm_orbit_hill_drift_rate` | float |
+| `edelbaum_delta_v`, `edelbaum_delta_v_f32`, `edelbaum_delta_v_ratio`, `edelbaum_delta_v_i64` | `rm_orbit_edelbaum_delta_v` | float |
+| `edelbaum_start_yaw`, `edelbaum_start_yaw_f32`, `edelbaum_start_yaw_ratio`, `edelbaum_start_yaw_i64` | `rm_orbit_edelbaum_start_yaw` | float |
+| `constant_acceleration_time`, `constant_acceleration_time_f32`, `constant_acceleration_time_ratio`, `constant_acceleration_time_i64` | `rm_orbit_constant_acceleration_time` | float |
+| `oberth_excess_speed`, `oberth_excess_speed_f32`, `oberth_excess_speed_ratio`, `oberth_excess_speed_i64` | `rm_orbit_oberth_excess_speed` | float |
+| `ground_track_shift`, `ground_track_shift_f32`, `ground_track_shift_ratio`, `ground_track_shift_i64` | `rm_orbit_ground_track_shift` | float |
+| `repeat_ground_track_semi_major_axis`, `repeat_ground_track_semi_major_axis_f32`, `repeat_ground_track_semi_major_axis_ratio`, `repeat_ground_track_semi_major_axis_i64` | `rm_orbit_repeat_ground_track_semi_major_axis` | float |
 | `add`, `add_f32` | `rm_orbit_add` | tuple of 3 floats |
 | `sub`, `sub_f32` | `rm_orbit_sub` | tuple of 3 floats |
 | `scale`, `scale_f32` | `rm_orbit_scale` | tuple of 3 floats |
@@ -133,31 +133,31 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 | `state_to_equinoctial`, `state_to_equinoctial_f32` | `rm_orbit_state_to_equinoctial` | tuple of 6 floats |
 | `classical_to_equinoctial`, `classical_to_equinoctial_f32` | `rm_orbit_classical_to_equinoctial` | tuple of 6 floats |
 | `equinoctial_to_classical`, `equinoctial_to_classical_f32` | `rm_orbit_equinoctial_to_classical` | tuple of 6 floats |
-| `flight_path_angle`, `flight_path_angle_f32` | `rm_orbit_flight_path_angle` | float |
-| `radius_at_true`, `radius_at_true_f32` | `rm_orbit_radius_at_true` | float |
-| `speed_at_true`, `speed_at_true_f32` | `rm_orbit_speed_at_true` | float |
-| `true_at_radius`, `true_at_radius_f32` | `rm_orbit_true_at_radius` | float |
-| `mean_longitude_from_true`, `mean_longitude_from_true_f32` | `rm_orbit_mean_longitude_from_true` | float |
-| `eccentric_longitude_from_mean`, `eccentric_longitude_from_mean_f32` | `rm_orbit_eccentric_longitude_from_mean` | float |
-| `true_longitude_from_mean`, `true_longitude_from_mean_f32` | `rm_orbit_true_longitude_from_mean` | float |
+| `flight_path_angle`, `flight_path_angle_f32`, `flight_path_angle_ratio`, `flight_path_angle_i64` | `rm_orbit_flight_path_angle` | float |
+| `radius_at_true`, `radius_at_true_f32`, `radius_at_true_ratio`, `radius_at_true_i64` | `rm_orbit_radius_at_true` | float |
+| `speed_at_true`, `speed_at_true_f32`, `speed_at_true_ratio`, `speed_at_true_i64` | `rm_orbit_speed_at_true` | float |
+| `true_at_radius`, `true_at_radius_f32`, `true_at_radius_ratio`, `true_at_radius_i64` | `rm_orbit_true_at_radius` | float |
+| `mean_longitude_from_true`, `mean_longitude_from_true_f32`, `mean_longitude_from_true_ratio`, `mean_longitude_from_true_i64` | `rm_orbit_mean_longitude_from_true` | float |
+| `eccentric_longitude_from_mean`, `eccentric_longitude_from_mean_f32`, `eccentric_longitude_from_mean_ratio`, `eccentric_longitude_from_mean_i64` | `rm_orbit_eccentric_longitude_from_mean` | float |
+| `true_longitude_from_mean`, `true_longitude_from_mean_f32`, `true_longitude_from_mean_ratio`, `true_longitude_from_mean_i64` | `rm_orbit_true_longitude_from_mean` | float |
 | `lambert`, `lambert_f32` | `rm_orbit_lambert` | tuple of 6 floats (`v1`, `v2`) |
 | `lambert_multi`, `lambert_multi_f32` | `rm_orbit_lambert_multi` | tuple of floats |
 | `lambert_min_energy`, `lambert_min_energy_f32` | `rm_orbit_lambert_min_energy` | tuple of floats |
 | `lambert_parabolic_time`, `lambert_parabolic_time_f32` | `rm_orbit_lambert_parabolic_time` | float |
 | `lambert_izzo`, `lambert_izzo_f32` | `rm_orbit_lambert_izzo` | tuple of 6 floats (`v1`, `v2`) |
 | `lambert_izzo_multi`, `lambert_izzo_multi_f32` | `rm_orbit_lambert_izzo_multi` | tuple of 6 floats (`v1`, `v2`) |
-| `universal_anomaly`, `universal_anomaly_f32` | `rm_orbit_universal_anomaly` | float |
+| `universal_anomaly`, `universal_anomaly_f32`, `universal_anomaly_ratio`, `universal_anomaly_i64` | `rm_orbit_universal_anomaly` | float |
 | `propagate`, `propagate_f32` | `rm_orbit_propagate` | tuple of 6 floats |
 | `propagate_j2_secular`, `propagate_j2_secular_f32` | `rm_orbit_propagate_j2_secular` | tuple of 6 floats |
-| `cr3bp_mass_ratio`, `cr3bp_mass_ratio_f32` | `rm_orbit_cr3bp_mass_ratio` | float |
+| `cr3bp_mass_ratio`, `cr3bp_mass_ratio_f32`, `cr3bp_mass_ratio_ratio`, `cr3bp_mass_ratio_i64` | `rm_orbit_cr3bp_mass_ratio` | float |
 | `cr3bp_acceleration`, `cr3bp_acceleration_f32` | `rm_orbit_cr3bp_acceleration` | tuple of 3 floats |
 | `jacobi_constant`, `jacobi_constant_f32` | `rm_orbit_jacobi_constant` | float |
-| `lagrange_points`, `lagrange_points_f32` | `rm_orbit_lagrange_points` | tuple of 15 floats (L1 to L5) |
-| `cr3bp_angular_rate`, `cr3bp_angular_rate_f32` | `rm_orbit_cr3bp_angular_rate` | float |
+| `lagrange_points`, `lagrange_points_f32`, `lagrange_points_ratio`, `lagrange_points_i64` | `rm_orbit_lagrange_points` | tuple of 15 floats (L1 to L5) |
+| `cr3bp_angular_rate`, `cr3bp_angular_rate_f32`, `cr3bp_angular_rate_ratio`, `cr3bp_angular_rate_i64` | `rm_orbit_cr3bp_angular_rate` | float |
 | `cr3bp_to_si`, `cr3bp_to_si_f32` | `rm_orbit_cr3bp_to_si` | tuple of 6 floats |
 | `cr3bp_from_si`, `cr3bp_from_si_f32` | `rm_orbit_cr3bp_from_si` | tuple of 6 floats |
-| `cr3bp_time_to_si`, `cr3bp_time_to_si_f32` | `rm_orbit_cr3bp_time_to_si` | float |
-| `cr3bp_time_from_si`, `cr3bp_time_from_si_f32` | `rm_orbit_cr3bp_time_from_si` | float |
+| `cr3bp_time_to_si`, `cr3bp_time_to_si_f32`, `cr3bp_time_to_si_ratio`, `cr3bp_time_to_si_i64` | `rm_orbit_cr3bp_time_to_si` | float |
+| `cr3bp_time_from_si`, `cr3bp_time_from_si_f32`, `cr3bp_time_from_si_ratio`, `cr3bp_time_from_si_i64` | `rm_orbit_cr3bp_time_from_si` | float |
 | `state_transition_matrix`, `state_transition_matrix_f32` | `rm_orbit_state_transition_matrix` | tuple of 36 floats, row-major |
 | `propagate_covariance`, `propagate_covariance_f32` | `rm_orbit_propagate_covariance` | tuple of 36 floats, row-major |
 | `propagate_covariance_with_noise`, `propagate_covariance_with_noise_f32` | `rm_orbit_propagate_covariance_with_noise` | tuple of 36 floats, row-major |

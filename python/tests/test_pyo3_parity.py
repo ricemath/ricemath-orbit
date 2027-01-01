@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pyrmathorbit
 import pytest
 from pyrmathorbit._functions import EXPORTS
+from pyrmathorbit._number_forms_generated import FORMS
 from test_pyo3_errors import FIELDS, native
 
 # The ctypes layer itself: `pyrmathorbit` answers through the pyo3 module when it is present.
@@ -24,6 +25,13 @@ BASE += "propagate_covariance_with_noise"
 PENDING = {name + suffix for name in BASE.split() for suffix in ("", "_f32")}
 # The TLE names are written by hand in pyrmathorbit/_tle.py; the pyo3 module has none of them.
 PENDING |= {"parse_tle", "sgp4_init", "tle_checksum", "Tle", "Sgp4"}
+# Exact forms use the checked ctypes ABI retained in the pyo3 module file.
+PENDING |= {
+    name + suffix
+    for name, row in FORMS.items()
+    if row["ratio"] != "-"
+    for suffix in ("_ratio", "_i64")
+}
 FUNCTIONS = [n for n in pyrmathorbit.__all__ if n not in PENDING and n.islower()]
 MU, S, Z = 398600.0, (7000.0, 10.0, 5.0, 0.1, 7.5, 0.2), (0.0, 0.0, 0.0, 0.1, 7.5, 0.2)
 CL, EQ = (7000.0, 0.1, 0.5, 1.0, 2.0, 0.3), (7000.0, 0.05, 0.02, 0.1, 0.2, 0.7)
