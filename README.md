@@ -5061,7 +5061,7 @@ ok
 **Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 **Rust:** `ricemath_orbit::uncertain_vectors::scale_u`. See the runnable Rust API example for this form.
-**Sources:** [scale_u method](../methods/vector.md#scale); complete.
+**Sources:** [scale_u method](docs/methods/vector.md#scale); complete.
 **Call:**
 ```rust
 pub fn scale_u(
@@ -5094,7 +5094,7 @@ ok
 **Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 **Rust:** `ricemath_orbit::uncertain_vectors::jacobi_constant_u`. See the runnable Rust API example for this form.
-**Sources:** [jacobi_constant_u method](../methods/three_body.md#jacobi_constant); complete.
+**Sources:** [jacobi_constant_u method](docs/methods/three_body.md#jacobi_constant); complete.
 **Call:**
 ```rust
 pub fn jacobi_constant_u(
@@ -5129,7 +5129,7 @@ ok
 **Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 **Rust:** `ricemath_orbit::uncertain_vectors::cr3bp_acceleration_u`. See the runnable Rust API example for this form.
-**Sources:** [cr3bp_acceleration_u method](../methods/three_body.md#cr3bp_acceleration); complete.
+**Sources:** [cr3bp_acceleration_u method](docs/methods/three_body.md#cr3bp_acceleration); complete.
 **Call:**
 ```rust
 pub fn cr3bp_acceleration_u(
@@ -5164,7 +5164,7 @@ ok
 **Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 **Rust:** `ricemath_orbit::uncertain_vectors::cw_propagate_u`. See the runnable Rust API example for this form.
-**Sources:** [cw_propagate_u method](../methods/relative.md#cw_propagate); complete.
+**Sources:** [cw_propagate_u method](docs/methods/relative.md#cw_propagate); complete.
 **Call:**
 ```rust
 pub fn cw_propagate_u(
@@ -5200,7 +5200,7 @@ ok
 **Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 **Rust:** `ricemath_orbit::uncertain_vectors::cw_two_impulse_u`. See the runnable Rust API example for this form.
-**Sources:** [cw_two_impulse_u method](../methods/relative.md#cw_two_impulse); complete.
+**Sources:** [cw_two_impulse_u method](docs/methods/relative.md#cw_two_impulse); complete.
 **Call:**
 ```rust
 pub fn cw_two_impulse_u(
@@ -5236,7 +5236,7 @@ ok
 **Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
 **Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
 **Rust:** `ricemath_orbit::uncertain_vectors::lambert_parabolic_time_u`. See the runnable Rust API example for this form.
-**Sources:** [lambert_parabolic_time_u method](../methods/lambert.md#lambert_parabolic_time); complete.
+**Sources:** [lambert_parabolic_time_u method](docs/methods/lambert.md#lambert_parabolic_time); complete.
 **Call:**
 ```rust
 pub fn lambert_parabolic_time_u(
