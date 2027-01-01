@@ -1419,6 +1419,14 @@ The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath
 
 Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
 
+These caller-buffer batch calls are exposed by Rust, C and Python. Java callers
+use the scalar methods for each table row:
+
+- `rm_orbit_eccentric_from_mean_batch`: use `Orbit.eccentricFromMean` for each row.
+- `rm_orbit_true_from_mean_batch`: use `Orbit.trueFromMean` for each row.
+- `rm_orbit_stumpff_c2_batch`: use `Orbit.stumpffC2` for each row.
+- `rm_orbit_cr3bp_angular_rate_batch`: use `Orbit.cr3bpAngularRate` for each row.
+
 
 ## Release notes
 
