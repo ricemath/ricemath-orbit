@@ -22,11 +22,11 @@ fn read(path: &str) -> String {
     fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect(path)
 }
 
-fn omitted(page: &str) -> String {
+fn omitted(page: &str) -> Vec<&str> {
     page.lines()
-        .filter(|l| l.starts_with("Not in this language:"))
-        .collect::<Vec<_>>()
-        .join(" ")
+        .filter_map(|line| line.strip_prefix("Not in this language:"))
+        .flat_map(|line| line.split(',').map(str::trim))
+        .collect()
 }
 
 #[test]
@@ -61,7 +61,7 @@ fn fortran_has_each_function_a_replay_and_a_page_section() {
             "fortran/README.md has no section for {n}"
         );
         assert!(
-            !omitted.contains(n),
+            !omitted.contains(&n),
             "fortran/README.md lists {n} as not offered"
         );
     }
@@ -91,8 +91,18 @@ fn cobol_replays_and_documents_each_function() {
             "cobol/README.md has no section for {n}"
         );
         assert!(
-            !omitted.contains(n),
+            !omitted.contains(&n),
             "cobol/README.md lists {n} as not offered"
         );
     }
+}
+
+#[test]
+fn omissions_match_whole_function_names() {
+    let page = "Not in this language: cr3bp_mass_ratio_u, cw_propagate_u\n\nNot in this language: cw_propagate";
+    let names = omitted(page);
+    assert!(names.contains(&"cr3bp_mass_ratio_u"));
+    assert!(!names.contains(&"cr3bp_mass_ratio"));
+    assert!(names.contains(&"cw_propagate"));
+    assert!(!omitted("Not in this language: cw_propagate_u").contains(&"cw_propagate"));
 }

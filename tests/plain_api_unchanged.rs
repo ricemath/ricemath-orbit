@@ -65,14 +65,38 @@ fn rust_signatures(module: &str, source: &str) -> Rows {
     rows
 }
 
+/// Resolve public modules, including explicit paths relative to src/lib.rs.
+fn module_paths(lib: &str) -> Vec<(String, String)> {
+    let mut paths = Vec::new();
+    let mut declared_path = None;
+    for line in lib.lines() {
+        if let Some(path) = line
+            .strip_prefix("#[path = \"")
+            .and_then(|s| s.strip_suffix("\"]"))
+        {
+            declared_path = Some(path.to_owned());
+        } else if let Some(module) = line.strip_prefix("pub mod ") {
+            let module = module.trim_end_matches(';');
+            let path = declared_path
+                .take()
+                .unwrap_or_else(|| format!("{module}.rs"));
+            paths.push((module.to_owned(), path));
+        } else if !line.starts_with("#[") {
+            declared_path = None;
+        }
+    }
+    paths
+}
+
 fn signatures(root: &Path) -> Rows {
     let mut rows = Rows::new();
     let lib = fs::read_to_string(root.join("src/lib.rs")).unwrap();
     rows.extend(rust_signatures("lib", &lib));
-    for module in lib.lines().filter_map(|s| s.strip_prefix("pub mod ")) {
-        let module = module.trim_end_matches(';');
-        let source = fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
-        rows.extend(rust_signatures(module, &source));
+    for (module, path) in module_paths(&lib) {
+        let path = root.join("src").join(path);
+        let source =
+            fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        rows.extend(rust_signatures(&module, &source));
     }
     let source = fs::read_to_string(root.join("src/float.rs")).unwrap();
     for line in source.split("macro_rules!").next().unwrap().lines() {
@@ -482,6 +506,21 @@ mod tests {
             return Err("empty plain API snapshot".into());
         }
         Ok(())
+    }
+
+    #[test]
+    fn given_module_paths_when_read_then_default_and_explicit_paths_are_kept() {
+        let lib = "pub mod plain;\n#[path = \"generated/forms.rs\"]\n#[doc = \"forms\"]\npub mod forms;\npub mod next;\n#[path = \"private.rs\"]\nmod private;\npub mod last;\n";
+        let paths = module_paths(lib);
+        assert_eq!(
+            paths,
+            [
+                ("plain".into(), "plain.rs".into()),
+                ("forms".into(), "generated/forms.rs".into()),
+                ("next".into(), "next.rs".into()),
+                ("last".into(), "last.rs".into()),
+            ]
+        );
     }
 
     #[test]

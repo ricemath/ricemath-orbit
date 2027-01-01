@@ -73,10 +73,13 @@ def words(body: str) -> str:
 def public_names(root: pathlib.Path) -> set[str]:
     """Read public module functions and methods of the re-exported Float trait."""
     lib = (root / "src/lib.rs").read_text()
-    modules = re.findall(r"^pub mod (\w+);", lib, re.MULTILINE)
+    modules = re.findall(
+        r'(?:^#\[path\s*=\s*"([^"\n]+)"\]\s*\n)?^pub mod (\w+);',
+        lib, re.MULTILINE,
+    )
     names = set(re.findall(r"^pub fn (\w+)", lib, re.MULTILINE))
-    for module in modules:
-        source = (root / f"src/{module}.rs").read_text()
+    for declared_path, module in modules:
+        source = (root / "src" / (declared_path or f"{module}.rs")).read_text()
         names.update(re.findall(r"^pub fn (\w+)", source, re.MULTILINE))
     trait = (root / "src/float.rs").read_text().split("macro_rules!", 1)[0]
     names.update(re.findall(r"^    fn (\w+)", trait, re.MULTILINE))

@@ -2273,9 +2273,15 @@ Each section below it has the plain words of the shared function page. A list of
 
 **Sources:** [norm method](../docs/methods/vector.md#norm); complete.
 
-Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`
+Not in this language: `to_f64`, `abs`, `min`, `max`, `copysign`, `round`, `sqrt`, `cbrt`, `hypot`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `atanh`, `is_nan`, `is_finite`, `edelbaum_delta_v_u`, `edelbaum_start_yaw_u`, `constant_acceleration_time_u`, `oberth_excess_speed_u`, `ground_track_shift_u`, `repeat_ground_track_semi_major_axis_u`, `hill_drift_per_orbit_u`, `hill_drift_rate_u`, `cr3bp_mass_ratio_u`, `cr3bp_angular_rate_u`, `cr3bp_time_to_si_u`, `cr3bp_time_from_si_u`, `scale_u`, `jacobi_constant_u`, `cr3bp_acceleration_u`, `cw_propagate_u`, `cw_two_impulse_u`, `lambert_parabolic_time_u`
 
 <!-- php-sections:end -->
+
+## Forms with uncertainty
+
+The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
+
+Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u
 
 ## Release notes
 
