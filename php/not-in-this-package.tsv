@@ -84,12 +84,10 @@ rm_orbit_propagate_j2_secular_propagate	matrix interface: it needs the correlati
 rm_orbit_propagate_j2_secular_propagate_f32	matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U
 rm_orbit_phasing_propagate	matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U
 rm_orbit_phasing_propagate_f32	matrix interface: it needs the correlation matrix and sizes that the header does not give; use the measured form with the suffix U or F32U
-<<<<<<< HEAD
 rm_orbit_eccentric_from_mean_batch	caller-buffer batches are exposed by Rust, C and Python; use scalar calls in PHP
 rm_orbit_true_from_mean_batch	caller-buffer batches are exposed by Rust, C and Python; use scalar calls in PHP
 rm_orbit_stumpff_c2_batch	caller-buffer batches are exposed by Rust, C and Python; use scalar calls in PHP
 rm_orbit_cr3bp_angular_rate_batch	caller-buffer batches are exposed by Rust, C and Python; use scalar calls in PHP
-=======
 rm_orbit_true_from_eccentric_ratio	the forms of this language come with its own task
 rm_orbit_true_from_eccentric_i64	the forms of this language come with its own task
 rm_orbit_eccentric_from_true_ratio	the forms of this language come with its own task
@@ -188,4 +186,3 @@ rm_orbit_cr3bp_time_to_si_ratio	the forms of this language come with its own tas
 rm_orbit_cr3bp_time_to_si_i64	the forms of this language come with its own task
 rm_orbit_cr3bp_time_from_si_ratio	the forms of this language come with its own task
 rm_orbit_cr3bp_time_from_si_i64	the forms of this language come with its own task
->>>>>>> 8127b7ac3c3cdbae680d6a1572772c4dcb68a92d
