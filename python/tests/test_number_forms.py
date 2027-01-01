@@ -38,7 +38,7 @@ def test_fraction_mixed_with_float_and_single() -> None:
     """Given a float beside exact inputs, when called, then the plain result is used."""
     assert type(orbit.constant_acceleration_time(Fraction(3), 2.0)) is float
     assert orbit.constant_acceleration_time(Fraction(3), 2.0) == 1.5
-    numpy = pytest.importorskip('numpy')
+    numpy = pytest.importorskip("numpy")
     result = orbit.stumpff_c2(numpy.float32(0))
     assert result == orbit.stumpff_c2_f32(0.0)
     with pytest.raises(ValueError):
@@ -66,10 +66,15 @@ def test_numpy_is_not_imported() -> None:
     import sys
 
     subprocess.run(
-        [sys.executable, '-c',
-         'import sys; import pyrmathorbit as o; '
-         'assert "numpy" not in sys.modules; '
-         'assert o.constant_acceleration_time(3, 2).numerator == 3; '
-         'assert "numpy" not in sys.modules'],
-        env=os.environ.copy(), check=True, timeout=10,
+        [
+            sys.executable,
+            "-c",
+            "import sys; import pyrmathorbit as o; "
+            'assert "numpy" not in sys.modules; '
+            "assert o.constant_acceleration_time(3, 2).numerator == 3; "
+            'assert "numpy" not in sys.modules',
+        ],
+        env=os.environ.copy(),
+        check=True,
+        timeout=10,
     )

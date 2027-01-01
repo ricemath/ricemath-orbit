@@ -112,15 +112,15 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             build(k, v)
             if p in pointers
             else k(*ratio_parts(v))
-            if getattr(k, '__name__', '') == 'rm_ratio'
+            if getattr(k, "__name__", "") == "rm_ratio"
             else checked_integer(v)
-            if name.endswith('_i64') and k is c.c_int64
+            if name.endswith("_i64") and k is c.c_int64
             else v
             for (p, v), k in zip(bound.arguments.items(), native.argtypes, strict=False)
         ]
         output, detail = output_type(), ErrorDetail()
         check(native(*values, c.byref(output), c.byref(detail)), detail)
-        if output_type.__name__ == 'rm_ratio':
+        if output_type.__name__ == "rm_ratio":
             return Fraction(output.num, output.den)
         if result:
             return result(*(getattr(output, f) for f, _ in output._fields_))
