@@ -6,21 +6,24 @@ from __future__ import annotations
 import argparse
 import re
 from collections import defaultdict
-from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = re.compile(
-    r'(?P<comment>//[^\n]*)|(?P<block>/\*)'
+    r"(?P<comment>//[^\n]*)|(?P<block>/\*)"
     r'|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)"[\s\S]*?"(?P=hashes))'
     r'|(?P<string>(?:b|c)?"(?:\\[\s\S]|[^"\\])*")'
     r"|(?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])')"
-    r'|(?P<base>0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)(?:[iu][0-9]+)?)'
-    r'|(?P<number>[0-9][0-9_]*(?:\.(?:[0-9][0-9_]*|(?![.\w])))?'
-    r'(?:[eE][+-]?[0-9][0-9_]*)?(?:f(?:32|64)|[iu](?:size|8|16|32|64|128))?)'
+    r"|(?P<base>0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)(?:[iu][0-9]+)?)"
+    r"|(?P<number>[0-9][0-9_]*(?:\.(?:[0-9][0-9_]*|(?![.\w])))?"
+    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:f(?:32|64)|[iu](?:size|8|16|32|64|128))?)"
     r"|(?P<ident>[a-zA-Z_][a-zA-Z_0-9]*|'[a-zA-Z_][a-zA-Z_0-9]*)"
-    r'|(?P<space>\s+)|(?P<punct>.)'
+    r"|(?P<space>\s+)|(?P<punct>.)"
 )
 MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?\s*(:.*)?$")
 
@@ -60,6 +63,8 @@ def tokens(text: str) -> Iterator[tuple[str, str, int]]:
 
 def decimal_value(literal: str) -> Fraction | None:
     """Return the exact decimal value of a float literal, or None for an integer token."""
+    if re.fullmatch(r"[0-9][0-9_]*(?:[iu](?:size|8|16|32|64|128))?", literal):
+        return None
     value = literal.replace("_", "")
     suffix = re.search(r"f(?:32|64)$", value)
     if suffix:
@@ -113,7 +118,7 @@ def check_text(text: str, name: str) -> list[str]:
             active.add(mark)
         elif action == "-end":
             active.discard(mark)
-        if active or mark and not action:
+        if active or (mark and not action):
             continue
         errors.extend(
             f"{name}:{line}: literal {literal} is not exact; use a fraction or mark"
@@ -141,19 +146,32 @@ def self_test() -> None:
         "1u32; 1usize; 0xFF_f64; 1.; 0.125f32; 2.5e3;",
         "'x'; '0'; '\\n'; '\\u{30}'; b'0';",
         'br##"0.1 /*"##; c"0.1"; b"0.1";',
-        '/*\n#[cfg(test)]\n*/\n1.0',
+        "/*\n#[cfg(test)]\n*/\n1.0",
         '"\n#[cfg(test)]\n"; 1.0',
         "// cited: fake 0.1\n1.0",
         "1.0 /* 0.1 */ + 0.5",
     ]
     fails = [
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
-        "// cited-begin:", "// cited-end\n0.1", "0.1; // note: cited: x",
-        "// exact-ok-begin:", "// cited:   ", "// exact-ok:",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
+        "// cited-end\n0.1",
+        "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// cited:   ",
+        "// exact-ok:",
         "// exact-ok-begin: table\n0.3\n// exact-ok-end\n0.1",
         "// cited-begin: source\n0.3\n// cited-end\n0.1",
-        "/* comment */ 0.1", '"escaped \\\" 0.1"; 0.1',
+        "/* comment */ 0.1",
+        '"escaped \\" 0.1"; 0.1',
         "fn f<'a>(x: &'a f64) { 0.1; }",
     ]
     for text in passes:
