@@ -3,6 +3,7 @@
 import ast
 import csv
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -70,21 +71,20 @@ __version__: str''')
             )
             return f'def {name}{suffix}({params}) -> {output}: ...\n'
         extra = ''
+        suffixes = ''
         if row['ratio'] != '-':
             exact = 'Fraction' if row['ratio'] == 'exact' else result
             extra += '@overload\n' + declaration('', 'int | Fraction', exact)
             extra += '@overload\n' + declaration('', 'float | int | Fraction | Float32',
                                                   f'{result} | Fraction' if row['ratio'] == 'exact' else result)
-            extra += declaration('_ratio', 'int | Fraction', exact)
-            extra += declaration('_i64', 'int', exact)
+            suffixes += declaration('_ratio', 'int | Fraction', exact)
+            suffixes += declaration('_i64', 'int', exact)
         # Give NumPy single values a structural type without requiring a NumPy dependency.
         if row['f32'] != '-':
             extra += '@overload\n' + declaration('', 'Float32', result)
         if extra:
             start = min([node.lineno, *(d.lineno for d in node.decorator_list)]) - 1
             # Insert suffix declarations before the overload group, then the new overloads.
-            suffixes = ''.join(x for x in extra.splitlines(keepends=True) if '_ratio(' in x or '_i64(' in x)
-            extra = ''.join(x for x in extra.splitlines(keepends=True) if '_ratio(' not in x and '_i64(' not in x)
             prefix = suffixes + extra
             if not node.decorator_list:
                 prefix += '@overload\n'
@@ -102,6 +102,12 @@ def main() -> None:
     files = {
         'python/pyrmathorbit/_number_forms_generated.py': metadata,
         'python/pyrmathorbit/__init__.pyi': stubs(rows),
+    }
+    files = {
+        name: subprocess.run(
+            ['ruff', 'format', '--config', str(ROOT / 'tools/lint/ruff.toml'), '--stdin-filename', name, '-'],
+            input=content, text=True, capture_output=True, check=True,
+        ).stdout for name, content in files.items()
     }
     stale = []
     for name, content in files.items():

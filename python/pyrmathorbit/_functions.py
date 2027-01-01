@@ -5,12 +5,14 @@ import ctypes as c
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
+from fractions import Fraction
 from inspect import Parameter, Signature
 from pathlib import Path
 from typing import Any
 
 from ._errors import ERRORS, OrbitError, check
 from ._native import DECLARATIONS, PROTOTYPES, ErrorDetail, LibraryNotFoundError
+from ._number_types import checked_integer, ratio_parts
 from ._tle import CUSTOM, Sgp4, Tle
 from ._uncertain import MeasuredTuple, NearLimitWarning
 
@@ -107,11 +109,19 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
                 message = f"{count} must be an integer in uint32_t range"
                 raise ValueError(message)
         values = [
-            build(k, v) if p in pointers else v
+            build(k, v)
+            if p in pointers
+            else k(*ratio_parts(v))
+            if getattr(k, '__name__', '') == 'rm_ratio'
+            else checked_integer(v)
+            if name.endswith('_i64') and k is c.c_int64
+            else v
             for (p, v), k in zip(bound.arguments.items(), native.argtypes, strict=False)
         ]
         output, detail = output_type(), ErrorDetail()
         check(native(*values, c.byref(output), c.byref(detail)), detail)
+        if output_type.__name__ == 'rm_ratio':
+            return Fraction(output.num, output.den)
         if result:
             return result(*(getattr(output, f) for f, _ in output._fields_))
         return flatten(output) if hasattr(output, "_fields_") else output.value
