@@ -211,6 +211,13 @@ def build() -> str:
             "plain maths helpers; use scalar calls for table rows.\n\n"
             f"Not in this language: {', '.join(sorted(omitted))}\n\n"
         )
+    if any(name.endswith("_u") for name in omitted):
+        note += (
+            "## Forms with uncertainty\n\n"
+            "The Rust forms ending in `_u` listed above are not exported in this language. "
+            "Their C and COBOL forms come with their own task. "
+            "The plain functions remain available.\n\n"
+        )
     head = head.replace("@@FUNCTIONS@@\n", body + "\n" + note)
     return head + check_pages.FOOTER + "\n"
 

@@ -96,3 +96,13 @@ fn cobol_replays_and_documents_each_function() {
         );
     }
 }
+
+#[test]
+fn omissions_match_whole_function_names() {
+    let page = "Not in this language: cr3bp_mass_ratio_u, cw_propagate_u\n\nNot in this language: cw_propagate";
+    let names = omitted(page);
+    assert!(names.contains(&"cr3bp_mass_ratio_u"));
+    assert!(!names.contains(&"cr3bp_mass_ratio"));
+    assert!(names.contains(&"cw_propagate"));
+    assert!(!omitted("Not in this language: cw_propagate_u").contains(&"cw_propagate"));
+}

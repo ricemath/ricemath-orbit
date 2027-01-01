@@ -57,6 +57,12 @@ mod propagate_u;
 mod stumpff_u;
 mod types;
 
+mod numeric_slope;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
+#[path = "uncertain_vectors_u.rs"]
+pub mod uncertain_vectors;
+
 pub mod anomaly;
 pub mod batch;
 pub mod classical;

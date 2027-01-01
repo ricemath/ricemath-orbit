@@ -10,18 +10,18 @@ batch	true_from_mean_batch	yes	-	-	-	-			Caller-buffer f64 batch contract; scala
 batch	stumpff_c2_batch	yes	-	-	-	-			Caller-buffer f64 batch contract; scalar forms provide f32, ratios and measured inputs.
 batch	cr3bp_angular_rate_batch	yes	-	-	-	-			Caller-buffer f64 batch contract; scalar forms provide f32, ratios and measured inputs.
 classical	classical_to_state	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398600.4418	
-classical	state_to_classical	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398600.4418	uncertain: to do
+classical	state_to_classical	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398600.4418	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
 classical	classical_to_delaunay	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 398600.4418	
 classical	delaunay_to_classical	yes	native	yes	rounded	yes		Delaunay { big_l: 1.0_f64, big_g: 0.9, big_h: 0.8, l: 0.1, g: 0.2, h: 0.3 }, 1.0	
 classical	flight_path_angle	yes	native	yes	rounded	yes		0.0_f64, 0.5	
 classical	radius_at_true	yes	native	yes	rounded	yes		2.0_f64, 0.0, 0.5	
 classical	speed_at_true	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.5, 4.0	
 classical	true_at_radius	yes	native	yes	rounded	yes		2.0_f64, 1.0, 1.0	
-covariance	state_transition_matrix	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 100.0, 398600.4418	uncertain: to do
-covariance	propagate_covariance	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, [[1.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]], 100.0, 398600.4418	uncertain: to do
-covariance	propagate_covariance_with_noise	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, [[1.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]], [[1.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]], 100.0, 398600.4418	uncertain: to do
+covariance	state_transition_matrix	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 100.0, 398600.4418	uncertain: a matrix result where one number for each element, without the correlations, is misleading
+covariance	propagate_covariance	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, [[1.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]], 100.0, 398600.4418	uncertain: a matrix result where one number for each element, without the correlations, is misleading
+covariance	propagate_covariance_with_noise	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, [[1.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]], [[1.0_f64, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]], 100.0, 398600.4418	uncertain: a matrix result where one number for each element, without the correlations, is misleading
 equinoctial	equinoctial_to_state	yes	native	yes	rounded	yes		Equinoctial { p: 7000.0_f64, f: 0.1, g: 0.1, h: 0.1, k: 0.1, l: 0.5 }, 398600.4418	
-equinoctial	state_to_equinoctial	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398600.4418	uncertain: to do
+equinoctial	state_to_equinoctial	yes	native	-	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 398600.4418	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
 equinoctial	classical_to_equinoctial	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 equinoctial	equinoctial_to_classical	yes	native	yes	-	-			ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 equinoctial	mean_longitude_from_true	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0	
@@ -39,18 +39,18 @@ kepler	parabolic_mean_from_true	yes	native	yes	rounded	yes		1.0_f64
 kepler	true_from_mean	yes	native	yes	rounded	yes		1.0_f64, 0.5	
 kepler	time_of_flight	yes	native	yes	rounded	yes		7000.0_f64, 0.1, 0.0, 1.0, 398600.4418	
 kepler	true_at_time	yes	native	yes	rounded	yes		7000.0_f64, 0.1, 0.0, 100.0, 398600.4418	
-lambert	lambert	yes	native	-	rounded	yes		[7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 2000.0, 398600.4418, Direction::Prograde	uncertain: to do
-lambert	lambert_multi	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 10.0, 1.0, Direction::Prograde, 1, false	uncertain: to do
-lambert	lambert_min_energy	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, Direction::Prograde	uncertain: to do
-lambert	lambert_parabolic_time	yes	native	-	rounded	yes		[7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 398600.4418, Direction::Prograde	uncertain: to do
-lambert_izzo	lambert_izzo	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, 1.0, Direction::Prograde	uncertain: to do
-lambert_izzo	lambert_izzo_multi	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 8.0, 1.0, Direction::Prograde, 1, false	uncertain: to do
-low_thrust	edelbaum_delta_v	yes	native	-	rounded	yes		7.0_f64, 7.0, 0.1	uncertain: to do
-low_thrust	edelbaum_start_yaw	yes	native	-	rounded	yes		7.0_f64, 7.0, 0.0	uncertain: to do
-low_thrust	constant_acceleration_time	yes	native	-	exact	yes	dv / a	3.0_f64, 1.0e-3	uncertain: to do
-low_thrust	oberth_excess_speed	yes	native	-	rounded	yes		0.0_f64, 1.0, 7000.0, 398600.4418	uncertain: to do
-low_thrust	ground_track_shift	yes	native	-	exact	yes	0 - omega * period	5400.0_f64, 7.2921159e-5	uncertain: to do
-low_thrust	repeat_ground_track_semi_major_axis	yes	native	-	rounded	yes		15, 1, 7.2921159e-5_f64, 398600.4418	uncertain: to do
+lambert	lambert	yes	native	-	rounded	yes		[7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 2000.0, 398600.4418, Direction::Prograde	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
+lambert	lambert_multi	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 10.0, 1.0, Direction::Prograde, 1, false	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
+lambert	lambert_min_energy	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, Direction::Prograde	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
+lambert	lambert_parabolic_time	yes	native	yes	rounded	yes		[7000.0_f64, 0.0, 0.0], [0.0, 7000.0, 0.0], 398600.4418, Direction::Prograde	
+lambert_izzo	lambert_izzo	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 1.0, 1.0, Direction::Prograde	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
+lambert_izzo	lambert_izzo_multi	yes	native	-	rounded	yes		[1.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], 8.0, 1.0, Direction::Prograde, 1, false	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
+low_thrust	edelbaum_delta_v	yes	native	yes	rounded	yes		7.0_f64, 7.0, 0.1	
+low_thrust	edelbaum_start_yaw	yes	native	yes	rounded	yes		7.0_f64, 7.0, 0.0	
+low_thrust	constant_acceleration_time	yes	native	yes	exact	yes	dv / a	3.0_f64, 1.0e-3	
+low_thrust	oberth_excess_speed	yes	native	yes	rounded	yes		0.0_f64, 1.0, 7000.0, 398600.4418	
+low_thrust	ground_track_shift	yes	native	yes	exact	yes	0 - omega * period	5400.0_f64, 7.2921159e-5	
+low_thrust	repeat_ground_track_semi_major_axis	yes	native	yes	rounded	yes		15, 1, 7.2921159e-5_f64, 398600.4418	
 maneuver	hohmann	yes	native	yes	rounded	yes		1.0_f64, 2.0, 1.0	
 maneuver	bielliptic	yes	native	yes	rounded	yes		1.0_f64, 3.0, 2.0, 1.0	
 maneuver	plane_change	yes	native	yes	rounded	yes		7.5_f64, 0.1	
@@ -61,29 +61,29 @@ maneuver	rendezvous_phase_angle	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0
 propagate	universal_anomaly	yes	native	yes	rounded	yes		1.0_f64, 0.0, 1.0, 2.0, 1.0	
 propagate	propagate	yes	native	yes	rounded	yes		State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 1.0] }, 100.0, 398600.4418	
 propagate	propagate_j2_secular	yes	native	yes	rounded	yes		Classical { p: 7000.0_f64, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }, 1000.0, 398600.4418, 1.08263e-3, 6378.137	
-relative	cw_state_transition	yes	native	-	rounded	yes		0.00113_f64, 0.0	uncertain: to do
-relative	cw_propagate	yes	native	-	rounded	yes		[100.0_f64, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0	uncertain: to do
-relative	cw_two_impulse	yes	native	-	rounded	yes		[100.0_f64, 0.0, 0.0], [0.0; 3], 0.0011, 2000.0	uncertain: to do
-relative	hill_drift_per_orbit	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
-relative	hill_drift_rate	yes	native	-	exact	yes	0 - 3 * n * da / 2	0.001_f64, 10.0	uncertain: to do
+relative	cw_state_transition	yes	native	-	rounded	yes		0.00113_f64, 0.0	uncertain: a matrix result where one number for each element, without the correlations, is misleading
+relative	cw_propagate	yes	native	yes	rounded	yes		[100.0_f64, -250.0, 40.0], [0.2, -0.1, 0.05], 0.00113, 1700.0	
+relative	cw_two_impulse	yes	native	yes	rounded	yes		[100.0_f64, 0.0, 0.0], [0.0; 3], 0.0011, 2000.0	
+relative	hill_drift_per_orbit	yes	native	yes	rounded	yes		1.0_f64	
+relative	hill_drift_rate	yes	native	yes	exact	yes	0 - 3 * n * da / 2	0.001_f64, 10.0	
 sgp4	sgp4_init	-	-	-	-	-			no real number
-sgp4	sgp4_propagate	yes	-	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
+sgp4	sgp4_propagate	yes	-	-	-	-			uncertain: the input is a fitted element-set model, not measured numbers, and the state result needs its correlations; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 stumpff	stumpff_c2	yes	native	yes	rounded	yes		0.0_f64	
 stumpff	stumpff_c3	yes	native	yes	rounded	yes		0.0_f64	
-three_body	cr3bp_mass_ratio	yes	native	-	exact	yes	m2 / (m1 + m2)	81.0_f64, 1.0	uncertain: to do
-three_body	cr3bp_acceleration	yes	native	-	rounded	yes		[0.5_f64, 0.0, 0.0], [0.0; 3], 0.01	uncertain: to do
-three_body	jacobi_constant	yes	native	-	rounded	yes		[0.5_f64, 0.0, 0.0], [0.0; 3], 0.01	uncertain: to do
-three_body	lagrange_points	yes	native	-	rounded	yes		0.01215058560962404_f64	uncertain: to do
-three_body	cr3bp_angular_rate	yes	native	-	rounded	yes		4.0e14_f64, 3.84e8	uncertain: to do
-three_body	cr3bp_to_si	yes	native	-	rounded	yes		State { r: [0.5_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384400.0, 2.66e-6	uncertain: to do
-three_body	cr3bp_from_si	yes	native	-	rounded	yes		State { r: [192_200.0_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384400.0, 2.66e-6	uncertain: to do
-three_body	cr3bp_time_to_si	yes	native	-	exact	yes	t / n	2.0_f64, 0.5	uncertain: to do
-three_body	cr3bp_time_from_si	yes	native	-	exact	yes	t * n	4.0_f64, 0.5	uncertain: to do
+three_body	cr3bp_mass_ratio	yes	native	yes	exact	yes	m2 / (m1 + m2)	81.0_f64, 1.0	
+three_body	cr3bp_acceleration	yes	native	yes	rounded	yes		[0.5_f64, 0.0, 0.0], [0.0; 3], 0.01	
+three_body	jacobi_constant	yes	native	yes	rounded	yes		[0.5_f64, 0.0, 0.0], [0.0; 3], 0.01	
+three_body	lagrange_points	yes	native	-	rounded	yes		0.01215058560962404_f64	uncertain: the five equilibrium positions share one mass ratio and are correlated; separate component deviations omit those correlations
+three_body	cr3bp_angular_rate	yes	native	yes	rounded	yes		4.0e14_f64, 3.84e8	
+three_body	cr3bp_to_si	yes	native	-	rounded	yes		State { r: [0.5_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384400.0, 2.66e-6	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
+three_body	cr3bp_from_si	yes	native	-	rounded	yes		State { r: [192_200.0_f64, 0.0, 0.0], v: [0.0, 0.5, 0.0] }, 384400.0, 2.66e-6	uncertain: the state or element result has correlated components; independent element deviations omit those correlations
+three_body	cr3bp_time_to_si	yes	native	yes	exact	yes	t / n	2.0_f64, 0.5	
+three_body	cr3bp_time_from_si	yes	native	yes	exact	yes	t * n	4.0_f64, 0.5	
 tle	tle_checksum	-	-	-	-	-			no real number
 tle	parse_tle	-	-	-	-	-			no real number
 vector	add	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 vector	sub	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
-vector	scale	yes	native	-	rounded	yes		2.0_f64, [1.0, 2.0, 3.0]	uncertain: to do
+vector	scale	yes	native	yes	rounded	yes		2.0_f64, [1.0, 2.0, 3.0]	
 vector	dot	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 vector	cross	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in
 vector	norm	yes	native	-	-	-			uncertain: to do; ratio: the inputs are arrays or structures of f64 only, so no exact number goes in

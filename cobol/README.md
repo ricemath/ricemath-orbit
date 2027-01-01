@@ -1502,7 +1502,11 @@ Do not free or modify it. This call has no arguments, status or error detail.
 
 Some Rust calls are not offered: COBOL has its own `FUNCTION` set for plain maths helpers; use scalar calls for table rows.
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, cr3bp_angular_rate_batch, eccentric_from_mean_batch, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, stumpff_c2_batch, tan, tanh, to_f64, true_from_mean_batch
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time_u, copysign, cos, cosh, cr3bp_acceleration_u, cr3bp_angular_rate_batch, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, eccentric_from_mean_batch, edelbaum_delta_v_u, edelbaum_start_yaw_u, exp, exp_m1, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, hypot, is_finite, is_nan, jacobi_constant_u, lambert_parabolic_time_u, ln, ln_1p, max, min, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, round, scale_u, sin, sinh, sqrt, stumpff_c2_batch, tan, tanh, to_f64, true_from_mean_batch
+
+## Forms with uncertainty
+
+The Rust forms ending in `_u` listed above are not exported in this language. Their C and COBOL forms come with their own task. The plain functions remain available.
 
 ## Release notes
 

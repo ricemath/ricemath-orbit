@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-edelbaum_delta_v	yes	native	-	rounded	yes		7.0_f64, 7.0, 0.1	uncertain: to do
-edelbaum_start_yaw	yes	native	-	rounded	yes		7.0_f64, 7.0, 0.0	uncertain: to do
-constant_acceleration_time	yes	native	-	exact	yes	dv / a	3.0_f64, 1.0e-3	uncertain: to do
-oberth_excess_speed	yes	native	-	rounded	yes		0.0_f64, 1.0, 7000.0, 398600.4418	uncertain: to do
-ground_track_shift	yes	native	-	exact	yes	0 - omega * period	5400.0_f64, 7.2921159e-5	uncertain: to do
-repeat_ground_track_semi_major_axis	yes	native	-	rounded	yes		15, 1, 7.2921159e-5_f64, 398600.4418	uncertain: to do
+edelbaum_delta_v	yes	native	yes	rounded	yes		7.0_f64, 7.0, 0.1	
+edelbaum_start_yaw	yes	native	yes	rounded	yes		7.0_f64, 7.0, 0.0	
+constant_acceleration_time	yes	native	yes	exact	yes	dv / a	3.0_f64, 1.0e-3	
+oberth_excess_speed	yes	native	yes	rounded	yes		0.0_f64, 1.0, 7000.0, 398600.4418	
+ground_track_shift	yes	native	yes	exact	yes	0 - omega * period	5400.0_f64, 7.2921159e-5	
+repeat_ground_track_semi_major_axis	yes	native	yes	rounded	yes		15, 1, 7.2921159e-5_f64, 398600.4418	

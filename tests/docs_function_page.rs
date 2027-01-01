@@ -6,6 +6,42 @@ mod tool_present;
 
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
+#[test]
+fn given_generated_module_when_scanned_then_public_names_use_its_declared_path() {
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", r#"
+import pathlib
+import runpy
+import tempfile
+
+scan = runpy.run_path('tools/check_pages.py')['public_names']
+with tempfile.TemporaryDirectory() as directory:
+    root = pathlib.Path(directory)
+    src = root / 'src'
+    (src / 'generated').mkdir(parents=True)
+    (src / 'lib.rs').write_text('pub mod plain;\n#[path = "generated/forms.rs"]\npub mod forms;\npub fn root_call() {}\n')
+    (src / 'plain.rs').write_text('pub fn plain_call() {}\n')
+    (src / 'generated/forms.rs').write_text('pub fn plain_call_u() {}\n')
+    (src / 'float.rs').write_text('pub trait Float {\n    fn to_f64(self);\n}\n')
+    assert scan(root) == {'plain_call', 'plain_call_u', 'root_call', 'to_f64'}
+    (src / 'generated/forms.rs').unlink()
+    try:
+        scan(root)
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError('a missing declared source must fail the check')
+"#])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 fn sections() -> Vec<(&'static str, &'static str)> {
     PAGE.split("\n### ")
         .skip(1)
@@ -238,6 +274,7 @@ process.exitCode = Number(bad.length !== 0);
 }
 
 #[test]
+<<<<<<< HEAD
 fn given_batch_calls_when_benchmark_page_is_read_then_each_has_a_simd_reason() {
     let page = include_str!("../docs/benchmarks.md");
     let source = include_str!("../src/batch.rs");
@@ -263,4 +300,54 @@ fn given_batch_calls_when_benchmark_page_is_read_then_each_has_a_simd_reason() {
             .unwrap_or_else(|| panic!("{name}: needs a SIMD decision"));
         assert!(!reason.trim().is_empty(), "{name}: needs a SIMD reason");
     }
+=======
+fn given_requested_uncertainty_scope_when_checked_then_each_has_a_form_or_reason() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let groups = [
+        (
+            "low_thrust",
+            "edelbaum_delta_v edelbaum_start_yaw constant_acceleration_time oberth_excess_speed ground_track_shift repeat_ground_track_semi_major_axis",
+        ),
+        (
+            "relative",
+            "hill_drift_per_orbit hill_drift_rate cw_state_transition cw_propagate cw_two_impulse",
+        ),
+        (
+            "three_body",
+            "cr3bp_mass_ratio cr3bp_angular_rate cr3bp_time_to_si cr3bp_time_from_si cr3bp_acceleration jacobi_constant lagrange_points cr3bp_to_si cr3bp_from_si",
+        ),
+        ("classical", "state_to_classical"),
+        (
+            "covariance",
+            "state_transition_matrix propagate_covariance propagate_covariance_with_noise",
+        ),
+        ("equinoctial", "state_to_equinoctial"),
+        (
+            "lambert",
+            "lambert lambert_multi lambert_min_energy lambert_parabolic_time",
+        ),
+        ("lambert_izzo", "lambert_izzo lambert_izzo_multi"),
+        ("sgp4", "sgp4_propagate"),
+        ("vector", "scale"),
+    ];
+    let mut count = 0;
+    for (module, names) in groups {
+        let list =
+            std::fs::read_to_string(root.join(format!("docs/number-forms/{module}.tsv"))).unwrap();
+        for name in names.split_whitespace() {
+            count += 1;
+            let row = list
+                .lines()
+                .find(|line| line.split('\t').next() == Some(name))
+                .unwrap();
+            let columns: Vec<_> = row.split('\t').collect();
+            assert!(
+                columns[3] == "yes"
+                    || (columns[8].contains("uncertain:") && !columns[8].contains("to do")),
+                "{module}::{name}: {row}"
+            );
+        }
+    }
+    assert_eq!(count, 33);
+>>>>>>> origin/dev-001
 }

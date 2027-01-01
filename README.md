@@ -4776,6 +4776,592 @@ The books and papers that the project names (Vallado; Izzo; Walker, Ireland and 
 The libraries mpmath, numpy and scipy supply reference values for the checks. No source text of them was copied.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-orbit/blob/main/PROVENANCE.md) for the citation table and the details.
 
+### `edelbaum_delta_v_u`
+**In plain words:** Estimates the uncertainty in `edelbaum_delta_v` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`edelbaum_delta_v`](#edelbaum_delta_v) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`edelbaum_delta_v`](#edelbaum_delta_v) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::edelbaum_delta_v_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn edelbaum_delta_v_u(
+    v0: Measured<f64>,
+    vf: Measured<f64>,
+    di: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::edelbaum_delta_v_u(m(7.0, 0.01), m(7.0, 0.01), m(0.1, 0.0005)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `edelbaum_start_yaw_u`
+**In plain words:** Estimates the uncertainty in `edelbaum_start_yaw` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`edelbaum_start_yaw`](#edelbaum_start_yaw) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`edelbaum_start_yaw`](#edelbaum_start_yaw) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::edelbaum_start_yaw_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn edelbaum_start_yaw_u(
+    v0: Measured<f64>,
+    vf: Measured<f64>,
+    di: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::edelbaum_start_yaw_u(m(7.0, 0.01), m(7.0, 0.01), m(0.1, 0.0005)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `constant_acceleration_time_u`
+**In plain words:** Estimates the uncertainty in `constant_acceleration_time` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`constant_acceleration_time`](#constant_acceleration_time) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`constant_acceleration_time`](#constant_acceleration_time) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::constant_acceleration_time_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn constant_acceleration_time_u(
+    dv: Measured<f64>,
+    a: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::constant_acceleration_time_u(m(3.0, 0.01), m(1.0e-3, 0.000_003)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `oberth_excess_speed_u`
+**In plain words:** Estimates the uncertainty in `oberth_excess_speed` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`oberth_excess_speed`](#oberth_excess_speed) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`oberth_excess_speed`](#oberth_excess_speed) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::oberth_excess_speed_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn oberth_excess_speed_u(
+    v_inf: Measured<f64>,
+    dv: Measured<f64>,
+    rp: Measured<f64>,
+    mu: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::oberth_excess_speed_u(m(1.0, 0.002), m(1.0, 0.002), m(7000.0, 7.0), m(398_600.441_8, 0.4)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `ground_track_shift_u`
+**In plain words:** Estimates the uncertainty in `ground_track_shift` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`ground_track_shift`](#ground_track_shift) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`ground_track_shift`](#ground_track_shift) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::ground_track_shift_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn ground_track_shift_u(
+    period: Measured<f64>,
+    omega: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::ground_track_shift_u(m(5400.0, 10.0), m(7.292_115_9e-5, 1.0e-7)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `repeat_ground_track_semi_major_axis_u`
+**In plain words:** Estimates the uncertainty in `repeat_ground_track_semi_major_axis` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`repeat_ground_track_semi_major_axis`](#repeat_ground_track_semi_major_axis) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::repeat_ground_track_semi_major_axis_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn repeat_ground_track_semi_major_axis_u(
+    revs: u32,
+    days: u32,
+    omega: Measured<f64>,
+    mu: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::repeat_ground_track_semi_major_axis_u(15, 1, m(7.292_115_9e-5, 1.0e-8), m(398_600.441_8, 0.4)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `hill_drift_per_orbit_u`
+**In plain words:** Estimates the uncertainty in `hill_drift_per_orbit` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`hill_drift_per_orbit`](#hill_drift_per_orbit) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`hill_drift_per_orbit`](#hill_drift_per_orbit) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::hill_drift_per_orbit_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn hill_drift_per_orbit_u(da: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::hill_drift_per_orbit_u(m(1.0, 0.003)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `hill_drift_rate_u`
+**In plain words:** Estimates the uncertainty in `hill_drift_rate` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`hill_drift_rate`](#hill_drift_rate) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`hill_drift_rate`](#hill_drift_rate) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::hill_drift_rate_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn hill_drift_rate_u(
+    n: Measured<f64>,
+    da: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::hill_drift_rate_u(m(0.001, 0.000_003), m(10.0, 0.03)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `cr3bp_mass_ratio_u`
+**In plain words:** Estimates the uncertainty in `cr3bp_mass_ratio` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`cr3bp_mass_ratio`](#cr3bp_mass_ratio) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`cr3bp_mass_ratio`](#cr3bp_mass_ratio) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::cr3bp_mass_ratio_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn cr3bp_mass_ratio_u(
+    m1: Measured<f64>,
+    m2: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::cr3bp_mass_ratio_u(m(81.0, 0.2), m(1.0, 0.003)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `cr3bp_angular_rate_u`
+**In plain words:** Estimates the uncertainty in `cr3bp_angular_rate` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`cr3bp_angular_rate`](#cr3bp_angular_rate) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`cr3bp_angular_rate`](#cr3bp_angular_rate) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::cr3bp_angular_rate_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn cr3bp_angular_rate_u(
+    mu_total: Measured<f64>,
+    a: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::cr3bp_angular_rate_u(m(4.0e14, 1.0e12), m(3.84e8, 1.0e6)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `cr3bp_time_to_si_u`
+**In plain words:** Estimates the uncertainty in `cr3bp_time_to_si` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`cr3bp_time_to_si`](#cr3bp_time_to_si) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`cr3bp_time_to_si`](#cr3bp_time_to_si) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::cr3bp_time_to_si_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn cr3bp_time_to_si_u(
+    t: Measured<f64>,
+    n: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::cr3bp_time_to_si_u(m(2.0, 0.005), m(0.5, 0.001)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `cr3bp_time_from_si_u`
+**In plain words:** Estimates the uncertainty in `cr3bp_time_from_si` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`cr3bp_time_from_si`](#cr3bp_time_from_si) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`cr3bp_time_from_si`](#cr3bp_time_from_si) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_rest::cr3bp_time_from_si_u`. See the runnable Rust API example for this form.
+**Call:**
+```rust
+pub fn cr3bp_time_from_si_u(
+    t: Measured<f64>,
+    n: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = ricemath_orbit::uncertain_rest::cr3bp_time_from_si_u(m(4.0, 0.01), m(0.5, 0.001)).unwrap();
+assert!(r.std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `scale_u`
+**In plain words:** Estimates the uncertainty in `scale` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`scale`](#scale) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`scale`](#scale) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_vectors::scale_u`. See the runnable Rust API example for this form.
+**Sources:** [scale_u method](docs/methods/vector.md#scale); complete.
+**Call:**
+```rust
+pub fn scale_u(
+    s: Measured<f64>,
+    a: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let a = [m(0.0, 0.0), m(7.5, 0.01), m(-0.5, 0.01)];
+let r = ricemath_orbit::uncertain_vectors::scale_u(m(10.0, 0.1), a).unwrap();
+assert!(r[1].std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `jacobi_constant_u`
+**In plain words:** Estimates the uncertainty in `jacobi_constant` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`jacobi_constant`](#jacobi_constant) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`jacobi_constant`](#jacobi_constant) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_vectors::jacobi_constant_u`. See the runnable Rust API example for this form.
+**Sources:** [jacobi_constant_u method](docs/methods/three_body.md#jacobi_constant); complete.
+**Call:**
+```rust
+pub fn jacobi_constant_u(
+    r: [Measured<f64>; 3],
+    v: [Measured<f64>; 3],
+    m: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = [m(0.5, 0.001), m(0.1, 0.001), m(0.0, 0.0)];
+let v = [m(0.0, 0.001), m(0.5, 0.001), m(0.0, 0.0)];
+let c = ricemath_orbit::uncertain_vectors::jacobi_constant_u(r, v, m(0.01215, 1e-5)).unwrap();
+assert!(c.std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `cr3bp_acceleration_u`
+**In plain words:** Estimates the uncertainty in `cr3bp_acceleration` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`cr3bp_acceleration`](#cr3bp_acceleration) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`cr3bp_acceleration`](#cr3bp_acceleration) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_vectors::cr3bp_acceleration_u`. See the runnable Rust API example for this form.
+**Sources:** [cr3bp_acceleration_u method](docs/methods/three_body.md#cr3bp_acceleration); complete.
+**Call:**
+```rust
+pub fn cr3bp_acceleration_u(
+    r: [Measured<f64>; 3],
+    v: [Measured<f64>; 3],
+    m: Measured<f64>,
+) -> Result<[Uncertain<f64>; 3], UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r = [m(0.5, 0.001), m(0.1, 0.001), m(0.0, 0.0)];
+let v = [m(0.0, 0.001), m(0.5, 0.001), m(0.0, 0.0)];
+let a = ricemath_orbit::uncertain_vectors::cr3bp_acceleration_u(r, v, m(0.01215, 1e-5)).unwrap();
+assert!(a[0].std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `cw_propagate_u`
+**In plain words:** Estimates the uncertainty in `cw_propagate` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`cw_propagate`](#cw_propagate) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`cw_propagate`](#cw_propagate) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_vectors::cw_propagate_u`. See the runnable Rust API example for this form.
+**Sources:** [cw_propagate_u method](docs/methods/relative.md#cw_propagate); complete.
+**Call:**
+```rust
+pub fn cw_propagate_u(
+    r0: [Measured<f64>; 3],
+    v0: [Measured<f64>; 3],
+    n: Measured<f64>,
+    t: Measured<f64>,
+) -> Result<[Uncertain<f64>; 6], UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r0 = [m(100.0, 0.1), m(-250.0, 0.1), m(40.0, 0.1)];
+let v0 = [m(0.2, 0.001), m(-0.1, 0.001), m(0.05, 0.001)];
+let s = ricemath_orbit::uncertain_vectors::cw_propagate_u(r0, v0, m(0.00113, 1e-6), m(1700.0, 1.0)).unwrap();
+assert!(s[0].std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `cw_two_impulse_u`
+**In plain words:** Estimates the uncertainty in `cw_two_impulse` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`cw_two_impulse`](#cw_two_impulse) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`cw_two_impulse`](#cw_two_impulse) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_vectors::cw_two_impulse_u`. See the runnable Rust API example for this form.
+**Sources:** [cw_two_impulse_u method](docs/methods/relative.md#cw_two_impulse); complete.
+**Call:**
+```rust
+pub fn cw_two_impulse_u(
+    r0: [Measured<f64>; 3],
+    v0: [Measured<f64>; 3],
+    n: Measured<f64>,
+    tof: Measured<f64>,
+) -> Result<[Uncertain<f64>; 6], UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::uncertain::Measured;
+let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+let r0 = [m(100.0, 0.1), m(0.0, 0.1), m(0.0, 0.0)];
+let v0 = [m(0.0, 0.001), m(0.0, 0.001), m(0.0, 0.0)];
+let s = ricemath_orbit::uncertain_vectors::cw_two_impulse_u(r0, v0, m(0.0011, 1e-6), m(2000.0, 1.0)).unwrap();
+assert!(s[0].std_dev >= 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
+### `lambert_parabolic_time_u`
+**In plain words:** Estimates the uncertainty in `lambert_parabolic_time` from independent measured inputs.
+**More detail:** The returned value matches the plain calculation bit for bit. The standard deviation follows the first-order rule for independent inputs; it does not describe correlations between output components.
+**How it fits:** Use [`lambert_parabolic_time`](#lambert_parabolic_time) when inputs are exact or when you propagate a full covariance separately.
+**Inputs:** The real inputs of [`lambert_parabolic_time`](#lambert_parabolic_time) as `Measured<f64>` values with nonnegative standard deviations; settings retain their plain types and units.
+**Result:** `Uncertain<f64>` for each output, containing the plain value, standard deviation in the same units, and an optional near-limit warning.
+**It fails when:** The plain calculation fails, or a varied input has no single finite slope. `scale_u` uses the analytic derivative.
+**Method:** First-order propagation for independent inputs, using checked central differences; `scale_u` uses `d(s a_i) = a_i ds + s da_i`.
+**Precision:** The value is bit-identical to the plain call. Standard deviations are local linear approximations; use caller Monte Carlo for large input spreads, branch changes, or output correlations.
+**Rust:** `ricemath_orbit::uncertain_vectors::lambert_parabolic_time_u`. See the runnable Rust API example for this form.
+**Sources:** [lambert_parabolic_time_u method](docs/methods/lambert.md#lambert_parabolic_time); complete.
+**Call:**
+```rust
+pub fn lambert_parabolic_time_u(
+    r1: [Measured<f64>; 3],
+    r2: [Measured<f64>; 3],
+    mu: Measured<f64>,
+    direction: Direction,
+) -> Result<Uncertain<f64>, UncertainError>;
+```
+**Errors:** See **It fails when** above.
+**Example:**
+```rust
+use ricemath_orbit::{Direction, uncertain::Measured, uncertain_vectors::lambert_parabolic_time_u};
+let m = |v, s| Measured::new(v, s).unwrap();
+let r1 = [m(7000.0, 7.0), m(0.0, 0.0), m(0.0, 0.0)];
+let r2 = [m(0.0, 0.0), m(7000.0, 7.0), m(0.0, 0.0)];
+let time = lambert_parabolic_time_u(r1, r2, m(398_600.441_8, 400.0), Direction::Prograde).unwrap();
+assert!(time.std_dev > 0.0);
+println!("ok");
+```
+Printed result:
+```text
+ok
+```
+
 ## Release notes
 
 **0.1.2 (2026-12-14)**

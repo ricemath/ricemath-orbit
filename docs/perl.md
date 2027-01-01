@@ -2913,8 +2913,11 @@ error cases). The largest error was 49.92 times the rounding step of the number 
 bound; this is not one limit for all inputs. The Perl module passes the numbers of the C library through, so
 it gives the same values. The test `perl/t/10-replay.t` compares the Perl results with the stored native results.
 
-Not in this language: eccentric_from_mean_batch, true_from_mean_batch, stumpff_c2_batch, cr3bp_angular_rate_batch
+## Forms with uncertainty
 
+The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
+
+Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_batch, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, eccentric_from_mean_batch, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u, stumpff_c2_batch, true_from_mean_batch
 
 ## Release notes
 
