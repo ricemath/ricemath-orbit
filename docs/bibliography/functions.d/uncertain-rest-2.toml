@@ -1,0 +1,24 @@
+["add_u"]
+kind = "same-as"
+of = "add"
+method = "docs/methods/vector.md#add_u"
+
+["sub_u"]
+kind = "same-as"
+of = "sub"
+method = "docs/methods/vector.md#sub_u"
+
+["dot_u"]
+kind = "same-as"
+of = "dot"
+method = "docs/methods/vector.md#dot_u"
+
+["cross_u"]
+kind = "same-as"
+of = "cross"
+method = "docs/methods/vector.md#cross_u"
+
+["norm_u"]
+kind = "same-as"
+of = "norm"
+method = "docs/methods/vector.md#norm_u"
