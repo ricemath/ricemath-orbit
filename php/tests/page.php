@@ -23,12 +23,50 @@ exec($cmd, $lines, $status);
 check($status === 0, "the example ended with status $status: " . implode("\n", $lines));
 check(trim(implode("\n", $lines)) === trim($want[1]), "the output differs:\n" . implode("\n", $lines));
 
-// Given the C headers, when the table of the page is read, then each function has a line.
+/**
+ * Return the supported functions with no line in the page table.
+ *
+ * @param list<string> $names
+ * @param list<string> $omitted
+ * @return list<string>
+ */
+function missingPageFunctions(array $names, string $table, array $omitted): array
+{
+    $missing = [];
+    foreach ($names as $c) {
+        if (in_array($c, $omitted, true)) {
+            continue;
+        }
+        $method = camelName(formBase($c));
+        if (!str_contains($table, "| `$method` |")) {
+            $missing[] = $c;
+        }
+    }
+    return $missing;
+}
+
+// Given the C headers, when the page is checked, then each function has a line or an omission reason.
 $table = explode('<!-- php-table:end -->', explode('<!-- php-table:begin -->', $page)[1] ?? '')[0];
 $names = headerFunctions();
 check(count($names) > 0, 'the headers have no function');
-foreach ($names as $c) {
-    $method = camelName(formBase($c));
-    check(str_contains($table, "| `$method` |"), "the table of the page has no line for $method ($c)");
+$omitted = [];
+foreach (file(root('php/not-in-this-package.tsv'), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+    if ($line[0] === '#') {
+        continue;
+    }
+    $cols = explode("\t", $line);
+    check(count($cols) === 2 && $cols[1] !== '', 'an omitted function needs a name and a reason');
+    check(in_array($cols[0], $names, true), "omission names an unknown C function: {$cols[0]}");
+    $omitted[] = $cols[0];
 }
-echo "page ok: " . count($names) . " functions in the table check\n";
+
+// Given a missing page line, when no reason is listed, then even a number form fails.
+check(missingPageFunctions(['rm_orbit_probe', 'rm_orbit_probe_ratio', 'rm_orbit_probe_i64'], '', [])
+    === ['rm_orbit_probe', 'rm_orbit_probe_ratio', 'rm_orbit_probe_i64'], 'unlisted page omissions must fail');
+check(missingPageFunctions(['rm_orbit_probe_ratio'], '', ['rm_orbit_probe_ratio']) === [],
+    'a listed omission must not require a wrapper page line');
+check(missingPageFunctions(['rm_orbit_probe'], '| `probe` |', []) === [],
+    'a documented function must pass');
+$missing = missingPageFunctions($names, $table, $omitted);
+check($missing === [], 'the table of the page has no line or omission reason for: ' . implode(', ', $missing));
+printf("page ok: %d functions checked, %d with omission reasons\n", count($names), count($omitted));

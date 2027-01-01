@@ -1,0 +1,26 @@
+# C number-form exclusions
+
+- `classical_to_state_ratio`, `classical_to_state_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `state_to_classical_ratio`, `state_to_classical_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `classical_to_delaunay_ratio`, `classical_to_delaunay_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `delaunay_to_classical_ratio`, `delaunay_to_classical_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `state_transition_matrix_ratio`, `state_transition_matrix_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `propagate_covariance_ratio`, `propagate_covariance_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `propagate_covariance_with_noise_ratio`, `propagate_covariance_with_noise_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `equinoctial_to_state_ratio`, `equinoctial_to_state_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `state_to_equinoctial_ratio`, `state_to_equinoctial_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `lambert_ratio`, `lambert_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `lambert_multi_ratio`, `lambert_multi_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `lambert_min_energy_ratio`, `lambert_min_energy_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `lambert_parabolic_time_ratio`, `lambert_parabolic_time_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `lambert_izzo_ratio`, `lambert_izzo_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `lambert_izzo_multi_ratio`, `lambert_izzo_multi_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `propagate_ratio`, `propagate_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `propagate_j2_secular_ratio`, `propagate_j2_secular_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `cw_propagate_ratio`, `cw_propagate_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `cw_two_impulse_ratio`, `cw_two_impulse_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `cr3bp_acceleration_ratio`, `cr3bp_acceleration_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `jacobi_constant_ratio`, `jacobi_constant_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `cr3bp_to_si_ratio`, `cr3bp_to_si_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `cr3bp_from_si_ratio`, `cr3bp_from_si_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
+- `scale_ratio`, `scale_i64`: the existing binding uses floating-point structs or arrays; no ratio/integer layout or caller conversion buffer is defined.
