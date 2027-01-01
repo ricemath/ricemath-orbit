@@ -1,1 +1,2 @@
 - Include all four f64 batch calls in the documentation, precision/provenance and C/Python replay audits.
+- Keep batch and exact-number exports together after merging; regenerate Python linker retention and compare complete names in Fortran/COBOL omission checks.
