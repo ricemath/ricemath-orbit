@@ -1,0 +1,1 @@
+- Add generated JavaScript F32 and Ratio forms, including bigint integer inputs, exact ratio results, TypeScript declarations and inventory coverage tests.

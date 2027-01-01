@@ -42,8 +42,12 @@ def indexed_example(row: dict[str, str]) -> str:
     if row["example"] or row["f32"] == "-":
         return row["example"]
     fallback = {
-        "classical_to_equinoctial": "Classical { p: 7000.0, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }",
-        "equinoctial_to_classical": "Equinoctial { p: 7000.0, f: 0.1, g: 0.0, h: 0.1, k: 0.0, l: 0.4 }",
+        "classical_to_equinoctial": (
+            "Classical { p: 7000.0, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }"
+        ),
+        "equinoctial_to_classical": (
+            "Equinoctial { p: 7000.0, f: 0.1, g: 0.0, h: 0.1, k: 0.0, l: 0.4 }"
+        ),
     }
     return fallback.get(
         row["function"], "[1, 2, 3]" + ("" if row["function"] == "norm" else ", [4, 5, 6]")
@@ -62,8 +66,10 @@ def outputs() -> dict[str, str]:
         "import type { " + ", ".join(types) + ' } from "./orbit.js";\n',
         "export type Ratio = Readonly<{ num: bigint; den: bigint }>;\n",
         "export type RatioInput = bigint | Ratio;\n",
-        "export type RatioShape<T> = T extends number ? RatioInput : "
-        "{ readonly [K in keyof T]: RatioShape<T[K]> };\n",
+        (
+            "export type RatioShape<T> = T extends number ? RatioInput : "
+            "{ readonly [K in keyof T]: RatioShape<T[K]> };\n"
+        ),
         "export interface NumberForms {\n",
     ]
     entries, examples = [], []
@@ -96,7 +102,7 @@ def outputs() -> dict[str, str]:
         if modes:
             examples.append(f"  [{json.dumps(member)}, [{example(indexed_example(row))}]],\n")
     declarations.append("}\n")
-    runtime = (ROOT / "wasm/templates/number-forms.js").read_text()
+    runtime = (ROOT / "wasm/templates/number-forms.js.in").read_text()
     return {
         "wasm/js/number-forms.js": BANNER + runtime.replace("/* INVENTORY */", json.dumps(entries)),
         "wasm/js/number-forms.d.ts": "".join(declarations),

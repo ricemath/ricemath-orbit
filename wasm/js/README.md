@@ -3031,7 +3031,36 @@ A module panic (a fault inside the module) traps as `WebAssembly.RuntimeError`. 
 
 ## Number types
 
-All numbers are JavaScript numbers. A call with `f32` rounds each float input to single precision (`f32`) inside the module. It then widens the result to a JavaScript number. Counts and selectors are checked before the rounding.
+Plain calls take JavaScript numbers. The `F32` ending rounds each real input with
+`Math.fround`, calculates in single precision, and returns single-precision numbers.
+It also works on the real fields of vectors, records and matrices. Counts and
+selectors stay ordinary numbers. Both precision namespaces offer these endings;
+`F32` always uses single precision and `Ratio` always uses the double-precision
+core for rounded results.
+
+```js
+f64.constantAccelerationTime(3, 2);       // 1.5
+f64.constantAccelerationTimeF32(3, 2);    // 1.5
+f64.constantAccelerationTimeRatio(3n, 2n); // { num: 3n, den: 2n }
+f64.constantAccelerationTimeRatio({ num: 3n, den: 2n }, 3n); // { num: 1n, den: 2n }
+f64.stumpffC2Ratio(0n);                  // 0.5
+```
+
+`Ratio` takes a `bigint` or `{ num, den }` with `bigint` parts for each real input.
+You can mix them, including inside records and arrays. Each part must fit a signed
+64-bit integer. A zero denominator is an error. Exact formulas return a reduced
+`{ num, den }` with a positive denominator; their arithmetic uses `bigint`.
+Other formulas return numbers or the ordinary result records. They reject an
+integer that cannot be represented exactly as a JavaScript number, including
+`2n ** 53n + 1n`. There is no separate `I64` ending: the `Ratio` ending accepts
+integers directly. Host-side conversions use the existing library input layout.
+
+Forms follow `docs/number-forms.tsv`. `add`, `sub`, `dot`, `cross` and `norm` have
+no `Ratio` form: the inventory excludes exact inputs for those vector operations.
+`sgp4Propagate` has neither ending because its model handle uses the existing
+double-precision ABI. `sgp4Init`, `sgp4Free`, `parseTle` and `tleChecksum` manage
+handles or text, so they have no real-number forms. All other numeric bindings
+have every form that the inventory permits.
 
 TypeScript names these types in `orbit.d.ts`. Every vector and record that a function returns is a frozen copy: you cannot change it.
 

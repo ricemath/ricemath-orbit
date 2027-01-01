@@ -82,6 +82,11 @@ export function install(/** @type {Record<string, (...args: any[]) => any>} */ m
             return Math.fround(x);
           } : formula ? x => { const r = ratio(x); return Number(r.num) / Number(r.den); } : rounded, shapes);
         });
+        // A floating comparison can merge adjacent large masses. Check their order exactly.
+        if (mode === "Ratio" && name === "cr3bp_mass_ratio") {
+          const a = ratio(args[0]), b = ratio(args[1]);
+          if (b.num * a.den > a.num * b.den) throw new RangeError("m2 must not exceed m1");
+        }
         const answer = call(name, converted, shape, mode === "F32");
         if (mode !== "Ratio" || !formula) return answer;
         const vars = Object.fromEntries(fields.map((/** @type {string} */ key, /** @type {number} */ i) => [key, ratio(args[i])]));
