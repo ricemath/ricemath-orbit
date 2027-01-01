@@ -38,7 +38,7 @@ class Lin:
 
     def combine(self, other: "Lin | float", sign: float) -> "Lin":
         """Add or subtract a number or another form."""
-        terms = dict(self.terms)
+        terms = self.terms.copy()
         if isinstance(other, Lin):
             for key, value in other.terms.items():
                 terms[key] = terms.get(key, 0.0) + sign * value
