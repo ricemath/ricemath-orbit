@@ -3,7 +3,7 @@
 //! Each `_u` form takes one [`Measured`] for each real input and gives one [`Uncertain`] for each real
 //! output. The inputs are independent. The value is the plain result, bit for bit. The standard
 //! deviation is the first-order rule with slopes by central differences that are checked from both sides
-//! (see `numeric_slope`); `scale_u` uses the one-line derivative.
+//! (see `numeric_slope`); the elementary vector forms use analytic derivatives.
 
 use crate::Direction;
 use crate::lambert::lambert_parabolic_time;
@@ -11,7 +11,7 @@ use crate::numeric_slope::std_devs;
 use crate::relative::{cw_propagate, cw_two_impulse};
 use crate::three_body::{cr3bp_acceleration, jacobi_constant};
 use crate::uncertain::{Measured, Uncertain, UncertainError};
-use crate::vector::scale;
+use crate::vector::{add, cross, dot, norm, scale, sub};
 
 /// Splits 3-vectors of measured values into values and standard deviations.
 fn split<const N: usize>(parts: [Measured<f64>; N]) -> ([f64; N], [f64; N]) {
@@ -348,3 +348,235 @@ pub fn lambert_parabolic_time_u(
         warning,
     })
 }
+
+/// [`add`] for independent measured vector components.
+///
+/// Each component has variance `u_ai^2 + u_bi^2`.
+/// The value is the plain result, bit for bit. Units and frame are those of [`add`].
+/// The outputs are marginal standard deviations; their correlations are not returned.
+///
+/// # Usage
+/// Use independent component measurements; do not reuse an output as independent inputs without correlations.
+///
+/// # Precision and provenance
+/// Precision: `f64` analytic first-order propagation, with `libm::hypot` to accumulate standard deviations.
+/// Same elementary vector identity as [`add`]; no additional source text was read.
+///
+/// # Errors
+/// A value or standard deviation is not finite. 
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::{uncertain::Measured, uncertain_vectors::add_u};
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let a = [m(3.0), m(4.0), m(1.0)];
+/// let r = add_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+/// assert!(r[0].std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`add`] gives the value without uncertainty.
+///
+/// # References
+/// - Method: `docs/methods/vector.md#add_u`.
+/// - Status: complete.
+pub fn add_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<f64>; 3], UncertainError> {
+    let value = add(a.map(|p| p.value()), b.map(|p| p.value()));
+    let spread = core::array::from_fn(|i| {
+        let sa = a.get(i).map_or(0.0, |p| p.std_dev());
+        let sb = b.get(i).map_or(0.0, |p| p.std_dev());
+        libm::hypot(sa, sb)
+    });
+    finite_vector(value, spread)
+}
+
+/// [`sub`] for independent measured vector components.
+///
+/// Each component has variance `u_ai^2 + u_bi^2`.
+/// The value is the plain result, bit for bit. Units and frame are those of [`sub`].
+/// The outputs are marginal standard deviations; their correlations are not returned.
+///
+/// # Usage
+/// Use independent component measurements; do not reuse an output as independent inputs without correlations.
+///
+/// # Precision and provenance
+/// Precision: `f64` analytic first-order propagation, with `libm::hypot` to accumulate standard deviations.
+/// Same elementary vector identity as [`sub`]; no additional source text was read.
+///
+/// # Errors
+/// A value or standard deviation is not finite. 
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::{uncertain::Measured, uncertain_vectors::sub_u};
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let a = [m(3.0), m(4.0), m(1.0)];
+/// let r = sub_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+/// assert!(r[0].std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`sub`] gives the value without uncertainty.
+///
+/// # References
+/// - Method: `docs/methods/vector.md#sub_u`.
+/// - Status: complete.
+pub fn sub_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<f64>; 3], UncertainError> {
+    let value = sub(a.map(|p| p.value()), b.map(|p| p.value()));
+    let spread = core::array::from_fn(|i| {
+        let sa = a.get(i).map_or(0.0, |p| p.std_dev());
+        let sb = b.get(i).map_or(0.0, |p| p.std_dev());
+        libm::hypot(sa, sb)
+    });
+    finite_vector(value, spread)
+}
+
+/// [`dot`] for independent measured vector components.
+///
+/// The derivatives are `b_i` with respect to `a_i` and `a_i` with respect to `b_i`.
+/// The value is the plain result, bit for bit. Units and frame are those of [`dot`].
+/// The result has the units of the plain function.
+///
+/// # Usage
+/// Use independent component measurements; do not reuse an output as independent inputs without correlations.
+///
+/// # Precision and provenance
+/// Precision: `f64` analytic first-order propagation, with `libm::hypot` to accumulate standard deviations.
+/// Same elementary vector identity as [`dot`]; no additional source text was read.
+///
+/// # Errors
+/// A value or standard deviation is not finite. 
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::{uncertain::Measured, uncertain_vectors::dot_u};
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let a = [m(3.0), m(4.0), m(1.0)];
+/// let r = dot_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`dot`] gives the value without uncertainty.
+///
+/// # References
+/// - Method: `docs/methods/vector.md#dot_u`.
+/// - Status: complete.
+pub fn dot_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<Uncertain<f64>, UncertainError> {
+    let value = dot(a.map(|p| p.value()), b.map(|p| p.value()));
+    let mut spread = 0.0;
+    for (ai, bi) in a.iter().zip(b) {
+        spread = libm::hypot(spread, bi.value() * ai.std_dev());
+        spread = libm::hypot(spread, ai.value() * bi.std_dev());
+    }
+    let [result] = finite_vector([value], [spread])?;
+    Ok(result)
+}
+
+/// [`cross`] for independent measured vector components.
+///
+/// For component `a_j b_k - a_k b_j`, the derivatives are `b_k`, `-b_j`, `-a_k`, `a_j`.
+/// The value is the plain result, bit for bit. Units and frame are those of [`cross`].
+/// The outputs are marginal standard deviations; their correlations are not returned.
+///
+/// # Usage
+/// Use independent component measurements; do not reuse an output as independent inputs without correlations.
+///
+/// # Precision and provenance
+/// Precision: `f64` analytic first-order propagation, with `libm::hypot` to accumulate standard deviations.
+/// Same elementary vector identity as [`cross`]; no additional source text was read.
+///
+/// # Errors
+/// A value or standard deviation is not finite. 
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::{uncertain::Measured, uncertain_vectors::cross_u};
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let a = [m(3.0), m(4.0), m(1.0)];
+/// let r = cross_u(a, [m(2.0), m(-1.0), m(5.0)]).unwrap();
+/// assert!(r[0].std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`cross`] gives the value without uncertainty.
+///
+/// # References
+/// - Method: `docs/methods/vector.md#cross_u`.
+/// - Status: complete.
+pub fn cross_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<f64>; 3], UncertainError> {
+    let value = cross(a.map(|p| p.value()), b.map(|p| p.value()));
+    let [ax, ay, az] = a;
+    let [bx, by, bz] = b;
+    let component = |aj: Measured<f64>, ak: Measured<f64>, bj: Measured<f64>, bk: Measured<f64>| {
+        libm::hypot(
+            libm::hypot(bk.value() * aj.std_dev(), bj.value() * ak.std_dev()),
+            libm::hypot(ak.value() * bj.std_dev(), aj.value() * bk.std_dev()),
+        )
+    };
+    let spread = [component(ay, az, by, bz), component(az, ax, bz, bx), component(ax, ay, bx, by)];
+    finite_vector(value, spread)
+}
+
+/// [`norm`] for independent measured vector components.
+///
+/// Away from zero the derivative with respect to `a_i` is `a_i / norm(a)`.
+/// The value is the plain result, bit for bit. Units and frame are those of [`norm`].
+/// The result has the units of the plain function.
+///
+/// # Usage
+/// Use independent component measurements; do not reuse an output as independent inputs without correlations.
+///
+/// # Precision and provenance
+/// Precision: `f64` analytic first-order propagation, with `libm::hypot` to accumulate standard deviations.
+/// Same elementary vector identity as [`norm`]; no additional source text was read.
+///
+/// # Errors
+/// A value or standard deviation is not finite. At zero norm, a nonzero input standard deviation has no single derivative.
+///
+/// # Examples
+/// ```
+/// use ricemath_orbit::{uncertain::Measured, uncertain_vectors::norm_u};
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let a = [m(3.0), m(4.0), m(1.0)];
+/// let r = norm_u(a).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`norm`] gives the value without uncertainty.
+///
+/// # References
+/// - Method: `docs/methods/vector.md#norm_u`.
+/// - Status: complete.
+pub fn norm_u(a: [Measured<f64>; 3]) -> Result<Uncertain<f64>, UncertainError> {
+    let value = norm(a.map(|p| p.value()));
+    let mut spread = 0.0;
+    for p in a {
+        if p.std_dev() > 0.0 {
+            if value == 0.0 {
+                return Err(vector_unavailable());
+            }
+            spread = libm::hypot(spread, (p.value() / value) * p.std_dev());
+        }
+    }
+    let [result] = finite_vector([value], [spread])?;
+    Ok(result)
+}
+
+/// Error for a non-finite result or an undefined vector derivative.
+fn vector_unavailable() -> UncertainError {
+    UncertainError::Unavailable(crate::uncertain::Unavailable {
+        reason: "no finite value or single finite vector derivative at this input",
+    })
+}
+
+/// Check all components before returning marginal uncertainties.
+fn finite_vector<const N: usize>(value: [f64; N], spread: [f64; N]) -> Result<[Uncertain<f64>; N], UncertainError> {
+    if value.iter().chain(spread.iter()).all(|v| v.is_finite()) {
+        Ok(join(value, spread, None))
+    } else {
+        Err(vector_unavailable())
+    }
+}
+
