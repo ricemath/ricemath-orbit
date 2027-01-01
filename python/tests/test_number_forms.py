@@ -31,7 +31,7 @@ def test_exact_result_and_zero_denominator() -> None:
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_bool_is_refused(value: bool) -> None:
+def test_bool_is_refused(*, value: bool) -> None:
     """Given a bool real argument, when dispatched, then it is refused."""
     with pytest.raises(TypeError):
         orbit.stumpff_c2(value)

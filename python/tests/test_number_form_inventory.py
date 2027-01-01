@@ -31,7 +31,7 @@ def split(text: str) -> list[str]:
     return [*parts, text[start:].strip()] if text else []
 
 
-def value(text: str, convert: Callable[[Fraction], Any]) -> object:
+def value(text: str, convert: Callable[[Fraction], Any]) -> Any:
     """Read only the literal and arithmetic grammar of the indexed Rust examples."""
     text = text.replace("_f64", "").replace("_", "").replace("&", "").strip()
     if "::" in text:

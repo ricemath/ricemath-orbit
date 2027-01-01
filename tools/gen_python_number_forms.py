@@ -77,7 +77,8 @@ __version__: str""",
             continue
         for suffix, real in (("_ratio", "int | Fraction"), ("_i64", "int")):
             params = ", ".join(
-                f"{a.arg}: {real if i in row['reals'] else ast.unparse(a.annotation or ast.Name(id='object'))}"
+                f"{a.arg}: "
+                f"{real if i in row['reals'] else ast.unparse(a.annotation or ast.Name(id='object'))}"
                 for i, a in enumerate(original.args.args)
             )
             output = "Fraction" if row["ratio"] == "exact" else original_result
@@ -103,7 +104,10 @@ def single_stubs(tree: ast.Module, rows: dict[str, dict]) -> str:
             for n in ast.parse((ROOT / "python/typing/base.pyi").read_text()).body
             if isinstance(n, ast.FunctionDef) and n.name == name
         )
-        params = ", ".join(f"{a.arg}: {ast.unparse(a.annotation or ast.Name(id='object'))}" for a in original.args.args)
+        params = ", ".join(
+            f"{a.arg}: {ast.unparse(a.annotation or ast.Name(id='object'))}"
+            for a in original.args.args
+        )
         assert original.returns is not None
         tree.body[i] = ast.parse(
             f"def {name}_f32({params}) -> {ast.unparse(original.returns)}: ..."
