@@ -58,6 +58,7 @@ test('the first Node example prints the output of its comments', () => {
   const dir = mkdtempSync(join(tmpdir(), 'orbit-readme-'));
   try {
     copyFileSync(join(root, 'wasm', 'js', 'orbit.js'), join(dir, 'orbit.js'));
+    copyFileSync(join(root, 'wasm', 'js', 'number-forms.js'), join(dir, 'number-forms.js'));
     copyFileSync(wasmPath(), join(dir, 'orbit.wasm'));
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}\n');
     writeFileSync(join(dir, 'example.mjs'), code.join('\n').replace("'@ricemath/orbit'", "'./orbit.js'") + '\n');

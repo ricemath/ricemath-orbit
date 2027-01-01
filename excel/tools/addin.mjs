@@ -160,6 +160,7 @@ function build(output) {
   };
   for (const path of [
     "wasm/js/orbit.js",
+    "wasm/js/number-forms.js",
     "wasm/js/package.json",
     "excel/src/functions.html",
     "excel/generated/functions.json",
