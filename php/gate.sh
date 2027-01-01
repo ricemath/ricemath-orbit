@@ -2,7 +2,7 @@
 # PHP package: generated files are current, C library builds, tests and the page example run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 php -r 'if (PHP_VERSION_ID < 80200) { fwrite(STDERR, "PHP is older than 8.2: " . PHP_VERSION . "\n"); exit(1); }'
 php -r 'if (!extension_loaded("ffi")) { fwrite(STDERR, "the PHP extension ffi is not loaded\n"); exit(1); }'
 python3 -I tools/gen_php.py --check
