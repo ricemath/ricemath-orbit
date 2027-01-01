@@ -91,7 +91,6 @@ parabolic_mean_from_true_f32_u
 parabolic_mean_from_true_propagate
 parabolic_mean_from_true_propagate_f32
 parabolic_mean_from_true_u
-parse_tle
 phasing_f32_u
 phasing_propagate
 phasing_propagate_f32
@@ -112,7 +111,6 @@ rendezvous_phase_angle_f32_u
 rendezvous_phase_angle_propagate
 rendezvous_phase_angle_propagate_f32
 rendezvous_phase_angle_u
-sgp4_init
 sgp4_propagate
 speed_at_true_f32_u
 speed_at_true_propagate
@@ -138,7 +136,6 @@ time_of_flight_f32_u
 time_of_flight_propagate
 time_of_flight_propagate_f32
 time_of_flight_u
-tle_checksum
 true_at_radius_f32_u
 true_at_radius_propagate
 true_at_radius_propagate_f32
