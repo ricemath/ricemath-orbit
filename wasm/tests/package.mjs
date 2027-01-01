@@ -16,7 +16,7 @@ const run = (cmd, args, cwd = root) =>
   execFileSync(cmd, args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit'] });
 const pkg = JSON.parse(readFileSync(join(js, 'package.json'), 'utf8'));
 const files = ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'orbit.d.ts', 'orbit.js',
-  'orbit.wasm', 'package.json'];
+  'number-forms.js', 'number-forms.d.ts', 'orbit.wasm', 'package.json'].sort();
 
 const buffer = new ArrayBuffer(8), view = new DataView(buffer);
 const fromBits = hex => { view.setBigUint64(0, BigInt(`0x${hex}`), true); return view.getFloat64(0, true); };

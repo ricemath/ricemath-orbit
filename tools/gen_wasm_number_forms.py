@@ -66,7 +66,12 @@ def outputs():
             declarations.append(f"  {member}{suffix}({', '.join(params)}): {returns};\n")
         raw = row["example"]
         if not raw and row["f32"] != "-":
-            raw = {"add": "[1, 2, 3], [3, 2, 1]", "sub": "[1, 2, 3], [3, 2, 1]", "dot": "[1, 2, 3], [3, 2, 1]", "cross": "[1, 2, 3], [3, 2, 1]", "norm": "[1, 2, 3]"}[row["function"]]
+            if row["function"] == "classical_to_equinoctial":
+                raw = "Classical { p: 7000.0, e: 0.1, i: 0.5, raan: 0.3, argp: 0.2, nu: 0.4 }"
+            elif row["function"] == "equinoctial_to_classical":
+                raw = "Equinoctial { p: 7000.0, f: 0.1, g: 0.0, h: 0.1, k: 0.0, l: 0.4 }"
+            else:
+                raw = "[1, 2, 3]" + ("" if row["function"] == "norm" else ", [4, 5, 6]")
         if modes:
             examples.append(f"  [{json.dumps(member)}, [{example(raw)}]],\n")
     declarations.append("}\n")

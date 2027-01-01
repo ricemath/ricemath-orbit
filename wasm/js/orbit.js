@@ -1,3 +1,5 @@
+import { install as installNumberForms } from './number-forms.js';
+
 /** Status kinds shared with the C ABI; argument positions are encoded in status / 256. */
 export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
   NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
@@ -360,6 +362,12 @@ export async function load(given) {
       call("sgp4_free", [handleOf(model)]);
       live.delete(/** @type {object} */ (model));
     };
+    installNumberForms(members, (name, args, shape, single) => {
+      const entry = table.find(row => row[1] === name);
+      if (!entry) throw bad(`unknown function: ${name}`);
+      const flat = entry[2].split(' ').flatMap((field, n) => flatten(args[n], field.split(':')[1]));
+      return result([...call(name, flat, single ? exports.rm_orbit_wasm_call_f32 : exports.rm_orbit_wasm_call)], shape);
+    }, shapes);
     return /** @type {import('./orbit.js').Functions} */ (Object.freeze({ call, ...members }));
   };
   return { version, exports, functionNames,
