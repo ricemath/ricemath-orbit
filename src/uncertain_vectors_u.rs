@@ -363,7 +363,7 @@ pub fn lambert_parabolic_time_u(
 /// Same elementary vector identity as [`add`]; no additional source text was read.
 ///
 /// # Errors
-/// A value or standard deviation is not finite. 
+/// A value or standard deviation is not finite.
 ///
 /// # Examples
 /// ```
@@ -380,7 +380,10 @@ pub fn lambert_parabolic_time_u(
 /// # References
 /// - Method: `docs/methods/vector.md#add_u`.
 /// - Status: complete.
-pub fn add_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<f64>; 3], UncertainError> {
+pub fn add_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError> {
     let value = add(a.map(|p| p.value()), b.map(|p| p.value()));
     let spread = core::array::from_fn(|i| {
         let sa = a.get(i).map_or(0.0, |p| p.std_dev());
@@ -404,7 +407,7 @@ pub fn add_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<
 /// Same elementary vector identity as [`sub`]; no additional source text was read.
 ///
 /// # Errors
-/// A value or standard deviation is not finite. 
+/// A value or standard deviation is not finite.
 ///
 /// # Examples
 /// ```
@@ -421,7 +424,10 @@ pub fn add_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<
 /// # References
 /// - Method: `docs/methods/vector.md#sub_u`.
 /// - Status: complete.
-pub fn sub_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<f64>; 3], UncertainError> {
+pub fn sub_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError> {
     let value = sub(a.map(|p| p.value()), b.map(|p| p.value()));
     let spread = core::array::from_fn(|i| {
         let sa = a.get(i).map_or(0.0, |p| p.std_dev());
@@ -445,7 +451,7 @@ pub fn sub_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<
 /// Same elementary vector identity as [`dot`]; no additional source text was read.
 ///
 /// # Errors
-/// A value or standard deviation is not finite. 
+/// A value or standard deviation is not finite.
 ///
 /// # Examples
 /// ```
@@ -462,7 +468,10 @@ pub fn sub_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<
 /// # References
 /// - Method: `docs/methods/vector.md#dot_u`.
 /// - Status: complete.
-pub fn dot_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<Uncertain<f64>, UncertainError> {
+pub fn dot_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<Uncertain<f64>, UncertainError> {
     let value = dot(a.map(|p| p.value()), b.map(|p| p.value()));
     let mut spread = 0.0;
     for (ai, bi) in a.iter().zip(b) {
@@ -487,7 +496,7 @@ pub fn dot_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<Uncertain<f
 /// Same elementary vector identity as [`cross`]; no additional source text was read.
 ///
 /// # Errors
-/// A value or standard deviation is not finite. 
+/// A value or standard deviation is not finite.
 ///
 /// # Examples
 /// ```
@@ -504,7 +513,10 @@ pub fn dot_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<Uncertain<f
 /// # References
 /// - Method: `docs/methods/vector.md#cross_u`.
 /// - Status: complete.
-pub fn cross_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertain<f64>; 3], UncertainError> {
+pub fn cross_u(
+    a: [Measured<f64>; 3],
+    b: [Measured<f64>; 3],
+) -> Result<[Uncertain<f64>; 3], UncertainError> {
     let value = cross(a.map(|p| p.value()), b.map(|p| p.value()));
     let [ax, ay, az] = a;
     let [bx, by, bz] = b;
@@ -514,7 +526,11 @@ pub fn cross_u(a: [Measured<f64>; 3], b: [Measured<f64>; 3]) -> Result<[Uncertai
             libm::hypot(ak.value() * bj.std_dev(), aj.value() * bk.std_dev()),
         )
     };
-    let spread = [component(ay, az, by, bz), component(az, ax, bz, bx), component(ax, ay, bx, by)];
+    let spread = [
+        component(ay, az, by, bz),
+        component(az, ax, bz, bx),
+        component(ax, ay, bx, by),
+    ];
     finite_vector(value, spread)
 }
 
@@ -572,11 +588,13 @@ fn vector_unavailable() -> UncertainError {
 }
 
 /// Check all components before returning marginal uncertainties.
-fn finite_vector<const N: usize>(value: [f64; N], spread: [f64; N]) -> Result<[Uncertain<f64>; N], UncertainError> {
+fn finite_vector<const N: usize>(
+    value: [f64; N],
+    spread: [f64; N],
+) -> Result<[Uncertain<f64>; N], UncertainError> {
     if value.iter().chain(spread.iter()).all(|v| v.is_finite()) {
         Ok(join(value, spread, None))
     } else {
         Err(vector_unavailable())
     }
 }
-
