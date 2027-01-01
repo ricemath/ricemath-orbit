@@ -1,3 +1,6 @@
+import type { NumberForms } from './number-forms.js';
+export type { Ratio, RatioInput, RatioShape } from './number-forms.js';
+
 /** All vectors and records returned by the wrapper are frozen copies. */
 export type Vector = readonly [number, number, number];
 export type State = Readonly<{ r: Vector; v: Vector }>;
@@ -50,7 +53,7 @@ export type Tle = Readonly<{ satnum: number; classification: string; designator:
 /** Position r (km) and velocity v (km/s) in the TEME frame. */
 export type Sgp4Vectors = Readonly<{ r: readonly number[]; v: readonly number[] }>;
 export type Sgp4Model = Readonly<{ handle: number }>;
-export interface Functions {
+export interface Functions extends NumberForms {
   tleChecksum(line: string): number;
   parseTle(line1: string, line2: string): Tle;
   sgp4Init(line1: string, line2: string, gravity?: number): Sgp4Model;
