@@ -103,7 +103,7 @@ def single_stubs(tree: ast.Module, rows: dict[str, dict]) -> str:
     return BANNER + ast.unparse(ast.fix_missing_locations(tree)) + "\n"
 
 
-def formatted(name: str, content: str) -> str:
+def formatted(content: str) -> str:
     """Format generated Python deterministically with the repository's existing lint tool."""
     formatted_source = subprocess.run(
         [
@@ -122,6 +122,8 @@ def formatted(name: str, content: str) -> str:
         capture_output=True,
         check=True,
     ).stdout
+    if content.startswith(BANNER + '"""'):
+        return formatted_source
     fixed = subprocess.run(
         [
             "/usr/bin/env",
@@ -182,7 +184,7 @@ def main() -> None:
         "python/pyrmathorbit/_number_forms_generated.py": metadata,
         "python/pyrmathorbit/__init__.pyi": stubs(rows),
     }
-    files = {name: formatted(name, content) for name, content in files.items()}
+    files = {name: formatted(content) for name, content in files.items()}
     page = ROOT / "python/README.md"
     current = page.read_text()
     before, rest = current.split("## Number types\n", 1)
