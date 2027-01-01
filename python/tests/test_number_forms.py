@@ -32,3 +32,44 @@ def test_bool_is_refused(value: bool) -> None:
     """Given a bool real argument, when dispatched, then it is refused."""
     with pytest.raises(TypeError):
         orbit.stumpff_c2(value)
+
+
+def test_fraction_mixed_with_float_and_single() -> None:
+    """Given a float beside exact inputs, when called, then the plain result is used."""
+    assert type(orbit.constant_acceleration_time(Fraction(3), 2.0)) is float
+    assert orbit.constant_acceleration_time(Fraction(3), 2.0) == 1.5
+    numpy = pytest.importorskip('numpy')
+    result = orbit.stumpff_c2(numpy.float32(0))
+    assert result == orbit.stumpff_c2_f32(0.0)
+    with pytest.raises(ValueError):
+        orbit.constant_acceleration_time_f32(3.5e38, 1.0)
+    with pytest.raises(ValueError):
+        orbit.constant_acceleration_time(numpy.float32(3e38), numpy.float32(0.5))
+
+
+def test_signed_storage_and_explicit_names() -> None:
+    """Given oversized exact integers, when bound, then ctypes cannot wrap them."""
+    for value in (2**63, -(2**63) - 1, Fraction(1, 2**63)):
+        with pytest.raises(ValueError):
+            orbit.constant_acceleration_time_ratio(value, 1)
+    with pytest.raises(ValueError):
+        orbit.constant_acceleration_time_i64(2**64, 1)
+    with pytest.raises(TypeError):
+        orbit.constant_acceleration_time_i64(True, 1)
+    assert orbit.constant_acceleration_time_i64(3, 2) == Fraction(3, 2)
+
+
+def test_numpy_is_not_imported() -> None:
+    """Given a fresh interpreter, when imported and called, then NumPy stays unloaded."""
+    import os
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [sys.executable, '-c',
+         'import sys; import pyrmathorbit as o; '
+         'assert "numpy" not in sys.modules; '
+         'assert o.constant_acceleration_time(3, 2).numerator == 3; '
+         'assert "numpy" not in sys.modules'],
+        env=os.environ.copy(), check=True, timeout=10,
+    )
