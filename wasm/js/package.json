@@ -6,7 +6,7 @@
   "main": "./orbit.js",
   "types": "./orbit.d.ts",
   "exports": { ".": { "types": "./orbit.d.ts", "import": "./orbit.js" } },
-  "files": ["orbit.js", "orbit.d.ts", "orbit.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["orbit.js", "orbit.d.ts", "number-forms.js", "number-forms.d.ts", "orbit.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
