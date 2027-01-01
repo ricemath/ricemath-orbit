@@ -150,6 +150,9 @@ def self_test() -> None:
         '"\n#[cfg(test)]\n"; 1.0',
         "// cited: fake 0.1\n1.0",
         "1.0 /* 0.1 */ + 0.5",
+        "0.125_0f64 + 1E+3 + 1.25e-1 + 0.0000",
+        '"escaped \\" 0.1";',
+        "// cited-begin: source\n// exact-ok-begin: table\n0.1\n// exact-ok-end\n0.2",
     ]
     fails = [
         "0.3333333333333333",
@@ -177,6 +180,12 @@ def self_test() -> None:
         "/* comment */ 0.1",
         '"escaped \\" 0.1"; 0.1',
         "fn f<'a>(x: &'a f64) { 0.1; }",
+        "/*\n#[cfg(test)]\n*/\n0.1",
+        '"\n#[cfg(test)]\n"; 0.1',
+        'r#"\n#[cfg(test)]\n"#; 0.1',
+        "0.1; /* cited: source */",
+        "1e-7f64",
+        "// cited-begin: source\n0.2\n// cited-end\n1.0\n0.3",
     ]
     for text in passes:
         assert not check_text(text, "case.rs"), text
