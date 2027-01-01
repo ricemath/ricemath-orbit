@@ -25,7 +25,6 @@ cr3bp_angular_rate
 cr3bp_angular_rate_f32
 cr3bp_from_si
 cr3bp_from_si_f32
-cr3bp_mass_ratio
 cr3bp_mass_ratio_f32
 cr3bp_time_from_si
 cr3bp_time_from_si_f32

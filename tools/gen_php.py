@@ -358,14 +358,21 @@ def replace_between(text: str, marks: tuple[str, str], new: str) -> str:
 def outputs() -> dict[str, str]:
     """Return the text of each generated file, by path."""
     text = read_headers()
-    types, funcs = parse_types(text), parse_functions(text)
+    types, all_funcs = parse_types(text), parse_functions(text)
+    types.pop("rm_ratio", None)
+    funcs = [f for f in all_funcs
+             if not f.name.endswith(("_ratio", "_i64"))
+             or f.name == "rm_orbit_cr3bp_mass_ratio"]
     page = (ROOT / "php/README.md").read_text()
     page = replace_between(page, TABLE_MARKS, table(funcs))
     page = replace_between(page, SECTION_MARKS, sections(funcs))
     return {"php/src/declarations.h": declarations(text),
             "php/src/Types.php": php_types(types),
             "php/src/Orbit.php": php_orbit(funcs),
-            "php/not-in-this-package.tsv": skipped(funcs),
+            "php/not-in-this-package.tsv": skipped(funcs) + "".join(
+                f"{f.name}\tthe forms of this language come with its own task\n"
+                for f in all_funcs if f.name.endswith(("_ratio", "_i64"))
+                and f.name != "rm_orbit_cr3bp_mass_ratio"),
             "php/README.md": page}
 
 

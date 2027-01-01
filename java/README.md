@@ -1426,6 +1426,107 @@ Java has no release yet. The first release will hold each function above, with a
 
 More: [the Java files in the repository](https://github.com/ricemath/ricemath-orbit/tree/main/java).
 
+Number-form exclusions:
+
+- `rm_orbit_true_from_eccentric_ratio`: the forms of this language come with its own task.
+- `rm_orbit_true_from_eccentric_i64`: the forms of this language come with its own task.
+- `rm_orbit_eccentric_from_true_ratio`: the forms of this language come with its own task.
+- `rm_orbit_eccentric_from_true_i64`: the forms of this language come with its own task.
+- `rm_orbit_mean_from_eccentric_ratio`: the forms of this language come with its own task.
+- `rm_orbit_mean_from_eccentric_i64`: the forms of this language come with its own task.
+- `rm_orbit_true_from_hyperbolic_ratio`: the forms of this language come with its own task.
+- `rm_orbit_true_from_hyperbolic_i64`: the forms of this language come with its own task.
+- `rm_orbit_hyperbolic_from_true_ratio`: the forms of this language come with its own task.
+- `rm_orbit_hyperbolic_from_true_i64`: the forms of this language come with its own task.
+- `rm_orbit_mean_from_hyperbolic_ratio`: the forms of this language come with its own task.
+- `rm_orbit_mean_from_hyperbolic_i64`: the forms of this language come with its own task.
+- `rm_orbit_flight_path_angle_ratio`: the forms of this language come with its own task.
+- `rm_orbit_flight_path_angle_i64`: the forms of this language come with its own task.
+- `rm_orbit_radius_at_true_ratio`: the forms of this language come with its own task.
+- `rm_orbit_radius_at_true_i64`: the forms of this language come with its own task.
+- `rm_orbit_speed_at_true_ratio`: the forms of this language come with its own task.
+- `rm_orbit_speed_at_true_i64`: the forms of this language come with its own task.
+- `rm_orbit_true_at_radius_ratio`: the forms of this language come with its own task.
+- `rm_orbit_true_at_radius_i64`: the forms of this language come with its own task.
+- `rm_orbit_mean_longitude_from_true_ratio`: the forms of this language come with its own task.
+- `rm_orbit_mean_longitude_from_true_i64`: the forms of this language come with its own task.
+- `rm_orbit_eccentric_longitude_from_mean_ratio`: the forms of this language come with its own task.
+- `rm_orbit_eccentric_longitude_from_mean_i64`: the forms of this language come with its own task.
+- `rm_orbit_true_longitude_from_mean_ratio`: the forms of this language come with its own task.
+- `rm_orbit_true_longitude_from_mean_i64`: the forms of this language come with its own task.
+- `rm_orbit_j2_rates_ratio`: the forms of this language come with its own task.
+- `rm_orbit_j2_rates_i64`: the forms of this language come with its own task.
+- `rm_orbit_sun_synchronous_inclination_ratio`: the forms of this language come with its own task.
+- `rm_orbit_sun_synchronous_inclination_i64`: the forms of this language come with its own task.
+- `rm_orbit_nodal_period_ratio`: the forms of this language come with its own task.
+- `rm_orbit_nodal_period_i64`: the forms of this language come with its own task.
+- `rm_orbit_apsidal_period_ratio`: the forms of this language come with its own task.
+- `rm_orbit_apsidal_period_i64`: the forms of this language come with its own task.
+- `rm_orbit_sun_synchronous_semi_major_axis_ratio`: the forms of this language come with its own task.
+- `rm_orbit_sun_synchronous_semi_major_axis_i64`: the forms of this language come with its own task.
+- `rm_orbit_eccentric_from_mean_ratio`: the forms of this language come with its own task.
+- `rm_orbit_eccentric_from_mean_i64`: the forms of this language come with its own task.
+- `rm_orbit_hyperbolic_from_mean_ratio`: the forms of this language come with its own task.
+- `rm_orbit_hyperbolic_from_mean_i64`: the forms of this language come with its own task.
+- `rm_orbit_true_from_parabolic_mean_ratio`: the forms of this language come with its own task.
+- `rm_orbit_true_from_parabolic_mean_i64`: the forms of this language come with its own task.
+- `rm_orbit_parabolic_mean_from_true_ratio`: the forms of this language come with its own task.
+- `rm_orbit_parabolic_mean_from_true_i64`: the forms of this language come with its own task.
+- `rm_orbit_true_from_mean_ratio`: the forms of this language come with its own task.
+- `rm_orbit_true_from_mean_i64`: the forms of this language come with its own task.
+- `rm_orbit_time_of_flight_ratio`: the forms of this language come with its own task.
+- `rm_orbit_time_of_flight_i64`: the forms of this language come with its own task.
+- `rm_orbit_true_at_time_ratio`: the forms of this language come with its own task.
+- `rm_orbit_true_at_time_i64`: the forms of this language come with its own task.
+- `rm_orbit_edelbaum_delta_v_ratio`: the forms of this language come with its own task.
+- `rm_orbit_edelbaum_delta_v_i64`: the forms of this language come with its own task.
+- `rm_orbit_edelbaum_start_yaw_ratio`: the forms of this language come with its own task.
+- `rm_orbit_edelbaum_start_yaw_i64`: the forms of this language come with its own task.
+- `rm_orbit_constant_acceleration_time_ratio`: the forms of this language come with its own task.
+- `rm_orbit_constant_acceleration_time_i64`: the forms of this language come with its own task.
+- `rm_orbit_oberth_excess_speed_ratio`: the forms of this language come with its own task.
+- `rm_orbit_oberth_excess_speed_i64`: the forms of this language come with its own task.
+- `rm_orbit_ground_track_shift_ratio`: the forms of this language come with its own task.
+- `rm_orbit_ground_track_shift_i64`: the forms of this language come with its own task.
+- `rm_orbit_repeat_ground_track_semi_major_axis_ratio`: the forms of this language come with its own task.
+- `rm_orbit_repeat_ground_track_semi_major_axis_i64`: the forms of this language come with its own task.
+- `rm_orbit_hohmann_ratio`: the forms of this language come with its own task.
+- `rm_orbit_hohmann_i64`: the forms of this language come with its own task.
+- `rm_orbit_bielliptic_ratio`: the forms of this language come with its own task.
+- `rm_orbit_bielliptic_i64`: the forms of this language come with its own task.
+- `rm_orbit_plane_change_ratio`: the forms of this language come with its own task.
+- `rm_orbit_plane_change_i64`: the forms of this language come with its own task.
+- `rm_orbit_combined_plane_change_ratio`: the forms of this language come with its own task.
+- `rm_orbit_combined_plane_change_i64`: the forms of this language come with its own task.
+- `rm_orbit_departure_delta_v_ratio`: the forms of this language come with its own task.
+- `rm_orbit_departure_delta_v_i64`: the forms of this language come with its own task.
+- `rm_orbit_phasing_ratio`: the forms of this language come with its own task.
+- `rm_orbit_phasing_i64`: the forms of this language come with its own task.
+- `rm_orbit_rendezvous_phase_angle_ratio`: the forms of this language come with its own task.
+- `rm_orbit_rendezvous_phase_angle_i64`: the forms of this language come with its own task.
+- `rm_orbit_universal_anomaly_ratio`: the forms of this language come with its own task.
+- `rm_orbit_universal_anomaly_i64`: the forms of this language come with its own task.
+- `rm_orbit_cw_state_transition_ratio`: the forms of this language come with its own task.
+- `rm_orbit_cw_state_transition_i64`: the forms of this language come with its own task.
+- `rm_orbit_hill_drift_per_orbit_ratio`: the forms of this language come with its own task.
+- `rm_orbit_hill_drift_per_orbit_i64`: the forms of this language come with its own task.
+- `rm_orbit_hill_drift_rate_ratio`: the forms of this language come with its own task.
+- `rm_orbit_hill_drift_rate_i64`: the forms of this language come with its own task.
+- `rm_orbit_stumpff_c2_ratio`: the forms of this language come with its own task.
+- `rm_orbit_stumpff_c2_i64`: the forms of this language come with its own task.
+- `rm_orbit_stumpff_c3_ratio`: the forms of this language come with its own task.
+- `rm_orbit_stumpff_c3_i64`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_mass_ratio_ratio`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_mass_ratio_i64`: the forms of this language come with its own task.
+- `rm_orbit_lagrange_points_ratio`: the forms of this language come with its own task.
+- `rm_orbit_lagrange_points_i64`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_angular_rate_ratio`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_angular_rate_i64`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_time_to_si_ratio`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_time_to_si_i64`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_time_from_si_ratio`: the forms of this language come with its own task.
+- `rm_orbit_cr3bp_time_from_si_i64`: the forms of this language come with its own task.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
