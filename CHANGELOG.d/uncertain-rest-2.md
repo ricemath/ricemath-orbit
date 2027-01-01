@@ -1,0 +1,1 @@
+- Add `add_u`, `sub_u`, `dot_u`, `cross_u` and `norm_u` for independent measured vector components, with analytic first-order standard deviations.
