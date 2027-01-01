@@ -7,7 +7,6 @@ technical reason. The tool `tools/check_language_functions.py` checks the table 
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 
 The f64 caller-buffer batch contract is exposed in Rust, C and Python. Other
 bindings retain their scalar calls; these four table wrappers are outside their
@@ -63,7 +62,6 @@ current API scope.
 | excel-xll | true_from_mean_batch | Caller-buffer table API is scoped to Rust, C and Python; use scalar calls in this binding. |
 | excel-xll | stumpff_c2_batch | Caller-buffer table API is scoped to Rust, C and Python; use scalar calls in this binding. |
 | excel-xll | cr3bp_angular_rate_batch | Caller-buffer table API is scoped to Rust, C and Python; use scalar calls in this binding. |
-=======
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
@@ -88,4 +86,3 @@ current API scope.
 | excel | *_i64 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
->>>>>>> 8127b7ac3c3cdbae680d6a1572772c4dcb68a92d
