@@ -274,7 +274,6 @@ process.exitCode = Number(bad.length !== 0);
 }
 
 #[test]
-<<<<<<< HEAD
 fn given_batch_calls_when_benchmark_page_is_read_then_each_has_a_simd_reason() {
     let page = include_str!("../docs/benchmarks.md");
     let source = include_str!("../src/batch.rs");
@@ -300,7 +299,9 @@ fn given_batch_calls_when_benchmark_page_is_read_then_each_has_a_simd_reason() {
             .unwrap_or_else(|| panic!("{name}: needs a SIMD decision"));
         assert!(!reason.trim().is_empty(), "{name}: needs a SIMD reason");
     }
-=======
+}
+
+#[test]
 fn given_requested_uncertainty_scope_when_checked_then_each_has_a_form_or_reason() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let groups = [
@@ -349,5 +350,4 @@ fn given_requested_uncertainty_scope_when_checked_then_each_has_a_form_or_reason
         }
     }
     assert_eq!(count, 33);
->>>>>>> origin/dev-001
 }
