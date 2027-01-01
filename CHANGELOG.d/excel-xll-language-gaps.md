@@ -1,0 +1,1 @@
+- Excel XLL: add CR3BP state, time, acceleration and Lagrange point functions, covariance and state transition matrices, and version text; replay the generated three-body reference data and document the opaque SGP4 model restriction.
