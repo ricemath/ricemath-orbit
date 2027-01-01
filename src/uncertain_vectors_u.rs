@@ -47,6 +47,9 @@ fn join<const M: usize>(
 /// None in practice; the type keeps the shape of the other `_u` forms.
 ///
 /// # Usage
+/// Pass independent measured inputs in the units of the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -85,6 +88,9 @@ pub fn scale_u(
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
 ///
 /// # Usage
+/// Pass independent measured inputs in the units of the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -131,6 +137,9 @@ pub fn jacobi_constant_u(
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
 ///
 /// # Usage
+/// Pass independent measured inputs in the units of the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -209,6 +218,9 @@ fn relative_pair(
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
 ///
 /// # Usage
+/// Pass independent measured inputs in the units of the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -248,6 +260,9 @@ pub fn cw_propagate_u(
 /// Those of the plain function; no value where a slope is not finite or is different on the two sides.
 ///
 /// # Usage
+/// Pass independent measured inputs in the units of the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_orbit::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
@@ -281,6 +296,9 @@ pub fn cw_two_impulse_u(
 /// [`lambert_parabolic_time`] for measured endpoints and gravity. Use it to estimate transfer-time uncertainty.
 ///
 /// Independent inputs use checked central differences. The value is the plain result, bit for bit.
+///
+/// # Usage
+/// Pass measured endpoint components and gravity, and choose the transfer direction.
 ///
 /// # Errors
 /// Returns the plain error, or an error when a varied input has no single finite slope.
