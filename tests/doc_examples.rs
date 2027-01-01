@@ -2221,3 +2221,324 @@ fn worked_examples_printed_results_match_page() -> Result<(), Box<dyn core::erro
     assert_eq!(python_examples, 3, "expected all Python examples to run");
     Ok(())
 }
+
+#[test]
+fn readme_example_edelbaum_delta_v_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::edelbaum_delta_v_u(
+        m(7.0, 0.01),
+        m(7.0, 0.01),
+        m(0.1, 0.0005),
+    )
+    .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `edelbaum_delta_v_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_edelbaum_start_yaw_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::edelbaum_start_yaw_u(
+        m(7.0, 0.01),
+        m(7.0, 0.01),
+        m(0.1, 0.0005),
+    )
+    .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `edelbaum_start_yaw_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_constant_acceleration_time_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::constant_acceleration_time_u(
+        m(3.0, 0.01),
+        m(1.0e-3, 0.000_003),
+    )
+    .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `constant_acceleration_time_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_oberth_excess_speed_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::oberth_excess_speed_u(
+        m(1.0, 0.002),
+        m(1.0, 0.002),
+        m(7000.0, 7.0),
+        m(398_600.441_8, 0.4),
+    )
+    .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `oberth_excess_speed_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_ground_track_shift_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::ground_track_shift_u(
+        m(5400.0, 10.0),
+        m(7.292_115_9e-5, 1.0e-7),
+    )
+    .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `ground_track_shift_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_repeat_ground_track_semi_major_axis_u() -> Result<(), Box<dyn core::error::Error>>
+{
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::repeat_ground_track_semi_major_axis_u(
+        15,
+        1,
+        m(7.292_115_9e-5, 1.0e-8),
+        m(398_600.441_8, 0.4),
+    )
+    .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `repeat_ground_track_semi_major_axis_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hill_drift_per_orbit_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::hill_drift_per_orbit_u(m(1.0, 0.003)).unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hill_drift_per_orbit_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_hill_drift_rate_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = ricemath_orbit::uncertain_rest::hill_drift_rate_u(m(0.001, 0.000_003), m(10.0, 0.03))
+        .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `hill_drift_rate_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_mass_ratio_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r =
+        ricemath_orbit::uncertain_rest::cr3bp_mass_ratio_u(m(81.0, 0.2), m(1.0, 0.003)).unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_mass_ratio_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_angular_rate_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r =
+        ricemath_orbit::uncertain_rest::cr3bp_angular_rate_u(m(4.0e14, 1.0e12), m(3.84e8, 1.0e6))
+            .unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_angular_rate_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_time_to_si_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r =
+        ricemath_orbit::uncertain_rest::cr3bp_time_to_si_u(m(2.0, 0.005), m(0.5, 0.001)).unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_time_to_si_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_time_from_si_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r =
+        ricemath_orbit::uncertain_rest::cr3bp_time_from_si_u(m(4.0, 0.01), m(0.5, 0.001)).unwrap();
+    assert!(r.std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_time_from_si_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_scale_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let a = [m(0.0, 0.0), m(7.5, 0.01), m(-0.5, 0.01)];
+    let r = ricemath_orbit::uncertain_vectors::scale_u(m(10.0, 0.1), a).unwrap();
+    assert!(r[1].std_dev > 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `scale_u`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_jacobi_constant_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = [m(0.5, 0.001), m(0.1, 0.001), m(0.0, 0.0)];
+    let v = [m(0.0, 0.001), m(0.5, 0.001), m(0.0, 0.0)];
+    let c = ricemath_orbit::uncertain_vectors::jacobi_constant_u(r, v, m(0.01215, 1e-5)).unwrap();
+    assert!(c.std_dev > 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `jacobi_constant_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cr3bp_acceleration_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r = [m(0.5, 0.001), m(0.1, 0.001), m(0.0, 0.0)];
+    let v = [m(0.0, 0.001), m(0.5, 0.001), m(0.0, 0.0)];
+    let a =
+        ricemath_orbit::uncertain_vectors::cr3bp_acceleration_u(r, v, m(0.01215, 1e-5)).unwrap();
+    assert!(a[0].std_dev > 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `cr3bp_acceleration_u`\n")?
+    );
+    Ok(())
+}
+
+#[test]
+fn readme_example_cw_propagate_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r0 = [m(100.0, 0.1), m(-250.0, 0.1), m(40.0, 0.1)];
+    let v0 = [m(0.2, 0.001), m(-0.1, 0.001), m(0.05, 0.001)];
+    let s =
+        ricemath_orbit::uncertain_vectors::cw_propagate_u(r0, v0, m(0.00113, 1e-6), m(1700.0, 1.0))
+            .unwrap();
+    assert!(s[0].std_dev > 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `cw_propagate_u`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_cw_two_impulse_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::uncertain::Measured;
+    let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+    let r0 = [m(100.0, 0.1), m(0.0, 0.1), m(0.0, 0.0)];
+    let v0 = [m(0.0, 0.001), m(0.0, 0.001), m(0.0, 0.0)];
+    let s = ricemath_orbit::uncertain_vectors::cw_two_impulse_u(
+        r0,
+        v0,
+        m(0.0011, 1e-6),
+        m(2000.0, 1.0),
+    )
+    .unwrap();
+    assert!(s[0].std_dev >= 0.0);
+    println!("ok");
+    assert_eq!(take_out(), readme_output_after("### `cw_two_impulse_u`\n")?);
+    Ok(())
+}
+
+#[test]
+fn readme_example_lambert_parabolic_time_u() -> Result<(), Box<dyn core::error::Error>> {
+    // Given measured inputs, when the README example runs, then its printed result matches.
+    use ricemath_orbit::{
+        Direction, uncertain::Measured, uncertain_vectors::lambert_parabolic_time_u,
+    };
+    let m = |v, s| Measured::new(v, s).unwrap();
+    let r1 = [m(7000.0, 7.0), m(0.0, 0.0), m(0.0, 0.0)];
+    let r2 = [m(0.0, 0.0), m(7000.0, 7.0), m(0.0, 0.0)];
+    let time =
+        lambert_parabolic_time_u(r1, r2, m(398_600.441_8, 400.0), Direction::Prograde).unwrap();
+    assert!(time.std_dev > 0.0);
+    println!("ok");
+    assert_eq!(
+        take_out(),
+        readme_output_after("### `lambert_parabolic_time_u`\n")?
+    );
+    Ok(())
+}
