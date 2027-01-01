@@ -3,6 +3,7 @@
 import ast
 import csv
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -65,7 +66,7 @@ __version__: str""",
                 if i in row["reals"]:
                     annotation = ast.unparse(arg.annotation)
                     arg.annotation = ast.parse(
-                        annotation.replace("float", "float | int | Fraction | Float32"), mode="eval"
+                        annotation.replace("float", "float | Fraction | Float32"), mode="eval"
                     ).body
             if row["ratio"] == "exact":
                 node.returns = ast.parse(original_result + " | Fraction", mode="eval").body
@@ -79,7 +80,12 @@ __version__: str""",
                     added.append(
                         ast.parse(f"def {node.name}{suffix}({params}) -> {output}: ...").body[0]
                     )
-    # Explicit single functions always return their native floating-point result.
+    tree.body += added
+    return single_stubs(tree, rows)
+
+
+def single_stubs(tree: ast.Module, rows: dict[str, dict]) -> str:
+    """Replace single-precision aliases with their unchanged float signatures."""
     for i, node in enumerate(tree.body):
         if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Name):
             continue
@@ -95,37 +101,71 @@ __version__: str""",
         tree.body[i] = ast.parse(
             f"def {name}_f32({params}) -> {ast.unparse(original.returns)}: ..."
         ).body[0]
-    tree.body += added
     return BANNER + ast.unparse(ast.fix_missing_locations(tree)) + "\n"
+
+
+def formatted(name: str, content: str) -> str:
+    """Format generated Python deterministically with the repository's existing lint tool."""
+    ruff = shutil.which("ruff")
+    if not ruff:
+        raise SystemExit("ruff is required to format generated Python")
+    fixed = subprocess.run(
+        [
+            ruff,
+            "check",
+            "--fix",
+            "--config",
+            str(ROOT / "tools/lint/ruff.toml"),
+            "--stdin-filename",
+            name,
+            "-",
+        ],
+        input=content,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
+    return subprocess.run(
+        [
+            ruff,
+            "format",
+            "--config",
+            str(ROOT / "tools/lint/ruff.toml"),
+            "--stdin-filename",
+            name,
+            "-",
+        ],
+        input=fixed,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
 
 
 def main() -> None:
     """Write generated files, or verify that they match their inputs."""
     rows = inventory()
     metadata = BANNER + '"""Available forms, argument positions and indexed examples."""\n\n'
-    metadata += "FORMS = " + repr(rows) + "\n"
+    metadata += "FORMS = {\n"
+    for name, row in rows.items():
+        metadata += f"    {name!r}: {{\n"
+        for key, value in row.items():
+            if isinstance(value, str) and len(value) > 60:
+                chunks = [value[i : i + 60] for i in range(0, len(value), 60)]
+                metadata += (
+                    f"        {key!r}: (\n"
+                    + "".join(f"            {c!r}\n" for c in chunks)
+                    + "        ),\n"
+                )
+            else:
+                metadata += f"        {key!r}: {value!r},\n"
+        metadata += "    },\n"
+    metadata += "}\n"
     files = {
         "python/pyrmathorbit/_number_forms_generated.py": metadata,
         "python/pyrmathorbit/__init__.pyi": stubs(rows),
     }
-    files = {
-        name: subprocess.run(
-            [
-                "ruff",
-                "format",
-                "--config",
-                str(ROOT / "tools/lint/ruff.toml"),
-                "--stdin-filename",
-                name,
-                "-",
-            ],
-            input=content,
-            text=True,
-            capture_output=True,
-            check=True,
-        ).stdout
-        for name, content in files.items()
-    }
+    files = {name: formatted(name, content) for name, content in files.items()}
     page = ROOT / "python/README.md"
     current = page.read_text()
     before, rest = current.split("## Number types\n", 1)

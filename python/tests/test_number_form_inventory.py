@@ -34,8 +34,7 @@ def value(text: str, convert: object) -> object:
     text = text.replace("_f64", "").replace("_", "").replace("&", "").strip()
     if "::" in text:
         return int(text.endswith("Retrograde"))
-    if text in ("false", "true"):
-        return int(text == "true")
+
     if "{" in text:
         fields = split(text[text.index("{") + 1 : -1])
         return tuple(x for field in fields for x in flat(value(field.split(":", 1)[1], convert)))
@@ -48,7 +47,7 @@ def value(text: str, convert: object) -> object:
     if "/" in text:
         left, right = text.split("/")
         return convert(Fraction(left.strip()) / Fraction(right.strip()))
-    return convert(Fraction(text))
+    return int(text == "true") if text in ("false", "true") else convert(Fraction(text))
 
 
 def flat(item: object) -> tuple:
@@ -69,7 +68,7 @@ def arguments(name: str, convert: object) -> list:
     args = [value(part, convert) for part in split(example)]
     if name in ("cw_propagate", "cw_two_impulse"):
         args = [args[0] + args[1], *args[2:]]
-    for i, parameter in enumerate(FORMS[name]["params"]):
+    for i, _parameter in enumerate(FORMS[name]["params"]):
         if i not in FORMS[name]["reals"] and i not in FORMS[name]["arrays"]:
             args[i] = int(args[i])
     return args
@@ -164,7 +163,7 @@ def test_ratio_indexed_example(name: str) -> None:
 def test_integer_indexed_example(name: str) -> None:
     """Given integral indexed numerators, when bound, then integer and ratio forms agree."""
     args = arguments(name, Fraction)
-    args = [x.numerator if i in FORMS[name]["reals"] else x for i, x in enumerate(args)]
+    args = [round(x) if i in FORMS[name]["reals"] else x for i, x in enumerate(args)]
     try:
         expected = getattr(orbit, name + "_ratio")(*args)
     except orbit.OrbitError as error:

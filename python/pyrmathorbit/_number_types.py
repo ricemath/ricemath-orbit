@@ -69,9 +69,10 @@ def leaves(value: object) -> list[object]:
 
 def convert_sequence(value: object) -> object:
     """Check the real members of an existing flat sequence binding."""
-    if len(parts := leaves(value)) > 1 or parts[0] is not value:
-        return [checked_float(item) for item in parts]
-    return checked_float(value)
+    parts = leaves(value)
+    if not any(isinstance(item, int | Fraction) for item in parts):
+        return value
+    return [checked_float(item) for item in parts]
 
 
 def wrap(
