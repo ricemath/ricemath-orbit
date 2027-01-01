@@ -2,11 +2,11 @@
 
 import math
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from fractions import Fraction
 from functools import wraps
 from inspect import signature
-from typing import Any
+from typing import Any, cast
 
 from ._errors import OrbitError
 from ._number_forms_generated import FORMS
@@ -63,7 +63,7 @@ def leaves(value: object) -> list[object]:
         return [item for part in value for item in leaves(part)]
     # NumPy arrays are not registered as Sequence, but their existing bindings accept them.
     if type(value).__module__.startswith("numpy") and getattr(value, "ndim", 0) > 0:
-        return [item for part in value for item in leaves(part)]
+        return [item for part in cast("Iterable[object]", value) for item in leaves(part)]
     return [value]
 
 

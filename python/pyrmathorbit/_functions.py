@@ -120,7 +120,8 @@ def factory(name: str, params: list[str], output_type: type) -> Callable:
             else v
             for (p, v), k in zip(bound.arguments.items(), native.argtypes, strict=False)
         ]
-        output, detail = output_type(), ErrorDetail()
+        output: Any = output_type()
+        detail = ErrorDetail()
         check(
             native(
                 *values, output if isinstance(output, c.Array) else c.byref(output), c.byref(detail)

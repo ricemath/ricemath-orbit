@@ -4,9 +4,11 @@ import ast
 import csv
 import re
 import struct
+from collections.abc import Callable
 from dataclasses import astuple, is_dataclass
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import pyrmathorbit as orbit
 import pytest
@@ -29,7 +31,7 @@ def split(text: str) -> list[str]:
     return [*parts, text[start:].strip()] if text else []
 
 
-def value(text: str, convert: object) -> object:
+def value(text: str, convert: Callable[[Fraction], Any]) -> object:
     """Read only the literal and arithmetic grammar of the indexed Rust examples."""
     text = text.replace("_f64", "").replace("_", "").replace("&", "").strip()
     if "::" in text:
@@ -55,14 +57,16 @@ def flat(item: object) -> tuple:
     return item if isinstance(item, tuple) else (item,)
 
 
-def arguments(name: str, convert: object) -> list:
+def arguments(name: str, convert: Callable[[Fraction], Any]) -> list[Any]:
     """Adapt Rust examples to the unchanged flat-sequence Python signatures."""
     example = ROWS[name]["example"]
     if not example:
         # These array-only rows have no example in the list; reuse their documented inputs.
         source = (ROOT / "python/README.md").read_text()
         section = source.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0]
-        block = re.search(r"```python\n(.*?)```", section, re.DOTALL)[1]
+        match = re.search(r"```python\n(.*?)```", section, re.DOTALL)
+        assert match is not None
+        block = match[1]
         call = next(
             n
             for n in ast.walk(ast.parse(block))
@@ -80,7 +84,7 @@ def arguments(name: str, convert: object) -> list:
 
 def bits(item: object) -> object:
     """Compare all scalar, record and tuple results by their floating-point bits."""
-    if is_dataclass(item):
+    if is_dataclass(item) and not isinstance(item, type):
         item = astuple(item)
     if isinstance(item, tuple):
         return tuple(bits(x) for x in item)
@@ -149,7 +153,9 @@ def test_ratio_indexed_example(name: str) -> None:
             if isinstance(node, ast.Name):
                 return variables[node.id]
             if isinstance(node, ast.Constant):
+                assert isinstance(node.value, int | float | str)
                 return Fraction(node.value)
+            assert isinstance(node, ast.BinOp)
             left, right = evaluate(node.left), evaluate(node.right)
             if isinstance(node.op, ast.Add):
                 return left + right
