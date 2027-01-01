@@ -1502,13 +1502,11 @@ Do not free or modify it. This call has no arguments, status or error detail.
 
 Plain maths helpers of the Rust library are not offered: COBOL has its own `FUNCTION` set.
 
-Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, copysign, cos, cosh, exp, exp_m1, hypot, is_finite, is_nan, ln, ln_1p, max, min, round, sin, sinh, sqrt, tan, tanh, to_f64
+Not in this language: abs, acos, asin, asinh, atan, atan2, atanh, cbrt, constant_acceleration_time_u, copysign, cos, cosh, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, exp, exp_m1, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, hypot, is_finite, is_nan, jacobi_constant_u, lambert_parabolic_time_u, ln, ln_1p, max, min, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, round, scale_u, sin, sinh, sqrt, tan, tanh, to_f64
 
 ## Forms with uncertainty
 
-The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
-
-Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u
+The Rust forms ending in `_u` listed above are not exported in this language. Their C and COBOL forms come with their own task. The plain functions remain available.
 
 ## Release notes
 

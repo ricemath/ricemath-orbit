@@ -25,11 +25,11 @@ fn read(path: &str) -> String {
 fn cobol_replays_and_documents_every_function() {
     let program = read("cobol/tests/REPLAY.cob");
     let page = read("cobol/README.md");
-    let omitted: String = page
+    let omitted: Vec<&str> = page
         .lines()
-        .filter(|l| l.starts_with("Not in this language:"))
-        .collect::<Vec<_>>()
-        .join(" ");
+        .filter_map(|line| line.strip_prefix("Not in this language:"))
+        .flat_map(|line| line.split(',').map(str::trim))
+        .collect();
     for n in NAMES {
         assert!(
             program.contains(&format!("WHEN \"{n}\"")),
@@ -40,7 +40,7 @@ fn cobol_replays_and_documents_every_function() {
             "cobol/README.md has no section for {n}"
         );
         assert!(
-            !omitted.contains(n),
+            !omitted.contains(&n),
             "cobol/README.md lists {n} as not offered"
         );
     }
