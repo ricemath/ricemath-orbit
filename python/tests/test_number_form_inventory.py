@@ -106,6 +106,10 @@ def test_coverage(name: str) -> None:
 def test_inventory_contains_every_existing_binding() -> None:
     """Given the shared list, when coverage runs, then no bound real function is omitted."""
     assert set(FORMS) == {n for n, r in ROWS.items() if r["f64"] != "-" and hasattr(orbit, n)}
+    page = (ROOT / "python/README.md").read_text().split("## Number types\n")[1].split("\n## ")[0]
+    for name, row in ROWS.items():
+        if row["f64"] != "-" and name not in FORMS:
+            assert f"`{name}`" in page, f"{name} has no binding or documented reason"
 
 
 @pytest.mark.parametrize("name", FORMS)

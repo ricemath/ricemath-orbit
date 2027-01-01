@@ -112,12 +112,12 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 | `cw_propagate`, `cw_propagate_f32` | `rm_orbit_cw_propagate` | tuple of 6 floats |
 | `cw_two_impulse`, `cw_two_impulse_f32` | `rm_orbit_cw_two_impulse` | tuple of floats |
 | `hill_drift_per_orbit`, `hill_drift_per_orbit_f32`, `hill_drift_per_orbit_ratio`, `hill_drift_per_orbit_i64` | `rm_orbit_hill_drift_per_orbit` | float |
-| `hill_drift_rate`, `hill_drift_rate_f32`, `hill_drift_rate_ratio`, `hill_drift_rate_i64` | `rm_orbit_hill_drift_rate` | float |
+| `hill_drift_rate`, `hill_drift_rate_f32`, `hill_drift_rate_ratio`, `hill_drift_rate_i64` | `rm_orbit_hill_drift_rate` | float or `Fraction` |
 | `edelbaum_delta_v`, `edelbaum_delta_v_f32`, `edelbaum_delta_v_ratio`, `edelbaum_delta_v_i64` | `rm_orbit_edelbaum_delta_v` | float |
 | `edelbaum_start_yaw`, `edelbaum_start_yaw_f32`, `edelbaum_start_yaw_ratio`, `edelbaum_start_yaw_i64` | `rm_orbit_edelbaum_start_yaw` | float |
-| `constant_acceleration_time`, `constant_acceleration_time_f32`, `constant_acceleration_time_ratio`, `constant_acceleration_time_i64` | `rm_orbit_constant_acceleration_time` | float |
+| `constant_acceleration_time`, `constant_acceleration_time_f32`, `constant_acceleration_time_ratio`, `constant_acceleration_time_i64` | `rm_orbit_constant_acceleration_time` | float or `Fraction` |
 | `oberth_excess_speed`, `oberth_excess_speed_f32`, `oberth_excess_speed_ratio`, `oberth_excess_speed_i64` | `rm_orbit_oberth_excess_speed` | float |
-| `ground_track_shift`, `ground_track_shift_f32`, `ground_track_shift_ratio`, `ground_track_shift_i64` | `rm_orbit_ground_track_shift` | float |
+| `ground_track_shift`, `ground_track_shift_f32`, `ground_track_shift_ratio`, `ground_track_shift_i64` | `rm_orbit_ground_track_shift` | float or `Fraction` |
 | `repeat_ground_track_semi_major_axis`, `repeat_ground_track_semi_major_axis_f32`, `repeat_ground_track_semi_major_axis_ratio`, `repeat_ground_track_semi_major_axis_i64` | `rm_orbit_repeat_ground_track_semi_major_axis` | float |
 | `add`, `add_f32` | `rm_orbit_add` | tuple of 3 floats |
 | `sub`, `sub_f32` | `rm_orbit_sub` | tuple of 3 floats |
@@ -149,15 +149,15 @@ the same order. `revs` and `right_branch` are integers. `direction` is `Directio
 | `universal_anomaly`, `universal_anomaly_f32`, `universal_anomaly_ratio`, `universal_anomaly_i64` | `rm_orbit_universal_anomaly` | float |
 | `propagate`, `propagate_f32` | `rm_orbit_propagate` | tuple of 6 floats |
 | `propagate_j2_secular`, `propagate_j2_secular_f32` | `rm_orbit_propagate_j2_secular` | tuple of 6 floats |
-| `cr3bp_mass_ratio`, `cr3bp_mass_ratio_f32`, `cr3bp_mass_ratio_ratio`, `cr3bp_mass_ratio_i64` | `rm_orbit_cr3bp_mass_ratio` | float |
+| `cr3bp_mass_ratio`, `cr3bp_mass_ratio_f32`, `cr3bp_mass_ratio_ratio`, `cr3bp_mass_ratio_i64` | `rm_orbit_cr3bp_mass_ratio` | float or `Fraction` |
 | `cr3bp_acceleration`, `cr3bp_acceleration_f32` | `rm_orbit_cr3bp_acceleration` | tuple of 3 floats |
 | `jacobi_constant`, `jacobi_constant_f32` | `rm_orbit_jacobi_constant` | float |
 | `lagrange_points`, `lagrange_points_f32`, `lagrange_points_ratio`, `lagrange_points_i64` | `rm_orbit_lagrange_points` | tuple of 15 floats (L1 to L5) |
 | `cr3bp_angular_rate`, `cr3bp_angular_rate_f32`, `cr3bp_angular_rate_ratio`, `cr3bp_angular_rate_i64` | `rm_orbit_cr3bp_angular_rate` | float |
 | `cr3bp_to_si`, `cr3bp_to_si_f32` | `rm_orbit_cr3bp_to_si` | tuple of 6 floats |
 | `cr3bp_from_si`, `cr3bp_from_si_f32` | `rm_orbit_cr3bp_from_si` | tuple of 6 floats |
-| `cr3bp_time_to_si`, `cr3bp_time_to_si_f32`, `cr3bp_time_to_si_ratio`, `cr3bp_time_to_si_i64` | `rm_orbit_cr3bp_time_to_si` | float |
-| `cr3bp_time_from_si`, `cr3bp_time_from_si_f32`, `cr3bp_time_from_si_ratio`, `cr3bp_time_from_si_i64` | `rm_orbit_cr3bp_time_from_si` | float |
+| `cr3bp_time_to_si`, `cr3bp_time_to_si_f32`, `cr3bp_time_to_si_ratio`, `cr3bp_time_to_si_i64` | `rm_orbit_cr3bp_time_to_si` | float or `Fraction` |
+| `cr3bp_time_from_si`, `cr3bp_time_from_si_f32`, `cr3bp_time_from_si_ratio`, `cr3bp_time_from_si_i64` | `rm_orbit_cr3bp_time_from_si` | float or `Fraction` |
 | `state_transition_matrix`, `state_transition_matrix_f32` | `rm_orbit_state_transition_matrix` | tuple of 36 floats, row-major |
 | `propagate_covariance`, `propagate_covariance_f32` | `rm_orbit_propagate_covariance` | tuple of 36 floats, row-major |
 | `propagate_covariance_with_noise`, `propagate_covariance_with_noise_f32` | `rm_orbit_propagate_covariance_with_noise` | tuple of 36 floats, row-major |

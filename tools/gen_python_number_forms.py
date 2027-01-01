@@ -262,7 +262,7 @@ than the real-number interface.
 `hohmann` and `phasing` return `Hohmann`; `bielliptic` returns `BiElliptic`;
 `j2_rates` returns `J2Rates`. Other rounded results are a `float` or tuple of floats.
 
-""".replace("REPLACE_UNAVAILABLE", ", ".join(unavailable))
+""".replace("REPLACE_UNAVAILABLE", ",\n".join(unavailable))
     files["python/README.md"] = (
         before + "## Number types\n" + section + "## Numbers with an uncertainty\n" + after
     )
@@ -273,6 +273,12 @@ than the real-number interface.
             pattern = rf"(?m)^\| `{name}`, `{name}_f32`(?:, `{name}_ratio`, `{name}_i64`)? \|"
             replacement = f"| `{name}`, `{name}_f32`, `{name}_ratio`, `{name}_i64` |"
             api_text = re.sub(pattern, replacement, api_text)
+            if row["ratio"] == "exact":
+                api_text = re.sub(
+                    rf"(?m)^(\| `{name}`, .*? \| `rm_orbit_{name}` \| )float(?: or `Fraction`)?( \|)$",
+                    r"\1float or `Fraction`\2",
+                    api_text,
+                )
     files["docs/python.md"] = api_text
     stale = []
     for name, content in files.items():

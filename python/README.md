@@ -3106,7 +3106,37 @@ Type hints describe the accepted number types, including the structural `Float32
 States, vectors and element sets keep the existing flat sequence input and tuple output.
 Structures and arrays have no ratio layout in the current C interface, so their calls
 keep the plain and `_f32` forms. Their integer members are checked before conversion.
-The following functions have no ratio or integer form: `classical_to_state_ratio`, `classical_to_state_i64`, `state_to_classical_ratio`, `state_to_classical_i64`, `classical_to_delaunay_ratio`, `classical_to_delaunay_i64`, `delaunay_to_classical_ratio`, `delaunay_to_classical_i64`, `state_transition_matrix_ratio`, `state_transition_matrix_i64`, `propagate_covariance_ratio`, `propagate_covariance_i64`, `propagate_covariance_with_noise_ratio`, `propagate_covariance_with_noise_i64`, `equinoctial_to_state_ratio`, `equinoctial_to_state_i64`, `state_to_equinoctial_ratio`, `state_to_equinoctial_i64`, `classical_to_equinoctial_ratio`, `classical_to_equinoctial_i64`, `equinoctial_to_classical_ratio`, `equinoctial_to_classical_i64`, `lambert_ratio`, `lambert_i64`, `lambert_multi_ratio`, `lambert_multi_i64`, `lambert_min_energy_ratio`, `lambert_min_energy_i64`, `lambert_parabolic_time_ratio`, `lambert_parabolic_time_i64`, `lambert_izzo_ratio`, `lambert_izzo_i64`, `lambert_izzo_multi_ratio`, `lambert_izzo_multi_i64`, `propagate_ratio`, `propagate_i64`, `propagate_j2_secular_ratio`, `propagate_j2_secular_i64`, `cw_propagate_ratio`, `cw_propagate_i64`, `cw_two_impulse_ratio`, `cw_two_impulse_i64`, `cr3bp_acceleration_ratio`, `cr3bp_acceleration_i64`, `jacobi_constant_ratio`, `jacobi_constant_i64`, `cr3bp_to_si_ratio`, `cr3bp_to_si_i64`, `cr3bp_from_si_ratio`, `cr3bp_from_si_i64`, `add_ratio`, `add_i64`, `sub_ratio`, `sub_i64`, `scale_ratio`, `scale_i64`, `dot_ratio`, `dot_i64`, `cross_ratio`, `cross_i64`, `norm_ratio`, `norm_i64`.
+The following functions have no ratio or integer form: `classical_to_state_ratio`, `classical_to_state_i64`,
+`state_to_classical_ratio`, `state_to_classical_i64`,
+`classical_to_delaunay_ratio`, `classical_to_delaunay_i64`,
+`delaunay_to_classical_ratio`, `delaunay_to_classical_i64`,
+`state_transition_matrix_ratio`, `state_transition_matrix_i64`,
+`propagate_covariance_ratio`, `propagate_covariance_i64`,
+`propagate_covariance_with_noise_ratio`, `propagate_covariance_with_noise_i64`,
+`equinoctial_to_state_ratio`, `equinoctial_to_state_i64`,
+`state_to_equinoctial_ratio`, `state_to_equinoctial_i64`,
+`classical_to_equinoctial_ratio`, `classical_to_equinoctial_i64`,
+`equinoctial_to_classical_ratio`, `equinoctial_to_classical_i64`,
+`lambert_ratio`, `lambert_i64`,
+`lambert_multi_ratio`, `lambert_multi_i64`,
+`lambert_min_energy_ratio`, `lambert_min_energy_i64`,
+`lambert_parabolic_time_ratio`, `lambert_parabolic_time_i64`,
+`lambert_izzo_ratio`, `lambert_izzo_i64`,
+`lambert_izzo_multi_ratio`, `lambert_izzo_multi_i64`,
+`propagate_ratio`, `propagate_i64`,
+`propagate_j2_secular_ratio`, `propagate_j2_secular_i64`,
+`cw_propagate_ratio`, `cw_propagate_i64`,
+`cw_two_impulse_ratio`, `cw_two_impulse_i64`,
+`cr3bp_acceleration_ratio`, `cr3bp_acceleration_i64`,
+`jacobi_constant_ratio`, `jacobi_constant_i64`,
+`cr3bp_to_si_ratio`, `cr3bp_to_si_i64`,
+`cr3bp_from_si_ratio`, `cr3bp_from_si_i64`,
+`add_ratio`, `add_i64`,
+`sub_ratio`, `sub_i64`,
+`scale_ratio`, `scale_i64`,
+`dot_ratio`, `dot_i64`,
+`cross_ratio`, `cross_i64`,
+`norm_ratio`, `norm_i64`.
 No single or ratio forms exist for `parse_tle`, `tle_checksum`, or `sgp4_init`;
 `sgp4_propagate` is not bound in this language. These use text or an opaque model rather
 than the real-number interface.
