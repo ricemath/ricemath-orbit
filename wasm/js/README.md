@@ -3003,6 +3003,12 @@ console.log(Math.sqrt(variance).toFixed(6)); // 0.013260
 
 The guide [Use numbers with an uncertainty](https://github.com/ricemath/ricemath-orbit/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side, warnings, unavailable outputs and correlated inputs. Without uncertainty nothing changes: the plain calls above stay as they are.
 
+### Forms with uncertainty
+
+The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
+
+Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u
+
 ## Errors
 
 A failed call throws `OrbitError`. It extends `Error` and has four fields:
@@ -3086,12 +3092,6 @@ A selector such as `direction` is a number: `0` is prograde and `1` is retrograd
 The test of the Rust crate compares each result with a reference value that has 60 decimal digits. The largest error, divided by `eps * scale`, is 49.92 for `f64` and 4.562 for `f32`. `eps` is the size of the smallest step of the float type. `scale` is the size of the values in that calculation. The bound of each case is `k * eps * scale`. This is not a global accuracy guarantee.
 
 The tests of this package check that the module gives the same bits as the native build for every test case, in both precisions.
-
-## Forms with uncertainty
-
-The following Rust forms are not exported in this language. The binding requires its own measured-value interface.
-
-Not in this language: constant_acceleration_time_u, cr3bp_acceleration_u, cr3bp_angular_rate_u, cr3bp_mass_ratio_u, cr3bp_time_from_si_u, cr3bp_time_to_si_u, cw_propagate_u, cw_two_impulse_u, edelbaum_delta_v_u, edelbaum_start_yaw_u, ground_track_shift_u, hill_drift_per_orbit_u, hill_drift_rate_u, jacobi_constant_u, lambert_parabolic_time_u, oberth_excess_speed_u, repeat_ground_track_semi_major_axis_u, scale_u
 
 ## Release notes
 
