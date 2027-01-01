@@ -62,8 +62,8 @@ current API scope.
 | excel-xll | true_from_mean_batch | Caller-buffer table API is scoped to Rust, C and Python; use scalar calls in this binding. |
 | excel-xll | stumpff_c2_batch | Caller-buffer table API is scoped to Rust, C and Python; use scalar calls in this binding. |
 | excel-xll | cr3bp_angular_rate_batch | Caller-buffer table API is scoped to Rust, C and Python; use scalar calls in this binding. |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| excel-xll | sgp4_init | Returns an opaque rm_orbit_sgp4 record of 64 uint64 words; numeric cells cannot preserve every word exactly and this XLL has no opaque model handle interface. |
+| wasm | *_i64 | bigint integers use the same Ratio entry points as exact ratios; JavaScript has no separate i64 input type |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |

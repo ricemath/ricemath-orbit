@@ -189,6 +189,14 @@ Each function also has a call with a standard deviation for each input. The copy
 one paragraph for each function, named with the function name and `-U`, for example `TRUE-FROM-ECCENTRIC-U`.
 `cobol/example/UEXAMPLE.cob` shows the use. The plain calls do not change.
 
+## Library version
+
+Declare `01 VERSION-PTR USAGE POINTER.` in working storage, then call
+`CALL STATIC "rm_orbit_version" RETURNING VERSION-PTR`.
+The pointer refers to a null-terminated version string owned by the library.
+Do not free or modify it. This call has no arguments, status or error detail.
+`cobol/tests/REPLAY.cob` checks that the returned pointer is not null.
+
 ## Functions
 
 ### true_from_eccentric

@@ -1,0 +1,13 @@
+/* Three-body, covariance and library version: scalar B and range Q arguments. */
+UDF(cr3bp_angular_rate, CR3BP_ANGULAR_RATE, S0, "CR3BP angular rate, rad/s.", "mu_total,a", "mu_total: positive m^3/s^2.", "a: positive m.")
+UDF(cr3bp_time_from_si, CR3BP_TIME_FROM_SI, S0, "Seconds to normalized CR3BP time.", "t,n", "t: seconds.", "n: positive rad/s.")
+UDF(cr3bp_time_to_si, CR3BP_TIME_TO_SI, S0, "Normalized CR3BP time to seconds.", "t,n", "t: normalized time.", "n: positive rad/s.")
+UDF(cr3bp_from_si, CR3BP_FROM_SI, S8, "SI state to normalized CR3BP state: row of 6.", "state,a,n", "state: r in m then v in m/s, 6 cells.", "a: positive m.", "n: positive rad/s.")
+UDF(cr3bp_to_si, CR3BP_TO_SI, S8, "Normalized CR3BP state to SI: row r in m then v in m/s.", "state,a,n", "state: normalized r then v, 6 cells.", "a: positive m.", "n: positive rad/s.")
+UDF(cr3bp_acceleration, CR3BP_ACCELERATION, B0, "Normalized rotating-frame acceleration: row of 3.", "r,v,m", "r: normalized position, 3 cells.", "v: normalized velocity, 3 cells.", "m: mass ratio in (0,0.5].")
+UDF(jacobi_constant, JACOBI_CONSTANT, B1, "Dimensionless Jacobi constant.", "r,v,m", "r: normalized position, 3 cells.", "v: normalized velocity, 3 cells.", "m: mass ratio in (0,0.5].")
+UDF(lagrange_points, LAGRANGE_POINTS, B2, "Normalized L1 through L5: 5 rows by 3 columns.", "m", "m: mass ratio in (0,0.5].")
+UDF(state_transition_matrix, STATE_TRANSITION_MATRIX, B3, "State transition: 6 by 6, order x,y,z,vx,vy,vz.", "state,dt,mu", "state: 6 cells, r in L then v in L/t.", "dt: signed t.", "mu: positive L^3/t^2.")
+UDF(propagate_covariance, PROPAGATE_COVARIANCE, B4, "Propagated covariance: 6 by 6.", "state,cov,dt,mu", "state: 6 cells, r in L then v in L/t.", "cov: symmetric 6 by 6 matrix, nonnegative diagonal.", "dt: signed t.", "mu: positive L^3/t^2.")
+UDF(propagate_covariance_with_noise, PROPAGATE_COVARIANCE_WITH_NOISE, B5, "Propagated covariance plus noise: 6 by 6.", "state,cov,noise,dt,mu", "state: 6 cells, r in L then v in L/t.", "cov: symmetric 6 by 6 matrix, nonnegative diagonal.", "noise: symmetric 6 by 6 matrix, nonnegative diagonal.", "dt: signed t.", "mu: positive L^3/t^2.")
+UDF(version, VERSION, B6, "C library version as text.", "", "")

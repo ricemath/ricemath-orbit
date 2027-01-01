@@ -205,4 +205,3 @@ universal_anomaly_f32
 universal_anomaly_f32_u
 universal_anomaly_propagate_f32
 universal_anomaly_u
-version

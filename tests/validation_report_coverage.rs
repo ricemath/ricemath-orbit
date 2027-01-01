@@ -6,7 +6,11 @@ use std::collections::BTreeSet;
 /// Documented functions that are not in the report. They have no reference rows: each is checked
 /// only by properties, or it is a helper or a method of `Float`. A function that is in the report
 /// must not be here. No function is listed here for an "open fault".
-const NOT_IN_REPORT: [(&str, &str); 56] = [
+const NOT_IN_REPORT: [(&str, &str); 60] = [
+    ("eccentric_from_mean_batch", "batch wrapper, checked bit for bit against the scalar function"),
+    ("true_from_mean_batch", "batch wrapper, checked bit for bit against the scalar function"),
+    ("stumpff_c2_batch", "batch wrapper, checked bit for bit against the scalar function"),
+    ("cr3bp_angular_rate_batch", "batch wrapper, checked bit for bit against the scalar function"),
     ("add", "vector helper, checked by properties"),
     ("sub", "vector helper, checked by properties"),
     ("scale", "vector helper, checked by properties"),

@@ -1,0 +1,1 @@
+- Recheck verification witnesses on the authorized base, retain grade B for open audit/source limits, and refresh the report and follow-up evidence.

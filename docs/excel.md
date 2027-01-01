@@ -2473,6 +2473,7 @@ An error shows in the cell as an Excel error. Hover over the cell to read the me
 
 - Every function uses double precision (`f64`, 64-bit floating point). Excel numbers are already double precision.
 - There is no single-precision (`f32`) function in Excel.
+- JavaScript wrapper members ending in `F32` or `Ratio` have no separate custom function: Excel cells hold double-precision numbers, with no `bigint` or exact ratio type. Use the plain numeric custom functions.
 - `revs`, `direction` and `right_branch` are whole numbers in a cell. `direction` and `right_branch` are 0 or 1. `revs` is 0 or more (1 or more for `PHASING`) and at most 4294967295. `LAMBERT_IZZO_MULTI` stops at 65535 revolutions.
 - Angles are in radians. A cell with degrees must be converted first, for example with `RADIANS`.
 
