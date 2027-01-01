@@ -105,18 +105,18 @@ def single_stubs(tree: ast.Module, rows: dict[str, dict]) -> str:
 
 def formatted(name: str, content: str) -> str:
     """Format generated Python deterministically with the repository's existing lint tool."""
-    command = [
-        "/usr/bin/env",
-        "ruff",
-        "format",
-        "--config",
-        str(ROOT / "tools/lint/ruff.toml"),
-        "--stdin-filename",
-        name,
-        "-",
-    ]
     formatted_source = subprocess.run(
-        ["/usr/bin/env", *command[1:]],
+        [
+            "/usr/bin/env",
+            "ruff",
+            "format",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--stdin-filename",
+            "generated.pyi",
+            "-",
+        ],
+        cwd=ROOT,
         input=content,
         text=True,
         capture_output=True,
@@ -129,18 +129,29 @@ def formatted(name: str, content: str) -> str:
             "check",
             "--fix",
             "--config",
-            str(ROOT / "tools/lint/ruff.toml"),
+            "tools/lint/ruff.toml",
             "--stdin-filename",
-            name,
+            "generated.pyi",
             "-",
         ],
+        cwd=ROOT,
         input=formatted_source,
         text=True,
         capture_output=True,
         check=True,
     ).stdout
     return subprocess.run(
-        ["/usr/bin/env", *command[1:]],
+        [
+            "/usr/bin/env",
+            "ruff",
+            "format",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--stdin-filename",
+            "generated.pyi",
+            "-",
+        ],
+        cwd=ROOT,
         input=fixed,
         text=True,
         capture_output=True,

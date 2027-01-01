@@ -62,9 +62,13 @@ def arguments(name: str, convert: object) -> list:
         # These array-only rows have no example in the list; reuse their documented inputs.
         source = (ROOT / "python/README.md").read_text()
         section = source.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0]
-        match = re.search(rf"orbit\.{name}\((.*?)\)", section)
-        parsed = ast.literal_eval("(" + match[1] + ",)")
-        return list(parsed)
+        block = re.search(r"```python\n(.*?)```", section, re.DOTALL)[1]
+        call = next(
+            n
+            for n in ast.walk(ast.parse(block))
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == name
+        )
+        return [ast.literal_eval(arg) for arg in call.args]
     args = [value(part, convert) for part in split(example)]
     if name in ("cw_propagate", "cw_two_impulse"):
         args = [args[0] + args[1], *args[2:]]
@@ -154,9 +158,15 @@ def test_ratio_indexed_example(name: str) -> None:
         assert getattr(orbit, name + "_ratio")(*args) == expected
         assert type(getattr(orbit, name)(*args)) is Fraction
     else:
-        expected = getattr(orbit, name)(*arguments(name, float))
-        assert bits(getattr(orbit, name)(*args)) == bits(expected)
-        assert bits(getattr(orbit, name + "_ratio")(*args)) == bits(expected)
+        try:
+            expected = getattr(orbit, name)(*arguments(name, float))
+        except orbit.OrbitError as error:
+            for suffix in ("", "_ratio"):
+                with pytest.raises(type(error)):
+                    getattr(orbit, name + suffix)(*args)
+        else:
+            assert bits(getattr(orbit, name)(*args)) == bits(expected)
+            assert bits(getattr(orbit, name + "_ratio")(*args)) == bits(expected)
 
 
 @pytest.mark.parametrize("name", [n for n, r in FORMS.items() if r["ratio"] != "-"])
