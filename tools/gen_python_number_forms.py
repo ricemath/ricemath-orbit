@@ -1,6 +1,7 @@
 """Generate Python number-form dispatch metadata and stubs from the shared inventory."""
 
 import ast
+import copy
 import csv
 import re
 import subprocess
@@ -57,28 +58,44 @@ __version__: str""",
     )
     tree = ast.parse(source)
     added = []
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name in rows:
-            row = rows[node.name]
-            original_result = ast.unparse(node.returns)
-            for i, arg in enumerate(node.args.args):
-                if i in row["reals"]:
-                    annotation = ast.unparse(arg.annotation)
-                    arg.annotation = ast.parse(
-                        annotation.replace("float", "float | Fraction | Float32"), mode="eval"
+    numeric = {}
+    for name, row in rows.items():
+        functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
+        original = functions[0]
+        original_result = ast.unparse(original.returns)
+        if row["ratio"] == "exact":
+            # Exact operations can produce Fraction; all-float inputs still use the old call.
+            for node in functions:
+                for i in row["reals"]:
+                    node.args.args[i].annotation = ast.parse(
+                        "float | Fraction | Float32", mode="eval"
                     ).body
-            if row["ratio"] == "exact":
                 node.returns = ast.parse(original_result + " | Fraction", mode="eval").body
-            if row["ratio"] != "-" and not any(n.name == node.name + "_ratio" for n in added):
-                for suffix, real in (("_ratio", "int | Fraction"), ("_i64", "int")):
-                    params = ", ".join(
-                        f"{a.arg}: {real if i in row['reals'] else ast.unparse(a.annotation)}"
-                        for i, a in enumerate(node.args.args)
-                    )
-                    output = "Fraction" if row["ratio"] == "exact" else original_result
-                    added.append(
-                        ast.parse(f"def {node.name}{suffix}({params}) -> {output}: ...").body[0]
-                    )
+        else:
+            additional = copy.deepcopy(original)
+            additional.decorator_list = [ast.Name(id="overload", ctx=ast.Load())]
+            for i in row["reals"]:
+                additional.args.args[i].annotation = ast.parse(
+                    "float | Fraction | Float32", mode="eval"
+                ).body
+            if row["reals"]:
+                for node in functions:
+                    node.decorator_list = [ast.Name(id="overload", ctx=ast.Load())]
+                numeric[id(functions[-1])] = additional
+        if row["ratio"] == "-":
+            continue
+        for suffix, real in (("_ratio", "int | Fraction"), ("_i64", "int")):
+            params = ", ".join(
+                f"{a.arg}: {real if i in row['reals'] else ast.unparse(a.annotation)}"
+                for i, a in enumerate(original.args.args)
+            )
+            output = "Fraction" if row["ratio"] == "exact" else original_result
+            added.append(ast.parse(f"def {name}{suffix}({params}) -> {output}: ...").body[0])
+    tree.body = [
+        part
+        for node in tree.body
+        for part in ([node, numeric[id(node)]] if id(node) in numeric else [node])
+    ]
     tree.body += added
     return single_stubs(tree, rows)
 
