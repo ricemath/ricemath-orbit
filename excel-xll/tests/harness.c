@@ -50,6 +50,21 @@ static const char *const names_r[] = {
 #undef UDF
 };
 static unsigned seen_r[sizeof names_r / sizeof names_r[0]];
+#define BODY_SIG_S0 "QBB$"
+#define BODY_SIG_S8 "QQBB$"
+#define BODY_SIG_B0 "QQQB$"
+#define BODY_SIG_B1 "QQQB$"
+#define BODY_SIG_B2 "QB$"
+#define BODY_SIG_B3 "QQBB$"
+#define BODY_SIG_B4 "QQQBB$"
+#define BODY_SIG_B5 "QQQQBB$"
+#define BODY_SIG_B6 "Q$"
+static const struct { const char *name; const char *id; const char *signature; } body_registrations[] = {
+#define UDF(name, id, shape, help, args, ...) {#name, "ORBIT." #id, BODY_SIG_##shape},
+#include "udf_list_b.h"
+#undef UDF
+};
+static unsigned seen_b[sizeof body_registrations / sizeof body_registrations[0]];
 #include "docs.h"
 #include "udf_u_check.h"
 #include "tle.h"
@@ -66,6 +81,17 @@ static int equals(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
+#include "three_body.h"
+static unsigned body_registration(XLOPER12 **args) {
+    unsigned matched = 0;
+    for (size_t i = 0; i < sizeof seen_b / sizeof seen_b[0]; ++i) {
+        if (equals(args[3], body_registrations[i].id)) {
+            char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", body_registrations[i].name);
+            check(equals(args[1], procedure) && equals(args[2], body_registrations[i].signature)); ++seen_b[i]; ++matched;
+        }
+    }
+    return matched;
+}
 __declspec(dllexport) int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {4, 't', 'e', 's', 't'};
@@ -76,7 +102,7 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
     if (function == xlCoerce && count >= 1 && args != NULL && result != NULL) {
         *result = *args[0]; return xlretSuccess;
     }
-    if (function != xlfRegister || count < 11 || args == NULL || result == NULL) { return 1; }
+    if (function != xlfRegister || count < 10 || args == NULL || result == NULL) { return 1; }
     ++registrations;
     check(equals(args[6], "ricemath orbit"));
     unsigned matched = 0;
@@ -101,6 +127,7 @@ int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *r
             check(equals(args[1], procedure)); ++seen_r[i]; ++matched;
         }
     }
+    matched += body_registration(args);
     check(matched == 1); result->xltype = xltypeNum; result->val.num = 1.0;
     return xlretSuccess;
 }
@@ -173,9 +200,10 @@ int main(int argc, char **argv) {
     Lifecycle open = NULL; memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
-    check(registrations == sizeof seen / sizeof seen[0] + sizeof seen_u / sizeof seen_u[0] + sizeof seen_r / sizeof seen_r[0]);
+    check(registrations == sizeof seen / sizeof seen[0] + sizeof seen_u / sizeof seen_u[0] + sizeof seen_r / sizeof seen_r[0] + sizeof seen_b / sizeof seen_b[0]);
     for (size_t i = 0; i < sizeof seen_r / sizeof seen_r[0]; ++i) { check(seen_r[i] == 1); }
     check(rel_check(library, "tests/data/relative.tsv") == 0);
+    check(body_check(library) == 0);
     check(rel_docs(library) == 0);
     for (size_t i = 0; i < sizeof seen_u / sizeof seen_u[0]; ++i) { check(seen_u[i] == 1); }
     check(u_check(library, "tests/data/uncertain_reference.tsv") == 0);

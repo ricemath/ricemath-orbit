@@ -114,6 +114,27 @@ A function returns a number, a vector of 3 numbers, a named number vector, or a 
 `bielliptic` gives `dv1`, `dv2`, `dv3` and `tof`.
 `lambert` and the functions like it give a list with `v1` and `v2`.
 
+## Two-line elements
+
+`tle_checksum(line)` returns the check digit of an ASCII text line as an integer
+from 0 to 9. Pass the first 68 characters to calculate the stored digit of a TLE.
+`parse_tle(line1, line2)` reads two complete 69-character lines, including their
+check digits. It returns a named list with all C TLE fields: `satnum`,
+`classification`, `designator`, `epoch_year`, `epoch_day`, `ndot`, `nddot`,
+`bstar`, `ephemeris_type`, `element_number`, `inclination`, `raan`, `eccentricity`,
+`arg_perigee`, `mean_anomaly`, `mean_motion` and `rev_number`.
+Angles are in degrees and mean motion is in revolutions per day.
+The classification and eight-byte designator are text; the other fields are numbers.
+Invalid lines raise `ricemath_orbit_error` with the native field and reason.
+
+`sgp4_init(tle, gravity = 0)` initializes a near-Earth model from that named list.
+Use gravity 0 for WGS-72 or 1 for WGS-84. The result has class `orbit_sgp4` and
+holds the opaque C model in an external pointer. R frees the model when it is no
+longer used. Use this object only in the R session that created it.
+The initializer rejects deep-space orbits (recovered periods of 225 minutes or more)
+and invalid gravity codes with `ricemath_orbit_error`.
+The R package does not expose propagation of this model.
+
 ## Functions
 
 Each function name is also its R name.
